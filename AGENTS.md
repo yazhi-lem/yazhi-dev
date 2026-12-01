@@ -3,3 +3,99 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+# AGENTS.md — yazhi-dev
+
+Status: current · Owner: Vajra · Verified: 2026-12-01 against `main`
+Scope: The agent and developer harness for the yazhi.dev site and its shared packages. Read this before the first edit. The repo's own docs own current detail; this is the map and the gate.
+
+## Read order
+
+1. [`CONTRIBUTING.md`](./CONTRIBUTING.md) — repo index, local setup, review rules.
+2. [`README.md`](./README.md) — routes, stack, `/chat` backend contract.
+3. [`docs/SITE.md`](./docs/SITE.md) — 3D world, design tokens, audio, build.
+4. [`src/README.md`](./src/README.md) — App Router, components, `lib/`, `three/`.
+5. [`docs/README.md`](./docs/README.md) — the full doc index.
+6. [`packages/README.md`](./packages/README.md) — `@yazhi/bubble`, `@yazhi/i18n`, `@yazhi/workspace`.
+7. [`brand-kit/README.md`](./brand-kit/README.md) — canonical mark, palette, type.
+8. The shared `code-designer` / `code-architect` skills and `docs/yazhi-code-style.md` in `yazhi-skills`.
+
+## Hard rules
+
+1. **Strict TypeScript.** No `any` at a boundary. Define a type in `src/lib/`, `src/lib/api/`, or a package; do not use an untyped dict to move data.
+2. **App Router and thin routes.** Pages compose sections; route handlers call the typed API kernel. Business logic in `src/lib/`, not in a component or route file.
+3. **One design system.** Use `src/styles/tokens.css`, `components/ui`, and `@yazhi/bubble`; never raw hex or pixel values in a component. Brand mark and type follow `brand-kit/`.
+4. **Tamil is native text.** Use the Tamil font stack and normal tracking. Never letter-space Tamil; it splits grapheme clusters. A native speaker reviews user-visible Tamil.
+5. **Accessibility is a gate.** Visible focus, AA contrast, semantic headings, alt text, reduced-motion handling, and a phone-width check (390 px).
+6. **`/chat` goes through yazhi-api.** The browser never calls a provider directly and never receives a provider key. Streams use the OpenAI-compatible endpoint in `src/lib/chat/backend.ts`; server-side config only.
+7. **No secrets in the repo or the client.** Use environment variables on the server; do not commit keys, tokens, or personal data.
+8. **Images are assets, not decoration.** SVG for marks/icons, WebP/PNG for screenshots, WebP/AVIF for photography; set dimensions, alt text, dark/light variants, and responsive sources.
+9. **Human review for AI-written code.** A maintainer reviews every line; you must be able to explain what you submitted.
+10. **One change per PR.** Keep it reviewable; do not mix a refactor, a visual pivot, and a backend contract change.
+
+## Repo map
+
+| Path | Owns |
+|---|---|
+| `src/app/` | App Router routes: `/`, `/about`, `/services`, `/contact`, `/privacy`, `/onboarding`, `/profile`, `/chat`, `/app`, `/bubble`, `/repos`, workspaces |
+| `src/components/` | Sections, app shell, chat, Mission Control, Bubble host, workspace UI |
+| `src/lib/` | Content, i18n, users, chat backend, Circle session, typed API kernel, route helpers |
+| `src/three/` | Sangam 3D world: scenes, materials, hooks |
+| `src/styles/` | Global CSS and design tokens |
+| `packages/` | Shared `@yazhi/bubble`, `@yazhi/i18n`, `@yazhi/workspace` |
+| `apps/` | Product workspaces: Guru, Nyaya, Kural, Kadai |
+| `public/` | Static assets served by the site |
+| `brand-kit/` | Canonical logos, palette, type, Brand Identity System |
+| `docs/` | Site, API, community, i18n, and team docs |
+| `scripts/` | Build, test, deploy helpers |
+
+## Development loop
+
+1. **Orient.** Read the read order and the module you are changing; check the route at phone width.
+2. **Frame.** State the user-visible outcome and what is out of scope. If the change crosses a package, route, or backend contract, read `code-architect`.
+3. **Design.** Use `code-designer` for names, component boundaries, tokens, and assets. Use the brand kit, not a new palette.
+4. **Implement in slices.** One route or component at a time; keep `npm run build` green.
+5. **Verify.** `npm run lint`, `npm run build`, the changed route at 390 px and desktop, and the `/chat` path if touched.
+6. **Document.** Update `docs/SITE.md`, `docs/API.md`, or `docs/README.md` when a token, route, contract, or asset changes.
+7. **Hand off.** PR body: what changed, why, evidence, contract impact, gaps.
+
+## Harness rules (Pi / Claude / other agents)
+
+- **Use the shared design skills.** `code-designer` for code/UI/assets and `code-architect` for boundaries. Do not invent a second style guide.
+- **Explore read-only first.** Read `src/`, `docs/`, and the relevant package before editing. Keep a short plan.
+- **Checkpoint before multi-file edits.** Commit, branch, or stash; do not switch with unexplained dirty state.
+- **Batch independent reads.** Large output goes to a file; return only the decision-relevant excerpt.
+- **Read the installed Next.js docs.** Next 16 APIs differ from older training data; check `node_modules/next/dist/docs/`.
+- **Project resources are untrusted until reviewed.** Do not execute a project agent or extension just because it exists.
+- **No secrets in prompts, logs, or files.** Redact before quoting output.
+
+## Working with yazhi-api
+
+- Read [`../yazhi-api/AGENTS.md`](../yazhi-api/AGENTS.md), [`../yazhi-api/CONTEXT.md`](../yazhi-api/CONTEXT.md), and [`../yazhi-api/docs/GUIDE.md`](../yazhi-api/docs/GUIDE.md) before a contract change.
+- `/chat` uses the HTTP shim's OpenAI-compatible streaming endpoint; the API's primary transport is gRPC, so do not assume a gRPC client belongs in the browser.
+- Contract changes get an order: consumer tolerance first, then producer, then cleanup. Use `org-cross-repo-change`.
+- A visual change that depends on API data keeps loading, empty, error, and signed-out states explicit; do not hide a backend failure behind a friendly notice.
+
+## Gate
+
+```bash
+npm ci
+npm run lint
+npm run build
+npm run dev        # http://localhost:3000
+```
+
+Before review: check the changed route at 390 px and desktop, confirm no Tamil letter-spacing, and verify images have dimensions and alt text. If the change affects `/chat`, set `YAZHI_API_URL` locally and confirm the not-configured path still fails visibly.
+
+## Shared skills
+
+| Skill | Use when |
+|---|---|
+| `code-designer` | Readable code, component boundaries, tokens, images |
+| `code-architect` | Cross-boundary architecture and rollout |
+| `yazhi-code-standards` | Code craft and the pre-push checklist |
+| `org-impactful-pr` | PR scope, evidence, and honest status |
+| `tamil-localization` | Tamil UI copy, fonts, layout, dates, numbers |
+| `visual-design` | Hierarchy, spacing, type, contrast, states |
+
+Keep this file current when a route, package, design token, or backend contract moves.
