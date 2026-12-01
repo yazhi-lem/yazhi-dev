@@ -66,6 +66,7 @@
 .yz-mission { display: inline-grid; place-items: center; flex: none; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--tn-ink); }
 .yz-mission svg { width: 100%; height: 100%; display: block; }
 .yz-mission--sm { width: 2.75rem; height: 2.75rem; }
+.yz-mission--md { width: 3rem; height: 3rem; }
 .yz-mission--lg { width: 3.5rem; height: 3.5rem; }
 button.yz-mission { cursor: pointer; transition: transform .12s ease-out; }
 button.yz-mission:hover { transform: scale(1.04); }
@@ -95,6 +96,7 @@ button.yz-mission:active { transform: scale(.96); }
 .yz-btn[disabled] { background: var(--tn-tint); color: var(--tn-ink-muted); box-shadow: inset 0 0 0 2px var(--tn-control-edge); cursor: not-allowed; }
 .yz-btn--big { min-height: var(--tap-big); padding: 0 var(--space-8); font-size: 1.375rem; }
 .yz-btn--small { min-height: 2.75rem; padding: 0 var(--space-4); font-size: 1.0625rem; }
+.yz-btn[aria-pressed="true"] { background: var(--tn-go-soft); color: var(--tn-go-ink); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--tn-go-ink) 35%, transparent), 0 var(--press-depth) 0 var(--tn-tint-strong); }
 .yz-btn--icon { width: var(--tap-min); padding: 0; }
 .yz-pair { display: flex; gap: var(--space-6); justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .yz-pair > .yz-btn--tn-go { margin-left: auto; }
@@ -232,6 +234,7 @@ button.yz-mission:active { transform: scale(.96); }
 .yz-seg__opt:hover { background: var(--tn-tint-strong); }
 .yz-seg__opt[aria-pressed="true"], .yz-seg__opt[aria-checked="true"] { background: var(--tn-panel); font-weight: 800; box-shadow: inset 0 0 0 2px var(--tn-state); }
 .yz-seg__opt:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 2px; }
+.yz-seg--hug { align-self: flex-start; }
 
 /* ---------- Chips ---------- */
 .yz-chip {
@@ -290,6 +293,8 @@ button.yz-mission:active { transform: scale(.96); }
 .yz-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6); background: var(--tn-panel); color: var(--tn-ink); border-radius: var(--radius-lg); box-shadow: 0 4px 0 var(--tn-tint-strong); flex-wrap: wrap; }
 .yz-item[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--tn-state), 0 4px 0 var(--tn-tint-strong); }
 .yz-item > .yz-ico { color: var(--tn-ink-muted); }
+.yz-item--flat { box-shadow: inset 0 0 0 2px var(--tn-tint-strong); }
+.yz-item--flat[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--tn-state); }
 .yz-item__text { flex: 1 1 14rem; min-width: 0; }
 .yz-item__title { margin: 0; font: 800 1.125rem/1.4 var(--font-body); }
 .yz-item__meta { margin: .125rem 0 0; font: 600 .9375rem/1.45 var(--font-body); color: var(--tn-ink-muted); }
@@ -312,3 +317,185 @@ button.yz-mission:active { transform: scale(.96); }
 .yz-split { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-6); align-items: start; }
 .yz-aside { display: flex; flex-direction: column; gap: var(--space-4); }
 @media (max-width: 900px) { .yz-split { grid-template-columns: 1fr; } }
+
+/* ==================== Bubble Theme layer (Guru screens) ====================
+   Additive to Thiṇai mode: the same tn- tokens, radii and type, plus soft
+   depth, circular icon bubbles, rounded fields, floating book tiles and
+   pill meters. Nothing here changes a Thiṇai component's default look, so the
+   four original Guru drafts and the Nyaya/Kural screens are untouched.
+   Guru's primary is mint (tn-mullai); go stays green, stop stays red. */
+:root, [data-theme], [data-tn] {
+  --tn-bubble-shadow: 0 16px 28px -22px rgba(9, 26, 16, .55), 0 3px 8px -5px rgba(9, 26, 16, .22);
+  --tn-bubble-lift: 0 22px 36px -26px rgba(9, 26, 16, .6), 0 4px 10px -6px rgba(9, 26, 16, .24);
+}
+
+/* A card that floats: the flat ledge stays, a soft shadow sits under it. */
+.yz-float {
+  position: relative; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: var(--space-4);
+  background: var(--tn-panel); color: var(--tn-ink);
+  border-radius: var(--radius-lg); padding: var(--space-6);
+  box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow);
+}
+.yz-float--wide { max-width: none; }
+.yz-float--hero { background: var(--tn-tint); overflow: hidden; }
+.yz-float--go { background: var(--tn-go-soft); color: var(--tn-go-ink); box-shadow: 0 4px 0 color-mix(in oklab, var(--tn-go-ink) 22%, transparent), var(--tn-bubble-shadow); }
+.yz-float--go .yz-card__eyebrow, .yz-float--go .yz-card__en--sub { color: var(--tn-go-ink); }
+.yz-float--go .yz-stat { background: var(--tn-panel); }
+.yz-float:hover { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-lift); }
+/* Guru is the only app on Mullai, so its four original drafts pick up the same
+   soft depth without a markup change: same radius, same ledge, one soft shadow. */
+[data-tn="mullai"] .yz-card,
+[data-tn="mullai"] .yz-group,
+[data-tn="mullai"] .yz-msg--app { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
+[data-tn="mullai"] .yz-source { box-shadow: inset 0 0 0 2px var(--tn-tint-strong), var(--tn-bubble-shadow); }
+.yz-float--static:hover { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
+
+/* Guru-only shell: the Guru app icon (mint #b5e2bd, dark குரு) is the only
+   mark in the rail. No parent brand, no app tray, no mode switch. */
+.yz-nav__brand--guru { padding: 0 0 var(--space-4); }
+.yz-appicon {
+  display: inline-grid; place-items: center; flex: none;
+  width: 3rem; height: 3rem; border-radius: 22%; overflow: hidden;
+  background: #b5e2bd;
+  box-shadow: 0 3px 0 rgba(27, 27, 27, .16), var(--tn-bubble-shadow);
+}
+.yz-appicon svg { display: block; width: 100%; height: 100%; }
+.yz-appicon--sm { width: 2.25rem; height: 2.25rem; }
+
+/* The person's own control at the start of the composer: no brand mark. */
+.yz-avatar {
+  display: inline-grid; place-items: center; flex: none;
+  width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%;
+  background: var(--tn-panel); color: var(--tn-ink); cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--tn-control-edge);
+}
+.yz-avatar .yz-ico { width: 1.5rem; height: 1.5rem; }
+.yz-avatar:hover { background: var(--tn-tint); }
+.yz-avatar:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 3px; }
+
+/* A circular icon on its own soft bubble. */
+.yz-iconbubble {
+  display: inline-grid; place-items: center; flex: none;
+  width: 3rem; height: 3rem; border-radius: 50%;
+  background: var(--tn-tint); color: var(--tn-ink);
+  box-shadow: inset 0 0 0 2px var(--tn-tint-strong);
+}
+.yz-iconbubble .yz-ico { width: 1.5rem; height: 1.5rem; }
+.yz-iconbubble--sm { width: 2.25rem; height: 2.25rem; }
+.yz-iconbubble--sm .yz-ico { width: 1.125rem; height: 1.125rem; }
+.yz-iconbubble--lg { width: 4.25rem; height: 4.25rem; }
+.yz-iconbubble--lg .yz-ico { width: 2rem; height: 2rem; }
+.yz-iconbubble--app { background: var(--tn-app-guru); color: var(--tn-on-pastel); box-shadow: inset 0 0 0 2px rgba(27, 27, 27, .14); }
+.yz-iconbubble--go { background: var(--tn-go-soft); color: var(--tn-go-ink); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--tn-go-ink) 30%, transparent); }
+.yz-iconbubble--stop { background: var(--tn-stop-soft); color: var(--tn-stop-ink); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--tn-stop-ink) 30%, transparent); }
+
+/* Rounded fields: one bubble-shaped input and its label. */
+.yz-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.yz-field__label { font: 700 1rem/1.4 var(--font-body); color: var(--tn-ink-muted); }
+.yz-input {
+  width: 100%; box-sizing: border-box; min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-6); border: 0;
+  border-radius: var(--radius-md); background: var(--tn-tint); color: var(--tn-ink);
+  font: 600 1.1875rem/1.5 var(--font-body);
+  box-shadow: inset 0 0 0 2px var(--tn-tint-strong);
+}
+.yz-input::placeholder { color: var(--tn-ink-muted); opacity: 1; }
+.yz-input:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 2px; }
+textarea.yz-input { min-height: 7.5rem; resize: vertical; }
+
+/* Search bar: a pill with a leading icon bubble. */
+.yz-search { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); background: var(--tn-panel); color: var(--tn-ink); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 2px var(--tn-control-edge), 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
+.yz-search .yz-iconbubble { width: 2.75rem; height: 2.75rem; background: var(--tn-tint); }
+.yz-search .yz-input { flex: 1; min-width: 0; background: transparent; box-shadow: none; padding: 0 var(--space-2); }
+.yz-search .yz-input:focus-visible { outline: none; }
+.yz-search:focus-within { box-shadow: inset 0 0 0 3px var(--tn-focus), 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
+
+/* Drop zone: a soft rounded well that still looks like somewhere to put a file. */
+.yz-drop { display: grid; place-items: center; gap: var(--space-3); text-align: center; padding: var(--space-8); border-radius: var(--radius-lg); background: var(--tn-tint); border: 3px dashed var(--tn-control-edge); }
+.yz-drop:focus-within { outline: 3px solid var(--tn-focus); outline-offset: 3px; }
+
+/* Book tile: a floating bubble card with its cover. */
+.yz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: var(--space-4); }
+.yz-tile {
+  display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
+  padding: var(--space-4); border-radius: var(--radius-lg);
+  background: var(--tn-panel); color: var(--tn-ink); text-decoration: none;
+  box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow);
+}
+.yz-tile:hover { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-lift); }
+.yz-tile:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 3px; }
+.yz-tile--add { justify-content: center; align-items: center; text-align: center; background: var(--tn-tint); border: 3px dashed var(--tn-control-edge); box-shadow: none; }
+.yz-tile > .yz-chip { align-self: flex-start; }
+.yz-cover {
+  display: grid; place-items: end; flex: none;
+  width: 4.5rem; height: 5.5rem; padding: var(--space-2);
+  border-radius: var(--radius-sm); background: var(--cover, var(--tn-mullai));
+  color: var(--tn-on-pastel); font: 800 .875rem/1 var(--font-body);
+  box-shadow: inset 0 0 0 2px rgba(27, 27, 27, .14);
+}
+.yz-cover--sm { width: 3.25rem; height: 4rem; }
+
+/* Big choice card: a language or a setting, as a bubble you press. */
+.yz-choice {
+  display: flex; align-items: center; gap: var(--space-4); width: 100%;
+  min-height: var(--tap-min); padding: var(--space-4) var(--space-6);
+  border: 0; border-radius: var(--radius-lg);
+  background: var(--tn-panel); color: var(--tn-ink); text-align: left; cursor: pointer;
+  font: 600 1rem/1.5 var(--font-body);
+  box-shadow: inset 0 0 0 2px var(--tn-tint-strong);
+}
+.yz-choice:hover { background: var(--tn-tint); }
+.yz-choice[aria-checked="true"], .yz-choice[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--tn-state), 0 4px 0 var(--tn-tint-strong); }
+.yz-choice:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 3px; }
+.yz-choice__text { flex: 1; min-width: 0; }
+.yz-choice__name { display: block; font-family: var(--font-rounded); font-size: 1.375rem; line-height: 1.3; font-weight: 800; }
+.yz-choice__help { display: block; margin-top: .125rem; font: 600 .9375rem/1.45 var(--font-body); color: var(--tn-ink-muted); }
+
+/* Meters: a pill track and a rounded fill, never colour alone. */
+.yz-meter { display: block; height: .5rem; border-radius: var(--radius-pill); background: var(--tn-tint-strong); overflow: hidden; }
+.yz-meter__fill { display: block; height: 100%; border-radius: inherit; background: var(--tn-go); }
+.yz-meter__fill--wait { background: var(--tn-ink-muted); }
+.yz-meter__fill--stop { background: var(--tn-stop); }
+.yz-meterrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); font: 700 1rem/1.4 var(--font-body); }
+.yz-meterrow small { font: 700 .9375rem/1.4 var(--font-body); color: var(--tn-ink-muted); }
+
+/* Score bubble and its two side figures. */
+.yz-stat { display: grid; place-items: center; align-content: center; gap: var(--space-1); width: 9rem; height: 9rem; padding: var(--space-2); flex: none; border-radius: 50%; background: var(--tn-go-soft); color: var(--tn-go-ink); box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--tn-go-ink) 45%, transparent); text-align: center; }
+.yz-stat__n { font: 800 2.25rem/1 var(--font-rounded); }
+.yz-stat__sub { font: 700 .875rem/1.2 var(--font-body); }
+
+/* Small stacks used inside the Guru cards. */
+.yz-stack { display: flex; flex-direction: column; gap: var(--space-6); }
+.yz-stack--tight { gap: var(--space-3); }
+.yz-rowflex { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.yz-grow { flex: 1; min-width: 0; }
+
+/* Page turning: two pills either side of the page number. */
+.yz-pagebar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-3); }
+.yz-pagebar > .yz-btn:first-child { justify-self: start; }
+.yz-pagebar > .yz-btn:last-child { justify-self: end; }
+.yz-pagebar > .yz-chip { justify-self: center; }
+
+/* Tablet and phone: the rail becomes a top bar, the split stacks, the shelf
+   reflows and the action stack keeps its order (stop first, go last). */
+@media (max-width: 860px) {
+  .yz-shell { flex-direction: column; gap: var(--space-4); }
+  .yz-nav { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-3); }
+  .yz-nav__brand { padding: 0 var(--space-3) 0 0; }
+  .yz-tray { padding: 0 var(--space-2) 0 0; }
+  .yz-nav__item { grid-template-columns: 1.5rem auto; padding: var(--space-2); }
+  .yz-nav__sub { display: none; }
+  .yz-nav__count { grid-column: 2; grid-row: 1; margin-left: var(--space-2); }
+  .yz-nav__foot { margin-top: 0; padding-top: 0; }
+  .yz-main { padding: 0; }
+  .yz-hello { font-size: 2rem; }
+}
+@media (max-width: 760px) {
+  .yz-grid { grid-template-columns: 1fr; }
+  .yz-float, .yz-card, .yz-group { padding: var(--space-4); }
+  .yz-drop { padding: var(--space-6) var(--space-4); }
+  .yz-pagebar { grid-template-columns: auto 1fr auto; }
+  .yz-main__tools { width: 100%; }
+  .yz-seg { flex-wrap: wrap; }
+}

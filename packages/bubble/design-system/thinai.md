@@ -62,6 +62,8 @@ An app opens in its own thiṇai. The person can pick any theme in Settings, and
 
 Each app is a flat pastel disc in its identity colour: `tn-app-guru`, `tn-app-nyaya`, `tn-app-kural`. Its first Tamil grapheme is set in `tn-on-pastel` ink. A bubble is always shown with its name beside or under it. The Yazhi mark lives in **Mission Control**: Bubble's bordered flat bubble, with a `tn-mission` gold ring, a 14% wash and the mark in `tn-ink`. It is the brand at the top of the nav and the person's controls at the start of the composer.
 
+**Guru ships Guru-only.** Its rail carries the Guru app icon (`assets/AppIcons/guru-app-icon.svg`: mint `#b5e2bd`, dark குரு) as the only mark, inside `yz-appicon`. There is no parent brand, no app tray and no mode switch; Nyaya and Kural are not shown. The composer's leading control is the person's own avatar (`yz-avatar`), not the Yazhi mark, and a message header uses the same app icon at `yz-appicon--sm`.
+
 ### Shape and depth
 
 Toy-soft corners: `radius-lg` 28px for cards, groups and the rail, `radius-md` 20px for nav items, `radius-pill` for buttons, switches and chips. Depth is one flat **ledge**: `press-depth` 5px under buttons, 4px under cards. Pressing drops the button onto its ledge.
@@ -96,9 +98,29 @@ Toy-soft corners: `radius-lg` 28px for cards, groups and the rail, `radius-md` 2
 - **Foundations:** Icons, ThinaiThemes
 - **Controls:** Button, LanguageToggle, SettingsControls
 - **Layout:** SideNav, Card, AppShell
-- **Screens:** four drafts per app, each with a Settings page:
-  - Guru: answer, not in sources, quiz (Night)
+- **Screens:** Guru now has a full set of fourteen; Nyaya and Kural keep their four drafts, each with a Settings page:
+  - Guru: home, answer, not in sources, ask a teacher, add a page, GuruBooks, one book and its chapters, reading (Night), quiz (Night), quiz result, glossary, settings, languages, theme (Night)
   - Nyaya: answer, refusal (High contrast), document explainer
   - Kural: triage, customer chat with confirm gate, knowledge base
 
 All of it is plain HTML with the `yz-` classes, which live in the Thiṇai part of `components/bundle.css`. There is no JavaScript bundle. The cards sit under the "Thiṇai" groups, beside Bubble's own.
+
+## Guru's Bubble Theme layer
+
+Guru's screens add one layer on top of Thiṇai mode. It is additive: no Thiṇai component changes, so the original four Guru drafts, Nyaya and Kural render exactly as before. It keeps every Thiṇai rule (pastel grounds, mint for Guru, green go / red stop, 56–72px targets, 28px cards, pill buttons) and adds the softer, floating side of the same language:
+
+| Class | What it is |
+|---|---|
+| `yz-float` | A card with the flat ledge **and** a soft shadow; `--go` for a success card, `--hero` for the tinted greeting, `--static` to stop the hover lift |
+| `yz-iconbubble` | A circular icon on its own soft bubble; `--sm`, `--lg`, `--app`, `--go`, `--stop` |
+| `yz-input`, `yz-field`, `yz-search` | Rounded fields, their labels, and a pill search bar with a leading icon bubble |
+| `yz-drop` | A rounded dashed well for a file, photo or page |
+| `yz-tile`, `yz-cover`, `yz-grid` | Floating book tiles, their covers, and the responsive shelf |
+| `yz-choice` | A big bubble you press for a language or a setting |
+| `yz-meter` | A pill track and rounded fill; `--wait` for neutral progress, `--stop` only for a real failure |
+| `yz-stat` | The round score bubble on a result screen |
+| `yz-pagebar` | Back / page count / Next, never wrapping the go button to the left |
+| `yz-seg--hug` | A segmented control that keeps its own width inside a stack |
+| `yz-item--flat` | A tall list row with an inset ring instead of a ledge |
+
+Depth is one flat ledge plus `--tn-bubble-shadow`; nothing gets a drop shadow on text. Chips never stretch to fill a card, and a pressed soft button (`aria-pressed="true"`) turns go-soft so "saved" is visible without a second label.
