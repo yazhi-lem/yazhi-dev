@@ -19,7 +19,8 @@
     this file is the built-in half of the tray, so the host works with the
     registry down, empty or offline. */
 
-import { effectiveSystemPrompt, PAGE_TEMPLATES, STARTER_BUBBLES, type BubbleManifest, type ThinaiKey } from "@yazhi/bubble";
+import { effectiveSystemPrompt, STARTER_BUBBLES, type BubbleManifest, type ThinaiKey } from "@yazhi/bubble";
+import { PAGE_TEMPLATES } from "@yazhi/bubble/parked";
 import { WORKSPACES } from "@yazhi/apps/meta";
 
 export type AppBubbleKind = "agent" | "workspace" | "template" | "demo";

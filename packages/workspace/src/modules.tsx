@@ -1,5 +1,5 @@
 "use client";
-import { Panel, Pill } from "@yazhi/bubble";
+import { Panel, Pill } from "@yazhi/bubble/parked";
 import { AuditPanel } from "./pettagam";
 import type { ModuleContext, ModuleDef } from "./types";
 import { WorkflowPanel } from "./workflow";

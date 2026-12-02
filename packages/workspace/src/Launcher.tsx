@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Bubble, ModeSwitch, Pill, RuntimeBadge, TinaiScope } from "@yazhi/bubble";
+import { Bubble, ModeSwitch, Pill, RuntimeBadge, TinaiScope } from "@yazhi/bubble/parked";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import { LangToggle, useWsLang } from "./lang";
 import type { LinkLike, WorkspaceMeta } from "./types";

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Bubble, DraftTag, ModeSwitch, RuntimeBadge, Segmented, TinaiScope } from "@yazhi/bubble";
+import { Bubble, DraftTag, ModeSwitch, RuntimeBadge, Segmented, TinaiScope } from "@yazhi/bubble/parked";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import { TEXT_SIZES, useDialogFocus, useSlashToAsk, useTextSize, type TextSize } from "./a11y";
 import { CustomizeDrawer } from "./Customize";

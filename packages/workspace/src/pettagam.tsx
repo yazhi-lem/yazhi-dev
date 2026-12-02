@@ -1,6 +1,6 @@
 "use client";
 import { useCallback } from "react";
-import { Panel, Pill } from "@yazhi/bubble";
+import { Panel, Pill } from "@yazhi/bubble/parked";
 import { readStored, useStored, writeStored } from "./store";
 import type { ModuleContext } from "./types";
 

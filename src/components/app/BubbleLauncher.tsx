@@ -17,7 +17,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
-import { Bubble } from "@yazhi/bubble";
+import { Bubble } from "@yazhi/bubble/parked";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import { DEMO_BUBBLES, LANGUAGE_FILTERS, TRAY_DIAMETER, matchesLanguage, type AppBubble, type LanguageFilter } from "./bubbles";
 import type { AppKey } from "./copy";

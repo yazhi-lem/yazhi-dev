@@ -6,7 +6,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-  "./locales": "./src/locales/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/*": "./src/ui/*",
+    "./parked": "./src/parked/index.ts",
+    "./locales": "./src/locales/index.ts",
     "./styles/*": "./styles/*",
     "./themes/*": "./themes/*"
   },

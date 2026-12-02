@@ -1,6 +1,6 @@
 "use client";
 import { useCallback } from "react";
-import { Segmented } from "@yazhi/bubble";
+import { Segmented } from "@yazhi/bubble/parked";
 import { useStored } from "./store";
 import type { Bi, WsLang } from "./types";
 

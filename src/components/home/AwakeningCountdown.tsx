@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TinaiScope } from "@yazhi/bubble";
+import { TinaiScope } from "@yazhi/bubble/parked";
 import { HairlineFigure } from "@yazhi/bubble/hairline/HairlineFigure";
 import type { HairlineFigureDef } from "@yazhi/bubble/hairline/types";
 import yazh from "@yazhi/bubble/hairline/figures/yazh.js";

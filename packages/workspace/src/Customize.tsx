@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { useDialogFocus } from "./a11y";
-import { ENVIRONMENTS, Segmented, TinaiMark, type ThinaiKey } from "@yazhi/bubble";
+import { ENVIRONMENTS, Segmented, TinaiMark } from "@yazhi/bubble/parked";
+import type { ThinaiKey } from "@yazhi/bubble";
 import type { useWorkspacePrefs } from "./prefs";
 import type { Bi, ViewMeta, WorkspaceManifest } from "./types";
 

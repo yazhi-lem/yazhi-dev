@@ -30,7 +30,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { BubbleMessage, BubbleRuntime } from "@yazhi/bubble";
 import { Composer, MessageBubble, PAGE_COMPONENTS } from "@yazhi/bubble/host";
-import { Panel } from "@yazhi/bubble";
+import { Panel } from "@yazhi/bubble/parked";
 import type { ComposerHandle } from "@yazhi/bubble/host";
 import { MANIFESTS } from "@yazhi/apps/registry";
 import { WorkspaceShell, type LinkLike } from "@yazhi/workspace";

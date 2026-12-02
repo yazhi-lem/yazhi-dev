@@ -1,5 +1,5 @@
 "use client";
-import { ConfirmGate, Panel, PaymentIntentCard, Pill, ProductCard, SampleTag, TypingDots, type CartLine } from "@yazhi/bubble";
+import { ConfirmGate, Panel, PaymentIntentCard, Pill, ProductCard, SampleTag, TypingDots, type CartLine } from "@yazhi/bubble/parked";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { CATALOGUE, NEXT_STATUS, STATUS_LABEL, useOrders, type Order } from "../shared/commerce";
 

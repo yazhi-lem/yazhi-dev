@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Composer, ConfirmGate, HandoffCard, PageChip, Panel, Pill, SampleTag, Segmented, Stepper, TypingDots, type Tone } from "@yazhi/bubble";
+import { Composer, ConfirmGate, HandoffCard, PageChip, Panel, Pill, SampleTag, Segmented, Stepper, TypingDots, type Tone } from "@yazhi/bubble/parked";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { CATALOGUE, KB, RETURN_STAGES, STATUS_LABEL, useOrders, useReturns, useTickets, type Ticket } from "../shared/commerce";
 

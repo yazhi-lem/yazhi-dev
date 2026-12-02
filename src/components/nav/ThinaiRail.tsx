@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { TinaiMark } from "@yazhi/bubble";
+import { TinaiMark } from "@yazhi/bubble/parked";
 import type { ThinaiKey } from "@/lib/content";
 import { THINAI } from "@/lib/content";
 import { useLang, useLocale, useSiteT } from "@/lib/i18n";

@@ -13,7 +13,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ModeSwitch } from "@yazhi/bubble";
+import { ModeSwitch } from "@yazhi/bubble/parked";
 import { CircleProvider } from "@/components/circle/CircleProvider";
 import { MissionMenu } from "@/components/mission/Mission";
 import { LogoMark } from "@/components/ui/LogoMark";

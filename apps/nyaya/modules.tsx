@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "@yazhi/bubble";
+import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "@yazhi/bubble/parked";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { AGREEMENT, ASK_CHIPS, ELIGIBILITY, SAMPLE_FACTS, SAMPLE_SUMMARY, SECTIONS, findLegal } from "./samples";
 

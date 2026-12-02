@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { MissionControl, MissionHeader, MissionSection, ModeSwitch } from "@yazhi/bubble";
+import { MissionControl, MissionHeader, MissionSection, ModeSwitch } from "@yazhi/bubble/parked";
 import { useCircleSession } from "@/components/circle/CircleProvider";
 import { CircleDialog } from "@/components/circle/CircleDialog";
 import { useUiT } from "@/lib/i18n";

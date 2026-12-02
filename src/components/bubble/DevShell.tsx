@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ModeSwitch } from "@yazhi/bubble";
+import { ModeSwitch } from "@yazhi/bubble/parked";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { CircleProvider } from "@/components/circle/CircleProvider";
 import { MissionMenu } from "@/components/mission/Mission";

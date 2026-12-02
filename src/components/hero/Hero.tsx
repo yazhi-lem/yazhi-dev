@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { TinaiMark, TinaiScope } from "@yazhi/bubble";
+import { TinaiMark, TinaiScope } from "@yazhi/bubble/parked";
 import { HairlineFigure } from "@yazhi/bubble/hairline/HairlineFigure";
 import type { HairlineFigureDef } from "@yazhi/bubble/hairline/types";
 import yazh from "@yazhi/bubble/hairline/figures/yazh.js";

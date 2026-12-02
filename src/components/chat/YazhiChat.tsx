@@ -11,7 +11,7 @@ import { DEFAULT_DEVICE_ENDPOINT, getDeviceEndpoint, setDeviceEndpoint } from "@
 import { LogoMark } from "@/components/ui/LogoMark";
 import { CircleProvider } from "@/components/circle/CircleProvider";
 import { MissionAccount, MissionButton, MissionPlaces } from "@/components/mission/Mission";
-import { MissionHeader, MissionSection, ModeSwitch } from "@yazhi/bubble";
+import { MissionHeader, MissionSection, ModeSwitch } from "@yazhi/bubble/parked";
 import { Markdown } from "./Markdown";
 import { YazhStrings } from "./YazhStrings";
 import { ChatComposer, type ComposerHandle } from "./ChatComposer";
