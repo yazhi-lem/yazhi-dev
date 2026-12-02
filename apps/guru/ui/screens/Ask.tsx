@@ -1,0 +1,327 @@
+"use client";
+/** Ask: one notebook, one question at a time. A grounded question comes back
+    as sentences with numbered page chips and the pages beside them; an
+    ungrounded one says so, offers the closest page, and can go to a teacher. */
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { CITES, SUGGESTIONS, findAnswer, findNear, sourceById, type BankAnswer, type Cite } from "../../samples";
+import { chapterForCite, notebookOf, sourceCount } from "../data";
+import { useGuru } from "../GuruApp";
+import { Btn, Card, Chip, Notice, Sec, WORDS, many } from "../kit";
+import { Icon } from "@yazhi/workspace";
+
+interface Turn {
+  id: string;
+  q: string;
+  pending: boolean;
+  answer?: BankAnswer;
+  near?: Cite;
+}
+
+const P = {
+  searching: { ta: "குறிப்புகளில் தேடுகிறது…", en: "Searching your notes…" },
+  grounded: { ta: "உங்கள் குறிப்புகளிலிருந்து", en: "From your notes" },
+  notIn: { ta: "இந்நூல்களில் இல்லை", en: "Not in these sources" },
+  notInBody: {
+    ta: "இதை இந்தக் குறிப்பேடு விளக்கவில்லை, அதனால் ஊகிக்கவில்லை. அருகிலுள்ள பக்கம் கீழே உள்ளது; ஆசிரியரிடம் கேட்கலாம்.",
+    en: "This notebook does not cover it, so I won't guess. The closest page is below, and you can ask a teacher.",
+  },
+  closest: { ta: "அருகிலுள்ள பக்கம்", en: "Closest page" },
+  askTeacher: { ta: "ஆசிரியரிடம் கேள்", en: "Ask a teacher" },
+  teacherTitle: { ta: "கேள்வியை ஆசிரியருக்கு அனுப்பு", en: "Send the question to a teacher" },
+  teacherHelp: {
+    ta: "ஆசிரியர் வகுப்பில் அல்லது இங்கே பதில் சொல்வார்கள். உங்கள் பெயர் மற்ற தேர்வர்களுக்குத் தெரியாது.",
+    en: "A teacher replies in class or here. Your name is not shown to other aspirants.",
+  },
+  sent: { ta: "அனுப்பப்பட்டது", en: "Sent" },
+  sentBody: { ta: "ஆசிரியர் ஒரு நாளுக்குள் பதில் சொல்வார்கள்.", en: "A teacher usually replies within a day." },
+  sources: { ta: "மூலங்கள்", en: "Sources" },
+  sourceOne: { ta: "மூலம்", en: "Source" },
+  page: { ta: "பக்கம்", en: "Page" },
+  openPage: { ta: "பக்கத்தைத் திற", en: "Open the page" },
+  practise: { ta: "இதைப் பயிற்சி செய்", en: "Practise this" },
+  noSources: { ta: "மூலங்கள் இன்னும் இல்லை", en: "No sources yet" },
+  verified: { ta: "ஆசிரியர் ஒப்புதல்", en: "Teacher approved" },
+  deviceNote: { ta: "உங்கள் கேள்விகள் இந்தச் சாதனத்தில் மட்டும்.", en: "Your questions stay on this device." },
+  followUp: { ta: "அடுத்த கேள்வி", en: "Ask a follow-up" },
+  start: { ta: "கேள்வியை எழுதுங்கள்", en: "Type a question" },
+  tryOne: { ta: "இவற்றில் ஒன்றை முயற்சிக்கவும்", en: "Try one of these" },
+  empty: {
+    ta: "இந்தக் குறிப்பேட்டில் உள்ளவற்றிலிருந்து மட்டுமே பதில் சொல்வேன் — பக்கத்துடன்.",
+    en: "I answer only from this notebook, and always with the page.",
+  },
+};
+
+export function Ask({ initial }: { initial?: string }) {
+  const { t, go, notebook, record } = useGuru();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [q, setQ] = useState("");
+  const [typed, setTyped] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [teacherFor, setTeacherFor] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const asked = useRef<string | null>(null);
+  const inputId = useId();
+  const textId = useId();
+  const nb = notebookOf(notebook);
+  const sources = sourceCount(notebook);
+
+  const ask = useCallback(
+    (text: string) => {
+      const question = text.trim();
+      if (!question) return;
+      const id = `${Date.now()}`;
+      setTurns((list) => [...list, { id, q: question, pending: true }]);
+      setQ("");
+      // Each question resolves on its own timer, so a StrictMode remount (or a
+      // second question) can never leave a turn stuck on "searching".
+      setTimeout(() => {
+        const hit = findAnswer(question, notebook);
+        const near = hit ? undefined : findNear(question)?.cite;
+        setTurns((list) =>
+          list.map((turn) => (turn.id === id ? { ...turn, pending: false, answer: hit, near: near ? CITES[near] : undefined } : turn)),
+        );
+        if (hit) setOpen(hit.cites[0]);
+        record({ kind: hit ? "answered" : "not-in-notes", notebook, q: question, topic: hit?.topic });
+      }, 550);
+    },
+    [notebook, record],
+  );
+
+  useEffect(() => {
+    if (initial && asked.current !== initial) {
+      asked.current = initial;
+      ask(initial);
+    }
+  }, [initial, ask]);
+
+  const sourceIds = Array.from(new Set(turns.flatMap((turn) => turn.answer?.cites ?? [])));
+  const openCite = open && CITES[open] ? CITES[open] : null;
+  const openChapter = open ? chapterForCite(open) : undefined;
+
+  return (
+    <div className="g-split">
+      <div className="g-thread">
+        <Card tone="tint" labelledBy="ask-notebook">
+          <Sec
+            id="ask-notebook"
+            icon="book"
+            kicker={t({ ta: "குறிப்பேடு", en: "Notebook" })}
+            title={t(nb.title)}
+            sub={`${many(sources, t, WORDS.sources)} · ${nb.faculty}`}
+          />
+          <div className="g-pair">
+            <Btn size="sm" onClick={() => go("books", { book: notebook })}>
+              {t({ ta: "புத்தகங்களைப் பார்", en: "Open GuruBooks" })}
+            </Btn>
+            <Btn size="sm" onClick={() => go("practice")}>
+              {t({ ta: "பயிற்சி செய்", en: "Practise" })}
+            </Btn>
+          </div>
+        </Card>
+
+        {turns.length === 0 ? (
+          <Card labelledBy="ask-empty">
+            <Sec id="ask-empty" title={t(P.start)} sub={t(P.empty)} />
+            <div>
+              <p className="g-foot" style={{ marginBottom: "0.5rem" }}>
+                {t(P.tryOne)}
+              </p>
+              <div className="g-pair">
+                {SUGGESTIONS.map((s) => (
+                  <Btn key={s.en} size="sm" onClick={() => ask(t(s))}>
+                    {t(s)}
+                  </Btn>
+                ))}
+              </div>
+            </div>
+          </Card>
+        ) : (
+          <div className="g-thread" role="log" aria-label={t({ ta: "உரையாடல்", en: "Conversation" })}>
+            {turns.map((turn) => (
+              <article key={turn.id} className="g-thread" aria-label={turn.q}>
+                <p className="g-msg g-msg--me">{turn.q}</p>
+                {turn.pending ? (
+                  <p className="g-foot" role="status">
+                    {t(P.searching)}
+                  </p>
+                ) : turn.answer ? (
+                  (() => {
+                    const answer = turn.answer;
+                    return (
+                  <div className="g-msg g-msg--app">
+                    <p className="g-msg__who">
+                      <Icon name="shield" size={16} />
+                      {t(P.grounded)}
+                    </p>
+                    <p>
+                      {answer.parts.map((part) => (
+                        <span key={part.cite + part.text.en}>
+                          {t(part.text)}{" "}
+                          <button
+                            type="button"
+                            className="g-cite"
+                            aria-label={`${t(P.sourceOne)} ${part.cite}`}
+                            aria-pressed={open === answer.cites[part.cite - 1]}
+                            onClick={() => setOpen(answer.cites[part.cite - 1])}
+                          >
+                            <Icon name="doc" size={14} />
+                            {t({ ta: "ப.", en: "p." })} {CITES[answer.cites[part.cite - 1]]?.page}
+                          </button>{" "}
+                        </span>
+                      ))}
+                    </p>
+                    <div className="g-pair" style={{ marginTop: "0.75rem" }}>
+                      <Btn size="sm" onClick={() => go("practice", { topic: answer.topic })}>
+                        {t(P.practise)}
+                      </Btn>
+                    </div>
+                  </div>
+                    );
+                  })()
+                ) : (
+                  <Card className="g-card--flat">
+                    <Notice tone="stop" icon="flag" title={t(P.notIn)}>
+                      {t(P.notInBody)}
+                    </Notice>
+                    {turn.near && (
+                      <div className="g-source">
+                        <p className="g-source__head">
+                          {t(P.closest)}
+                          <Chip>{t(turn.near.heading)}</Chip>
+                        </p>
+                        <p className="g-source__where">
+                          {sourceById(turn.near.source).name} · {t(P.page)} {turn.near.page}
+                        </p>
+                        <p className="g-source__quote">{t(turn.near.span)}</p>
+                        <div className="g-pair">
+                          <Btn size="sm" onClick={() => setOpen(turn.near!.id)}>
+                            {t(P.openPage)}
+                          </Btn>
+                          <Btn size="sm" tone="go" onClick={() => go("practice", { topic: "chola" })}>
+                            {t(P.practise)}
+                          </Btn>
+                        </div>
+                      </div>
+                    )}
+                    {sent && teacherFor === turn.id ? (
+                      <Notice tone="go" icon="practice" title={t(P.sent)}>
+                        {t(P.sentBody)}
+                      </Notice>
+                    ) : teacherFor === turn.id ? (
+                      <div className="g-stack" style={{ gap: "0.75rem" }}>
+                        <div>
+                          <p className="g-row__title">{t(P.teacherTitle)}</p>
+                          <p className="g-row__meta">{t(P.teacherHelp)}</p>
+                        </div>
+                        <div className="g-field">
+                          <label className="g-label" htmlFor={`${textId}-${turn.id}`}>
+                            {t({ ta: "உங்கள் கேள்வி", en: "Your question" })}
+                          </label>
+                          <textarea
+                            id={`${textId}-${turn.id}`}
+                            className="g-textarea"
+                            defaultValue={turn.q}
+                            onChange={(e) => setTyped(e.target.value)}
+                          />
+                        </div>
+                        <div className="g-pair">
+                          <Btn size="sm" onClick={() => setTeacherFor(null)}>
+                            {t({ ta: "வேண்டாம்", en: "Cancel" })}
+                          </Btn>
+                          <Btn
+                            size="sm"
+                            tone="go"
+                            className="g-pair__go"
+                            onClick={() => {
+                              setSent(true);
+                              record({ kind: "not-in-notes", notebook, q: typed || turn.q });
+                            }}
+                          >
+                            {t({ ta: "அனுப்பு", en: "Send" })}
+                          </Btn>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="g-pair">
+                        <Btn size="sm" onClick={() => setTeacherFor(turn.id)}>
+                          {t(P.askTeacher)}
+                        </Btn>
+                        <Btn size="sm" onClick={() => go("books", { book: notebook })}>
+                          {t({ ta: "பக்கங்களைப் பாருங்கள்", en: "Look through the book" })}
+                        </Btn>
+                      </div>
+                    )}
+                  </Card>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+
+        <form
+          className="g-composer"
+          onSubmit={(e) => {
+            e.preventDefault();
+            ask(q);
+          }}
+        >
+          <label htmlFor={inputId} className="g-sr">
+            {t(P.followUp)}
+          </label>
+          <input
+            id={inputId}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t(P.followUp)}
+            autoComplete="off"
+          />
+          <Btn tone="go" type="submit" disabled={!q.trim()} className="g-pair__go">
+            {t({ ta: "அனுப்பு", en: "Send" })}
+          </Btn>
+        </form>
+        <p className="g-foot">{t(P.deviceNote)}</p>
+      </div>
+
+      <aside className="g-aside" aria-label={t(P.sources)}>
+        <Card labelledBy="ask-sources">
+          <Sec id="ask-sources" icon="doc" kicker={t(P.sources)} title={many(sourceIds.length, t, WORDS.sources)} />
+          {sourceIds.length === 0 ? (
+            <p className="g-foot">{t(P.noSources)}</p>
+          ) : (
+            <div className="g-stack" style={{ gap: "0.75rem" }}>
+              {sourceIds.map((id, index) => {
+                const cite = CITES[id];
+                return (
+                  <div key={id} className={`g-source ${open === id ? "g-source--on" : ""}`.trim()}>
+                    <p className="g-source__head">
+                      {index + 1} · {t(cite.heading)}
+                    </p>
+                    <p className="g-source__where">
+                      {sourceById(cite.source).name} · {t(P.page)} {cite.page}
+                    </p>
+                    <p className="g-source__quote">{t(cite.span)}</p>
+                    <p className="g-foot" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                      <Icon name="practice" size={14} />
+                      {t(P.verified)}
+                    </p>
+                  </div>
+                );
+              })}
+              {openCite && openChapter && (
+                <Btn size="sm" onClick={() => go("books", { book: openChapter.chapter.notebook, chapter: openChapter.chapter.id, page: String(openChapter.page) })}>
+                  {t(P.openPage)}
+                </Btn>
+              )}
+            </div>
+          )}
+        </Card>
+        <p className="g-foot">
+          {t({
+            ta: "பதில்கள் ஆசிரியர் ஒப்பிட்ட பக்கங்களிலிருந்து மட்டும்; ஒவ்வொரு வாக்கியமும் அதன் பக்கத்தைச் சுட்டும்.",
+            en: "Answers come only from teacher-approved pages, and every sentence points to its page.",
+          })}
+        </p>
+      </aside>
+    </div>
+  );
+}
