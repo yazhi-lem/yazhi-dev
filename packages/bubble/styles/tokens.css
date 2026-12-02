@@ -22,6 +22,30 @@
   --neytal: #4a8ab5;       /* neytal sea blue */
   --palai: #c25b3c;        /* palai ochre red */
 
+  /* neutral names — Bubble UI v1.0 (18 Nov 2026 ruling). These are
+     additive aliases: the landscape names above stay valid until the
+     component migration (#0b). Values match the v1.0 hues, except
+     --hue-ochre, which uses #d6704f rather than the older --palai
+     #c25b3c so the neutral name does not inherit that stale value. */
+  --hue-violet: #8b7ae0;
+  --hue-green: #4f9d6b;
+  --hue-olive: #b7a03c;
+  --hue-blue: #4a8ab5;
+  --hue-ochre: #d6704f;
+
+  --tone-ok: var(--hue-green);
+  --tone-warn: var(--gold);
+  --tone-risk: var(--hue-ochre);
+  --tone-info: var(--hue-blue);
+
+  --accent-avai: var(--hue-violet);
+  --accent-nyaya: var(--hue-olive);
+  --accent-kural: var(--hue-ochre);
+  --accent-guru: var(--hue-green);
+  --accent-kadai: var(--gold);
+  --accent-sangam: var(--hue-blue);
+  --accent-yazh: var(--hue-blue);
+
   /* live ambient accent — animated by ThinaiTheme as you scroll */
   --accent: var(--kurinji);
 
