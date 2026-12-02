@@ -9,12 +9,7 @@
     "./ui": "./src/ui/index.ts",
     "./ui/*": "./src/ui/*",
     "./locales": "./src/locales/index.ts",
-    "./styles/*": "./styles/*",
-    "./themes/*": "./themes/*"
-  },
-  "scripts": {
-    "themes": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/build-themes.mjs",
-    "pdfs": "node scripts/build-pdfs.mjs"
+    "./styles/*": "./styles/*"
   },
   "peerDependencies": {
     "react": ">=19",
