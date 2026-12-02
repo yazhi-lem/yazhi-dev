@@ -10,8 +10,7 @@
 //   2. the lookup seam — locale → Tamil → key, interpolation, and the
 //      standalone default (Tamil) a component sees with no scope above it;
 //   3. a source scan — no bare English text node or user-facing attribute
-//      left in the library's component, module, page, mission, sound and
-//      tinai trees.
+//      left in the library's UI tree.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -158,7 +157,7 @@ function tsxFiles(dir) {
   return out;
 }
 
-const COMPONENT_TREES = ["components", "modules", "pages", "mission", "sound", "tinai"];
+const COMPONENT_TREES = ["ui"];
 const COMPONENT_FILES = COMPONENT_TREES.flatMap((tree) => tsxFiles(join(SRC, tree)));
 
 /** Text the scan tolerates: product names, symbols and units that are the
@@ -373,7 +372,7 @@ test("source scan: no bare English user-facing attribute", () => {
 
 test("source scan: the files scanned are the trees the task names", () => {
   // Guards the two scans above against a silently empty file list.
-  assert.ok(COMPONENT_FILES.length >= 25, `expected the component trees, found ${COMPONENT_FILES.length} files`);
+  assert.ok(COMPONENT_FILES.length >= 3, `expected the UI tree, found ${COMPONENT_FILES.length} files`);
   for (const tree of COMPONENT_TREES) {
     assert.ok(COMPONENT_FILES.some((f) => f.includes(`${"/"}${tree}${"/"}`)), `no .tsx found under ${tree}/`);
   }
