@@ -124,3 +124,28 @@ Guru's screens add one layer on top of Thiṇai mode. It is additive: no Thiṇa
 | `yz-item--flat` | A tall list row with an inset ring instead of a ledge |
 
 Depth is one flat ledge plus `--tn-bubble-shadow`; nothing gets a drop shadow on text. Chips never stretch to fill a card, and a pressed soft button (`aria-pressed="true"`) turns go-soft so "saved" is visible without a second label.
+
+## Guru's calm layer (Dec 2026)
+
+The fourteen Guru screens had a second pass for spacing and hierarchy. It is scoped to `.yz-guru` (put it on the screen's `body`), so Nyaya, Kural and the other Thiṇai cards are untouched, and it changes no token value. What it does:
+
+- **The screen leads.** `yz-pagehead` puts the screen's Tamil name first, the English name under it, one Tamil line about the screen, and the app name plus `† draft` in a small eyebrow above. The old `yz-main__top` header made the app name the biggest word on every screen.
+- **One sheet, one hairline.** Cards drop the 4px ledge and the double ring for a 1px `color-mix` hairline, a 24px radius and one soft shadow. Depth now means "this is a surface", not "this is a toy".
+- **Room to breathe.** Page padding 24px, 32px between blocks, 32px inside a card, 20px between a card's parts, and 125% vertical rhythm in rows separated by hairlines instead of boxed sub-cards.
+- **Grouped headings.** `yz-sec` holds an eyebrow, a title and one line of explanation as a single block, so a card's heading never competes with its content.
+- **One accent per screen.** Neutral chips, meters and status marks lose their fill and keep a hairline; only go and stop stay coloured. A wrong quiz answer is marked with a 2px ring and a neutral explanation, never a red block.
+- **Reading is set for reading.** `yz-reader` gives prose a 42rem measure, Noto Serif Tamil at 26px/1.95, and the text-size, highlight and ask controls in one toolbar under it.
+- **Smaller print, same targets.** Labels, eyebrows and metadata step down; go/stop stay at `tap-min` (56px) and the pair stays stop-left, go-right. Nothing below 13px, and no letter-spacing anywhere Tamil appears.
+
+| Class | What it is |
+|---|---|
+| `yz-pagehead` | Screen name, English name, one Tamil line, language switch |
+| `yz-sec` | Eyebrow + title + description as one block; `--row` for a head with an action beside it |
+| `yz-reader` | Long reading: measure, serif Tamil, hairline under the head |
+| `yz-question` | A quiz question at reading size |
+| `yz-list--plain` | A list whose rows are hairlines, not boxes |
+| `yz-toolbar`, `--stack` | A control row, or the same row stacked when the screen is narrow |
+| `yz-footnote` | The quiet one-line note that replaced full "Sample data" notices |
+| `yz-suggest__label`, `yz-lead`, `yz-measure`, `yz-center`, `yz-divider` | Small layout helpers |
+
+Phone: the rail becomes one sideways-scrolling row, the composer puts its input on its own line, a row with a book cover keeps the cover beside the words, and the go/stop pair stacks with stop first.

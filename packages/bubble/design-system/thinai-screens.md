@@ -1,6 +1,6 @@
 # Thiṇai screens: Guru, Nyaya and Kural
 
-Draft screens built only from Thiṇai mode's parts. Guru is a standalone, Guru-only build: its rail carries the Guru app icon as the only mark, with no parent brand, no app tray and no mode switch. Nyaya and Kural keep their own cards. All data is placeholder. All Tamil and Telugu is a draft pending native review.
+Draft screens built only from Thiṇai mode's parts. Guru is a standalone, Guru-only build: its rail carries the Guru app icon as the only mark, with no parent brand, no app tray and no mode switch. Every Guru screen opens with the screen's own name as the page title, the app name as a quiet eyebrow above it, and one Tamil line on what the screen does. Nyaya and Kural keep their own cards and the older header. All data is placeholder. All Tamil and Telugu is a draft pending native review.
 
 ## Guru · குரு † (Mullai · Guru only)
 

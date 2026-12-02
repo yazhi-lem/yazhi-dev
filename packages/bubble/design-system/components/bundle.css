@@ -345,10 +345,10 @@ button.yz-mission:active { transform: scale(.96); }
 .yz-float:hover { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-lift); }
 /* Guru is the only app on Mullai, so its four original drafts pick up the same
    soft depth without a markup change: same radius, same ledge, one soft shadow. */
-[data-tn="mullai"] .yz-card,
-[data-tn="mullai"] .yz-group,
-[data-tn="mullai"] .yz-msg--app { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
-[data-tn="mullai"] .yz-source { box-shadow: inset 0 0 0 2px var(--tn-tint-strong), var(--tn-bubble-shadow); }
+.yz-guru .yz-card,
+.yz-guru .yz-group,
+.yz-guru .yz-msg--app { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
+.yz-guru .yz-source { box-shadow: inset 0 0 0 2px var(--tn-tint-strong), var(--tn-bubble-shadow); }
 .yz-float--static:hover { box-shadow: 0 4px 0 var(--tn-tint-strong), var(--tn-bubble-shadow); }
 
 /* Guru-only shell: the Guru app icon (mint #b5e2bd, dark குரு) is the only
@@ -498,4 +498,533 @@ textarea.yz-input { min-height: 7.5rem; resize: vertical; }
   .yz-pagebar { grid-template-columns: auto 1fr auto; }
   .yz-main__tools { width: 100%; }
   .yz-seg { flex-wrap: wrap; }
+}
+
+/* ==================== Guru · Calm layer (Dec 2026) ====================
+   A quieter, roomier pass over the same Thiṇai rules: same tokens, same type
+   families, same green go / red stop pair, same 56px targets. It changes
+   emphasis, not meaning:
+     - cards become white sheets with one hairline and one soft shadow,
+       instead of a 4px ledge plus a blur;
+     - the page gets a real header (screen name first, app name as a quiet
+       eyebrow) and 32px between blocks;
+     - section headings group eyebrow / title / description into one block;
+     - neutral chips, meters and rows lose their colour so only go and stop
+       carry any, and one accent per screen survives.
+   Everything here is scoped to Guru's Mullai screens or to Guru-only
+   classes, so Nyaya (marutham) and Kural (paalai) render exactly as before. */
+.yz-guru {
+  --guru-edge: color-mix(in oklab, var(--tn-ink) 12%, transparent);
+  --guru-edge-soft: color-mix(in oklab, var(--tn-ink) 7%, transparent);
+  --guru-radius: 24px;
+  --guru-card-pad: 2rem;
+  --guru-card-gap: 1.25rem;
+  --guru-shadow: 0 1px 2px rgba(9, 26, 16, .04), 0 16px 32px -26px rgba(9, 26, 16, .32);
+  --guru-shadow-lift: 0 2px 5px rgba(9, 26, 16, .05), 0 26px 44px -30px rgba(9, 26, 16, .38);
+}
+
+/* ---- Page frame: more air between the rail, the header and the content ---- */
+.yz-guru .yz-shell { gap: 1.75rem; padding: 1.5rem; }
+.yz-guru .yz-main { gap: 2rem; padding: 0 0 2.5rem; }
+
+/* ---- Rail: a quiet white column, one hairline, no ledge ---- */
+.yz-guru .yz-nav {
+  width: 16.5rem;
+  padding: 1.5rem 1rem;
+  gap: .25rem;
+  background: var(--tn-panel);
+  border: 1px solid var(--guru-edge-soft);
+  border-radius: var(--guru-radius);
+  box-shadow: var(--guru-shadow);
+}
+.yz-guru .yz-nav__brand { padding: 0 0 1.25rem; }
+.yz-guru .yz-nav__brand--guru { padding-right: 0; }
+.yz-guru .yz-nav__item {
+  border-radius: 14px;
+  min-height: 3rem;
+  padding: .625rem .75rem;
+  column-gap: .75rem;
+}
+.yz-guru .yz-nav__item:hover { background: var(--tn-tint); }
+.yz-guru .yz-nav__item[aria-current="page"] {
+  background: var(--tn-tint);
+  box-shadow: inset 0 0 0 2px var(--tn-state);
+}
+.yz-guru .yz-nav__item > .yz-ico { color: var(--tn-ink-muted); }
+.yz-guru .yz-nav__item[aria-current="page"] > .yz-ico { color: var(--tn-ink); }
+.yz-guru .yz-nav__label { font-weight: 700; }
+.yz-guru .yz-nav__sub { font-weight: 600; color: var(--tn-ink-muted); }
+.yz-guru .yz-nav__foot { padding-top: 1rem; border-top: 1px solid var(--guru-edge-soft); }
+
+/* ---- Page header: the screen's name is the biggest word ---- */
+.yz-pagehead {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 1.5rem 2rem; flex-wrap: wrap;
+  padding: .25rem 0 .5rem;
+}
+.yz-pagehead__text { min-width: 0; }
+.yz-pagehead__eyebrow {
+  display: flex; align-items: center; gap: .625rem; flex-wrap: wrap;
+  margin: 0 0 .875rem;
+  font: 700 .8125rem/1.3 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-pagehead__title {
+  margin: 0;
+  font-family: var(--font-tamil);
+  font-size: 2.25rem; line-height: 1.15; font-weight: 700;
+  letter-spacing: 0;
+}
+.yz-pagehead__title small {
+  display: block; margin-top: .5rem;
+  font-family: var(--font-body);
+  font-size: 1rem; line-height: 1.4; font-weight: 600;
+  color: var(--tn-ink-muted); letter-spacing: 0;
+}
+.yz-pagehead__sub {
+  margin: 1rem 0 0; max-width: 42rem;
+  font: 600 1.0625rem/1.7 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-pagehead__tools { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+/* ---- Cards: one white sheet, one hairline, one soft shadow ---- */
+.yz-guru .yz-float,
+.yz-guru .yz-card {
+  background: var(--tn-panel);
+  border: 1px solid var(--guru-edge-soft);
+  border-radius: var(--guru-radius);
+  padding: var(--guru-card-pad);
+  gap: var(--guru-card-gap);
+  box-shadow: var(--guru-shadow);
+}
+.yz-guru .yz-float:hover { box-shadow: var(--guru-shadow-lift); }
+.yz-guru .yz-float--static:hover { box-shadow: var(--guru-shadow); }
+.yz-guru .yz-float--hero {
+  background: linear-gradient(180deg, var(--tn-tint) 0%, var(--tn-panel) 92%);
+  border-color: var(--guru-edge-soft);
+}
+.yz-guru .yz-float--go {
+  background: var(--tn-go-soft);
+  color: var(--tn-go-ink);
+  border-color: color-mix(in oklab, var(--tn-go-ink) 18%, transparent);
+}
+.yz-guru .yz-card--wide { max-width: none; }
+
+/* ---- Section head: eyebrow, title and description read as one block ---- */
+.yz-sec { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.yz-sec__eyebrow {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  margin: 0;
+  font: 700 .8125rem/1.3 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-sec__eyebrow .yz-ico { width: 1rem; height: 1rem; }
+.yz-sec__title {
+  margin: 0;
+  font-family: var(--font-rounded);
+  font-size: 1.375rem; line-height: 1.35; font-weight: 700;
+}
+.yz-sec__title .yz-ta { font-family: var(--font-tamil); }
+.yz-sec__sub {
+  margin: 0; max-width: 44rem;
+  font: 600 .9375rem/1.65 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-sec__sub .yz-ta { font-family: var(--font-tamil); letter-spacing: 0; }
+.yz-sec--row {
+  flex-direction: row; align-items: center; justify-content: space-between;
+  gap: 1rem 1.5rem; flex-wrap: wrap;
+}
+
+/* ---- Type inside a card: hierarchy from weight and colour, not size ---- */
+.yz-guru .yz-card__eyebrow {
+  font: 700 .8125rem/1.3 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-guru .yz-card__title { font-size: 1.875rem; line-height: 1.25; }
+.yz-guru .yz-card__h { font-size: 1.3125rem; line-height: 1.4; font-weight: 700; }
+.yz-guru .yz-card__en { font-size: 1.0625rem; line-height: 1.7; font-weight: 600; }
+.yz-guru .yz-card__en--sub { font-size: .9375rem; line-height: 1.65; }
+.yz-guru .yz-card__ta { font-size: 1.4375rem; line-height: 1.85; }
+.yz-guru .yz-item__title { font-size: 1.0625rem; line-height: 1.45; font-weight: 700; }
+.yz-guru .yz-item__meta { font-size: .9375rem; line-height: 1.55; }
+
+/* ---- Rows: separated by a hairline, never boxed ---- */
+.yz-guru .yz-row {
+  padding: 1.25rem 0;
+  gap: 1rem 1.5rem;
+  border-top: 1px solid var(--guru-edge-soft);
+}
+.yz-guru .yz-row:first-of-type { padding-top: 0; border-top: 0; }
+.yz-guru .yz-row:last-of-type { padding-bottom: 0; }
+.yz-guru .yz-row > .yz-grow,
+.yz-guru .yz-row > .yz-row__text { min-width: 0; }
+
+/* ---- Buttons: the go/stop pair keeps its small ledge; everything else
+         reads as a quiet outlined pill ---- */
+.yz-guru .yz-btn { margin-bottom: 3px; font-weight: 700; }
+.yz-guru .yz-btn--tn-go { box-shadow: 0 3px 0 var(--tn-go-press); }
+.yz-guru .yz-btn--tn-stop { box-shadow: 0 3px 0 var(--tn-stop-press); }
+.yz-guru .yz-btn--tn-go:active:not([disabled]) { box-shadow: 0 0 0 var(--tn-go-press); }
+.yz-guru .yz-btn--tn-stop:active:not([disabled]) { box-shadow: 0 0 0 var(--tn-stop-press); }
+.yz-guru .yz-btn--soft {
+  background: var(--tn-panel);
+  box-shadow: inset 0 0 0 1px var(--guru-edge);
+  margin-bottom: 0;
+}
+.yz-guru .yz-btn--soft:hover { background: var(--tn-tint); }
+.yz-guru .yz-btn--soft:active:not([disabled]) { box-shadow: inset 0 0 0 1px var(--guru-edge); transform: none; }
+.yz-guru .yz-btn--small { min-height: 3rem; font-size: 1rem; }
+.yz-guru .yz-btn--big { min-height: 3.5rem; }
+.yz-guru .yz-pair { gap: 1rem; align-items: center; }
+.yz-guru .yz-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tn-state); }
+/* ---- Neutral chips lose their fill; go and stop keep theirs ---- */
+.yz-guru .yz-chip {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--guru-edge);
+  color: var(--tn-ink-muted);
+  font-weight: 600;
+  min-height: 2rem;
+  padding: 0 .75rem;
+}
+.yz-guru .yz-chip--tn-go,
+.yz-guru .yz-chip--tn-stop { box-shadow: none; }
+.yz-guru .yz-chip--tn-go { color: var(--tn-go-ink); }
+.yz-guru .yz-chip--tn-stop { color: var(--tn-stop-ink); }
+.yz-guru .yz-chip .yz-ico { width: 1rem; height: 1rem; }
+
+/* ---- Meters and status: a thin bar, a dot and a word ---- */
+.yz-guru .yz-meter { height: .375rem; }
+.yz-guru .yz-meter__fill { background: var(--tn-go); }
+.yz-guru .yz-meter__fill--wait { background: var(--tn-tint-strong); }
+.yz-guru .yz-meterrow { font-size: .9375rem; font-weight: 600; }
+.yz-guru .yz-meterrow small { font-size: .875rem; }
+
+/* ---- Icon bubbles: held back to a tinted disc, not a framed badge ---- */
+.yz-guru .yz-iconbubble {
+  background: var(--tn-tint);
+  box-shadow: none;
+  width: 2.75rem; height: 2.75rem;
+}
+.yz-guru .yz-iconbubble--sm { width: 2.25rem; height: 2.25rem; }
+.yz-guru .yz-iconbubble--lg { width: 4rem; height: 4rem; }
+.yz-guru .yz-iconbubble--app { box-shadow: none; }
+
+/* ---- Fields: one hairline, a soft ground, no double outline ---- */
+.yz-guru .yz-field { gap: .5rem; }
+.yz-guru .yz-field__label {
+  font: 700 .8125rem/1.4 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-guru .yz-input {
+  background: var(--tn-surface);
+  box-shadow: inset 0 0 0 1px var(--guru-edge);
+  border-radius: 14px;
+  font-size: 1.0625rem;
+  padding: .875rem 1.25rem;
+}
+.yz-guru .yz-input:focus-visible { outline: 2px solid var(--tn-focus); outline-offset: 1px; }
+.yz-guru .yz-search {
+  box-shadow: inset 0 0 0 1px var(--guru-edge);
+  padding: .375rem;
+  gap: .5rem;
+}
+.yz-guru .yz-search .yz-iconbubble { width: 2.25rem; height: 2.25rem; background: transparent; }
+.yz-guru .yz-search .yz-input { box-shadow: none; background: transparent; padding-left: .25rem; }
+.yz-guru .yz-search:focus-within { box-shadow: inset 0 0 0 2px var(--tn-focus); }
+.yz-guru .yz-drop {
+  background: var(--tn-surface);
+  border: 1px dashed var(--guru-edge);
+  border-radius: 20px;
+  padding: 2.5rem 1.5rem;
+  gap: .75rem;
+}
+.yz-guru .yz-drop .yz-card__h { font-size: 1.125rem; }
+.yz-guru .yz-drop .yz-btn { margin-top: .5rem; }
+
+/* ---- Composer: a quiet pill with a hairline ---- */
+.yz-guru .yz-composer {
+  box-shadow: inset 0 0 0 1px var(--guru-edge);
+  padding: .375rem;
+  gap: .375rem;
+}
+.yz-guru .yz-composer:focus-within { box-shadow: inset 0 0 0 2px var(--tn-focus); }
+.yz-guru .yz-composer__input { font-size: 1.0625rem; }
+.yz-guru .yz-avatar { width: 2.75rem; height: 2.75rem; box-shadow: inset 0 0 0 1px var(--guru-edge); }
+
+/* ---- Tiles: flat by default, lift only on hover; the cover leads ---- */
+.yz-guru .yz-grid { gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); }
+.yz-guru .yz-tile {
+  gap: .875rem;
+  padding: 1.25rem;
+  border: 1px solid var(--guru-edge-soft);
+  border-radius: 20px;
+  box-shadow: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.yz-guru .yz-tile:hover { border-color: transparent; box-shadow: var(--guru-shadow); }
+.yz-guru .yz-tile--add { background: var(--tn-surface); border-style: dashed; border-width: 1px; gap: .75rem; }
+.yz-guru .yz-cover {
+  width: 4.25rem; height: 5.5rem;
+  border-radius: 10px;
+  box-shadow: none;
+  font: 700 .8125rem/1 var(--font-body);
+}
+.yz-guru .yz-cover--sm { width: 2.75rem; height: 3.5rem; border-radius: 8px; }
+
+/* ---- Choice cards, segmented controls, swatches ---- */
+.yz-guru .yz-choice {
+  border: 1px solid var(--guru-edge-soft);
+  border-radius: 18px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: none;
+  gap: 1.25rem;
+}
+.yz-guru .yz-choice:hover { background: var(--tn-surface); border-color: var(--guru-edge); }
+.yz-guru .yz-choice[aria-checked="true"],
+.yz-guru .yz-choice[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--tn-state);
+  background: var(--tn-panel);
+}
+.yz-guru .yz-choice__name { font-size: 1.25rem; }
+.yz-guru .yz-seg { background: var(--tn-surface); padding: 3px; gap: 2px; }
+.yz-guru .yz-seg__opt { min-height: 2.75rem; padding: 0 1.125rem; font-size: 1rem; font-weight: 600; }
+.yz-guru .yz-seg__opt[aria-pressed="true"],
+.yz-guru .yz-seg__opt[aria-checked="true"],
+.yz-guru .yz-seg__opt[aria-selected="true"] {
+  background: var(--tn-panel);
+  box-shadow: 0 1px 2px rgba(9, 26, 16, .08), inset 0 0 0 1px var(--guru-edge-soft);
+  font-weight: 700;
+}
+.yz-guru .yz-swatch { background: var(--tn-surface); }
+.yz-guru .yz-swatch[aria-checked="true"] { background: var(--tn-panel); box-shadow: inset 0 0 0 2px var(--tn-state); }
+
+/* ---- Grouped settings ---- */
+.yz-guru .yz-settings { gap: 1.5rem; max-width: 48rem; }
+.yz-guru .yz-group {
+  border: 1px solid var(--guru-edge-soft);
+  border-radius: var(--guru-radius);
+  box-shadow: var(--guru-shadow);
+  padding: .5rem 2rem;
+}
+.yz-guru .yz-group__h { font-size: 1.0625rem; letter-spacing: .02em; margin: 1.25rem 0 0; color: var(--tn-ink-muted); }
+.yz-guru .yz-group__h .yz-ico { width: 1.125rem; height: 1.125rem; }
+.yz-guru .yz-row__label { font-size: 1.0625rem; }
+.yz-guru .yz-row__help { font-size: .9375rem; }
+.yz-guru .yz-row__text > .yz-ico { width: 1.125rem; height: 1.125rem; }
+
+/* ---- Messages: a plain sheet with a hairline, no ledge ---- */
+.yz-guru .yz-msg { padding: 1.25rem 1.5rem; font-size: 1.0625rem; line-height: 1.7; }
+.yz-guru .yz-msg--me { background: var(--tn-tint); }
+.yz-guru .yz-msg--app {
+  background: var(--tn-panel);
+  border: 1px solid var(--guru-edge-soft);
+  box-shadow: var(--guru-shadow);
+}
+.yz-guru .yz-msg .yz-ta { font-size: 1.375rem; line-height: 1.85; }
+.yz-guru .yz-msg__who { font-size: .875rem; }
+.yz-guru .yz-thread { gap: 1.25rem; }
+.yz-guru .yz-source {
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--guru-edge-soft);
+  padding: 1.25rem 1.5rem;
+  gap: .75rem;
+}
+.yz-guru .yz-source__quote { border-radius: 12px; font-size: .9375rem; }
+
+/* ---- Notices: a tinted paragraph, not a framed card ---- */
+.yz-guru .yz-notice { border-radius: 16px; padding: 1rem 1.25rem; }
+.yz-guru .yz-notice__h { font-size: 1rem; }
+.yz-guru .yz-notice p { font-size: .9375rem; line-height: 1.6; }
+
+/* ---- Score bubble and page turning ---- */
+.yz-guru .yz-stat { width: 7.5rem; height: 7.5rem; background: var(--tn-panel); box-shadow: inset 0 0 0 1px var(--guru-edge); color: var(--tn-ink); }
+.yz-guru .yz-stat__n { font-size: 2rem; }
+.yz-guru .yz-pagebar { gap: 1rem; }
+
+/* ---- Quiz options: one per row, so the words are scanned in order ---- */
+.yz-options--list { grid-template-columns: 1fr; gap: .75rem; }
+.yz-options--list .yz-option { min-height: 3.5rem; justify-content: space-between; text-align: left; }
+.yz-guru .yz-option { box-shadow: inset 0 0 0 1px var(--guru-edge); background: var(--tn-panel); }
+
+/* ---- Footnote: replaces a full notice for placeholder data ---- */
+.yz-footnote {
+  display: flex; align-items: flex-start; gap: .5rem;
+  margin: 0; padding: 0 .25rem;
+  font: 600 .8125rem/1.6 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-footnote .yz-ico { width: 1rem; height: 1rem; margin-top: .125rem; flex: none; }
+.yz-footnote .yz-ta { font-family: var(--font-tamil); letter-spacing: 0; }
+
+/* ---- Small utilities ---- */
+.yz-measure { max-width: var(--measure); }
+.yz-center { margin-inline: auto; }
+.yz-toolbar { display: flex; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; justify-content: space-between; }
+.yz-toolbar__group { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.yz-divider { height: 1px; background: var(--guru-edge-soft); border: 0; margin: 0; }
+.yz-lead { font: 600 1.0625rem/1.75 var(--font-body); color: var(--tn-ink-muted); margin: 0; }
+
+/* ---- Tablet ---- */
+@media (max-width: 1100px) {
+  .yz-guru .yz-nav { width: 15rem; padding: 1.25rem .75rem; }
+  .yz-guru .yz-grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .yz-pagehead__title { font-size: 2rem; }
+}
+
+/* ---- Small laptop / tablet portrait ---- */
+@media (max-width: 940px) {
+  .yz-guru .yz-shell { padding: 1rem; gap: 1.25rem; }
+  .yz-guru .yz-nav {
+    width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center;
+    gap: .25rem; padding: .75rem; border-radius: 18px;
+  }
+  .yz-guru .yz-nav__brand { padding: 0 .5rem 0 0; }
+  .yz-guru .yz-nav__item { min-height: 2.75rem; padding: .5rem .75rem; }
+  .yz-guru .yz-nav__sub { display: none; }
+  .yz-guru .yz-nav__count { grid-column: 3; grid-row: 1; }
+  .yz-guru .yz-nav__foot { padding-top: 0; border-top: 0; margin-left: auto; }
+  .yz-guru .yz-main { gap: 1.5rem; }
+  .yz-pagehead { align-items: flex-start; }
+  .yz-pagehead__title { font-size: 1.75rem; }
+  .yz-pagehead__sub { margin-top: .75rem; font-size: 1rem; }
+}
+
+/* ---- Phone ---- */
+@media (max-width: 640px) {
+  .yz-guru .yz-shell { padding: .75rem; gap: 1rem; }
+  .yz-guru .yz-float,
+  .yz-guru .yz-card,
+  .yz-guru .yz-group { padding: 1.25rem; border-radius: 18px; }
+  .yz-guru .yz-grid { grid-template-columns: 1fr; }
+  .yz-guru .yz-drop { padding: 1.75rem 1rem; }
+  .yz-pagehead { gap: 1rem; flex-direction: column; align-items: stretch; }
+  .yz-pagehead__title { font-size: 1.625rem; }
+  .yz-pagehead__tools { justify-content: flex-start; }
+  .yz-guru .yz-pair { flex-direction: column; align-items: stretch; }
+  .yz-guru .yz-pair > .yz-btn { width: 100%; }
+  .yz-guru .yz-pagebar { grid-template-columns: 1fr 1fr; row-gap: .75rem; }
+  .yz-guru .yz-pagebar > .yz-chip { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+}
+
+/* ---- Reading, questions and plain lists (Guru) ---- */
+.yz-reader {
+  display: flex; flex-direction: column; gap: 1.25rem;
+  max-width: 42rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--guru-edge-soft);
+}
+.yz-reader .yz-card__ta { font-size: 1.5rem; line-height: 1.9; }
+.yz-reader .yz-card__en { font-size: 1rem; line-height: 1.75; color: var(--tn-ink-muted); }
+.yz-question { margin: 0; font-family: var(--font-tamil); font-size: 1.5rem; line-height: 1.8; font-weight: 600; }
+.yz-suggest__label {
+  margin: .5rem 0 -.25rem;
+  font: 700 .8125rem/1.3 var(--font-body);
+  color: var(--tn-ink-muted);
+}
+.yz-list--plain { gap: 0; }
+.yz-list--plain .yz-item {
+  background: transparent; box-shadow: none; border-radius: 0;
+  padding: 1.25rem 0; border-top: 1px solid var(--guru-edge-soft);
+  gap: 1rem 1.25rem;
+}
+.yz-list--plain .yz-item:first-child { border-top: 0; padding-top: 0; }
+.yz-list--plain .yz-item:last-child { padding-bottom: 0; }
+.yz-list--plain .yz-item:hover { background: transparent; }
+
+/* ---- Refinements: rail, tiles, long reading, quiz marks ---- */
+.yz-guru .yz-nav { align-self: flex-start; }
+.yz-guru .yz-grid { grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); }
+.yz-guru .yz-tile { justify-content: flex-start; }
+.yz-guru .yz-tile > .yz-chip { margin-top: auto; }
+
+/* Long reading gets a serif Tamil face and one comfortable measure. */
+.yz-reader .yz-card__ta {
+  font-family: var(--font-display);
+  font-size: 1.625rem; line-height: 1.95; font-weight: 400;
+}
+.yz-reader .yz-card__en { max-width: 38rem; }
+
+/* Quiz marks: a 2px ring, no ledge, so a wrong answer is marked, not shouted. */
+.yz-guru .yz-option--wrong { box-shadow: inset 0 0 0 2px var(--tn-stop-ink); }
+.yz-guru .yz-option--right { box-shadow: inset 0 0 0 2px var(--tn-go-ink); }
+.yz-guru .yz-option--wrong, .yz-guru .yz-option--right { border-radius: 14px; }
+
+/* A toolbar that stacks its two groups instead of squeezing them. */
+.yz-toolbar--stack { flex-direction: column; align-items: flex-start; }
+.yz-toolbar--stack .yz-toolbar__group { row-gap: .5rem; }
+
+/* Phone: the rail scrolls sideways, the composer keeps its input readable,
+   and a row that would squeeze its words becomes a stack. */
+@media (max-width: 640px) {
+  .yz-guru .yz-nav {
+    flex-wrap: nowrap; overflow-x: auto; align-items: center;
+    padding: .5rem; gap: .25rem; -webkit-overflow-scrolling: touch;
+  }
+  .yz-guru .yz-nav::-webkit-scrollbar { display: none; }
+  .yz-guru .yz-nav__item { flex: none; }
+  .yz-guru .yz-nav__brand { padding: 0 .25rem 0 0; }
+  .yz-guru .yz-appicon { width: 2.25rem; height: 2.25rem; }
+  .yz-guru .yz-composer { flex-wrap: wrap; row-gap: .25rem; }
+  .yz-guru .yz-composer__input { flex: 1 1 100%; order: -1; padding: 0 .75rem; }
+  .yz-guru .yz-composer .yz-btn--tn-go { margin-left: auto; }
+  .yz-guru .yz-row { flex-direction: column; align-items: stretch; gap: .75rem; }
+  .yz-guru .yz-row > .yz-btn,
+  .yz-guru .yz-row > .yz-btn--soft { width: 100%; }
+  .yz-guru .yz-row > .yz-chip { align-self: flex-start; }
+  .yz-guru .yz-row > .yz-cover { align-self: flex-start; }
+  .yz-reader .yz-card__ta { font-size: 1.5rem; line-height: 1.9; }
+  .yz-toolbar--stack .yz-toolbar__group { width: 100%; }
+}
+
+/* Grid children must be allowed to shrink, or one wide row blows out the page. */
+.yz-guru .yz-split > *,
+.yz-guru .yz-aside,
+.yz-guru .yz-stack { min-width: 0; }
+
+/* Toolbar groups keep their buttons on one row, sharing the width evenly. */
+.yz-toolbar--stack .yz-toolbar__group:last-child { width: 100%; }
+.yz-toolbar--stack .yz-toolbar__group:last-child .yz-btn { flex: 1 1 12rem; }
+
+/* On one column, a row's two halves must not inherit their desktop width. */
+@media (max-width: 640px) {
+  .yz-guru .yz-row__text,
+  .yz-guru .yz-row > .yz-grow { flex: 0 0 auto; }
+  .yz-guru .yz-row { row-gap: 1rem; }
+}
+
+/* ---- Alignment pass ---- */
+.yz-pagehead__text { flex: 1 1 22rem; }
+.yz-guru .yz-msg { max-width: min(var(--measure), 100%); }
+.yz-guru .yz-notice {
+  background: var(--tn-surface);
+  border: 1px solid var(--guru-edge-soft);
+}
+.yz-guru .yz-notice--tn-go { background: var(--tn-go-soft); border-color: transparent; }
+.yz-guru .yz-notice--tn-stop { background: var(--tn-stop-soft); border-color: transparent; }
+.yz-list--plain .yz-item { align-items: flex-start; }
+.yz-list--plain .yz-item > .yz-iconbubble { margin-top: .125rem; }
+.yz-list--plain .yz-item .yz-rowflex { margin-top: .75rem; }
+
+@media (max-width: 640px) {
+  .yz-pagehead__text { flex: 0 0 auto; }
+  .yz-guru .yz-nav__item { padding: .45rem .6rem; }
+  .yz-guru .yz-nav__label { font-size: 1.0625rem; }
+  .yz-guru .yz-nav { padding-right: .75rem; }
+}
+
+/* Phone rows that carry a book cover keep the cover beside the words,
+   and drop the action to its own full-width line. */
+@media (max-width: 640px) {
+  @supports selector(:has(*)) {
+    .yz-guru .yz-row:has(> .yz-cover) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 1rem;
+    }
+    .yz-guru .yz-row:has(> .yz-cover) > .yz-grow { grid-column: 2; }
+    .yz-guru .yz-row:has(> .yz-cover) > .yz-btn { grid-column: 1 / -1; }
+    .yz-guru .yz-row:has(> .yz-cover) > .yz-chip { grid-column: 1 / -1; justify-self: start; }
+  }
 }
