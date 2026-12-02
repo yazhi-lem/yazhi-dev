@@ -24,7 +24,7 @@ Scope: The agent and developer harness for the yazhi.dev site and its shared pac
 
 1. **Strict TypeScript.** No `any` at a boundary. Define a type in `src/lib/`, `src/lib/api/`, or a package; do not use an untyped dict to move data.
 2. **App Router and thin routes.** Pages compose sections; route handlers call the typed API kernel. Business logic in `src/lib/`, not in a component or route file.
-3. **One design system.** Use `src/styles/tokens.css`, `components/ui`, and `@yazhi/bubble`; never raw hex or pixel values in a component. Brand mark and type follow `brand-kit/`.
+3. **One design system.** Use `packages/bubble/styles/tokens.css`, `components/ui`, and `@yazhi/bubble`; never raw hex or pixel values in a component. Brand mark and type follow `brand-kit/`.
 4. **Tamil is native text.** Use the Tamil font stack and normal tracking. Never letter-space Tamil; it splits grapheme clusters. A native speaker reviews user-visible Tamil.
 5. **Accessibility is a gate.** Visible focus, AA contrast, semantic headings, alt text, reduced-motion handling, and a phone-width check (390 px).
 6. **`/chat` goes through yazhi-api.** The browser never calls a provider directly and never receives a provider key. Streams use the OpenAI-compatible endpoint in `src/lib/chat/backend.ts`; server-side config only.

@@ -20,6 +20,22 @@
   --color-neytal: var(--neytal);
   --color-palai: var(--palai);
   --color-accent: var(--accent);
+  --color-hue-violet: var(--hue-violet);
+  --color-hue-green: var(--hue-green);
+  --color-hue-olive: var(--hue-olive);
+  --color-hue-blue: var(--hue-blue);
+  --color-hue-ochre: var(--hue-ochre);
+  --color-tone-ok: var(--tone-ok);
+  --color-tone-warn: var(--tone-warn);
+  --color-tone-risk: var(--tone-risk);
+  --color-tone-info: var(--tone-info);
+  --color-accent-avai: var(--accent-avai);
+  --color-accent-nyaya: var(--accent-nyaya);
+  --color-accent-kural: var(--accent-kural);
+  --color-accent-guru: var(--accent-guru);
+  --color-accent-kadai: var(--accent-kadai);
+  --color-accent-sangam: var(--accent-sangam);
+  --color-accent-yazh: var(--accent-yazh);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
@@ -54,6 +70,24 @@
   --marutham: light-dark(#6f6116, #b7a03c);
   --neytal: light-dark(#25648f, #4a8ab5);
   --palai: light-dark(#a8432a, #d6704f);
+  /* neutral aliases, re-declared in this scope so they follow the
+     light-dark() pairs above instead of resolving once at :root */
+  --hue-violet: light-dark(#5a47b8, #8b7ae0);
+  --hue-green: light-dark(#2d7547, #4f9d6b);
+  --hue-olive: light-dark(#6f6116, #b7a03c);
+  --hue-blue: light-dark(#25648f, #4a8ab5);
+  --hue-ochre: light-dark(#a8432a, #d6704f);
+  --tone-ok: var(--hue-green);
+  --tone-warn: var(--gold);
+  --tone-risk: var(--hue-ochre);
+  --tone-info: var(--hue-blue);
+  --accent-avai: var(--hue-violet);
+  --accent-nyaya: var(--hue-olive);
+  --accent-kural: var(--hue-ochre);
+  --accent-guru: var(--hue-green);
+  --accent-kadai: var(--gold);
+  --accent-sangam: var(--hue-blue);
+  --accent-yazh: var(--hue-blue);
   --accent: var(--kurinji);
   background: var(--night);
   color: var(--ivory);
