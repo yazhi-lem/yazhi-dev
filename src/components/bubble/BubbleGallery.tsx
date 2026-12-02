@@ -2,7 +2,7 @@
 /** /bubble — the small Bubble UI, live.
 
     One page for the whole library: Material 3 roles, the shadcn/ui Bubble
-    composition and the Guru shell. The old library page is parked; this is
+    composition and the Guru shell. The old library page is retired; this is
     what a builder copies from. */
 import Link from "next/link";
 import { useState } from "react";
@@ -70,7 +70,7 @@ export function BubbleGallery() {
           <p className="bub-section__sub">
             Material 3 gives the roles — colour, type, shape, elevation, motion. shadcn/ui gives the conversation —
             <code> Bubble</code>, <code>Message</code>, reactions, groups. Guru gives the room to breathe. Everything else
-            is parked.
+            is removed.
           </p>
           <div className="bub-pair">
             <Link className="bub-btn bub-btn--go" href="/guru">

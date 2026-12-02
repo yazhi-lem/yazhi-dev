@@ -152,7 +152,7 @@ button (`?`) in the tray header.
 Reuse, not fork: the UI primitives are `@yazhi/bubble/ui` — `Message`,
 `Bubble`, `BubbleContent`, `MessageHeader`, `Card`, `SectionHead`, `Chip`,
 `Button`, `TypingDots`. The old `Bubble`, `Panel`, `MessageBubble`,
-`PAGE_COMPONENTS` and `ModeSwitch` were removed with the parked library.
+`PAGE_COMPONENTS` and `ModeSwitch` were removed with the old library.
 
 ---
 
