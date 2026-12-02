@@ -203,14 +203,14 @@ export const DEMO_BUBBLES: AppBubble[] = [
     size: "l",
     tinai: "mullai",
     languages: ["ta", "en"],
-    summary: "Ask Guru — answers only from the Group IV lesson notes, each with its lesson and page.",
-    summaryTa: "குருவிடம் கேளுங்கள் — குரூப் IV பாடக் குறிப்புகளிலிருந்து மட்டும், ஒவ்வொரு பதிலும் அதன் பாடம், பக்கத்துடன்.",
+    summary: "Ask Guru — answers only from the Group IV lesson notes, each with its page.",
+    summaryTa: "குருவிடம் கேளுங்கள் — குரூப் IV பாடக் குறிப்புகளிலிருந்து மட்டும், ஒவ்வொரு பதிலும் அதன் பக்கத்துடன்.",
     action: "link",
     // `b` keeps the demo bubble active in the tray; `ws` + `view` mount the
-    // real Guru screen at its Demo view
-    href: "/app?b=demo.guru&ws=guru&view=demo",
+    // real Guru screen at its Ask view
+    href: "/app?b=demo.guru&ws=guru&view=ask",
     workspace: "guru",
-    view: "demo",
+    view: "ask",
   },
 ];
 
