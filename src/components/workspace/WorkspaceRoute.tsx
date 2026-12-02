@@ -15,7 +15,7 @@ const NextLink: LinkLike = ({ href, className, children, ...rest }) => (
 
 function Home({ to = "/workspaces", label = "All workspaces" }: { to?: string; label?: string }) {
   return (
-    <Link href={to} aria-label={label} title={label} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border sm:h-9 sm:w-9 border-ivory/15 hover:border-ivory/40">
+    <Link href={to} aria-label={label} title={label} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border bub-edge bub-hover-edge-strong sm:h-9 sm:w-9">
       <LogoMark size={20} />
     </Link>
   );

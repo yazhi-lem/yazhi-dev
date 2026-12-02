@@ -47,20 +47,20 @@ export function ModeSwitch({ compact = false, className = "" }: { compact?: bool
         onClick={() => setMode(next)}
         aria-label={t("switch", { current: t(NAMES[mode]), next: t(NAMES[next]) })}
         title={t("current", { current: t(NAMES[mode]) })}
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-ivory-dim transition-colors hover:bg-ivory/10 hover:text-ivory ${className}`}
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bub-muted transition-colors bub-hover-bg-3 bub-hover-ink ${className}`}
       >
         <Icon mode={mode} />
       </button>
     );
   }
   return (
-    <fieldset className={`grid grid-cols-3 gap-1 rounded-full border border-ivory/15 p-1 ${className}`}>
+    <fieldset className={`grid grid-cols-3 gap-1 rounded-full border bub-edge p-1 ${className}`}>
       <legend className="sr-only">{t("label")}</legend>
       {ORDER.map((m) => (
         <label
           key={m}
-          className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold ${
-            mode === m ? "bg-ivory text-night" : "text-ivory-dim hover:text-ivory"
+          className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-sm transition-colors   bub-focus-outline ${
+            mode === m ? "bub-bg-3 bub-on-accent" : "bub-muted bub-hover-ink"
           }`}
         >
           <input type="radio" name={name} className="sr-only" checked={mode === m} onChange={() => setMode(m)} />

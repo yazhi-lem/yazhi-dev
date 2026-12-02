@@ -65,7 +65,7 @@ export const MissionControl = forwardRef<
       style={{ width: Math.max(size, 44), height: Math.max(size, 44) }}
     >
       <MarkBubble size={size} awake={active} className={woke ? "mission-wake" : ""} />
-      {busy && <span aria-hidden className="absolute inset-0 animate-ping rounded-full border border-gold/30 motion-reduce:animate-none" />}
+      {busy && <span aria-hidden className="absolute inset-0 animate-ping rounded-full border bub-edge-accent motion-reduce:animate-none" />}
     </button>
   );
 });
@@ -73,9 +73,9 @@ export const MissionControl = forwardRef<
 /** One block of a Mission Control panel. */
 export function MissionSection({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="border-t border-ivory/10 px-4 py-4 first:border-t-0">
+    <section className="border-t bub-edge px-4 py-4 first:border-t-0">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-mono text-[11px] uppercase tracking-wider text-ivory-dim">{title}</h3>
+        <h3 className="font-mono text-[11px] uppercase tracking-wider bub-muted">{title}</h3>
         {aside}
       </div>
       <div className="mt-3">{children}</div>
@@ -93,14 +93,14 @@ export function MissionHeader({ title, onClose }: { title?: string; onClose: () 
     <div className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="flex items-center gap-2.5">
         <MarkBubble size={28} />
-        <h2 className="font-display text-base font-semibold text-ivory">{heading}</h2>
+        <h2 className="font-display text-base font-semibold bub-ink">{heading}</h2>
       </div>
       <button
         ref={close}
         type="button"
         onClick={onClose}
         aria-label={t("close", { title: heading })}
-        className="grid h-11 w-11 place-items-center rounded-full text-ivory-dim transition-colors hover:bg-ivory/10 hover:text-ivory"
+        className="grid h-11 w-11 place-items-center rounded-full bub-muted transition-colors bub-hover-bg-3 bub-hover-ink"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden>
           <path d="M6 6l12 12M18 6L6 18" />

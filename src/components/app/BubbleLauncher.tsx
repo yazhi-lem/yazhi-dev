@@ -111,20 +111,20 @@ export function BubbleLauncher({
     >
       {/* the library's own identity, so Bubble UI reads as the product this
           host is — not a settings drawer. The first demo is one press away. */}
-      <div className="mb-3 rounded-2xl border border-gold/25 bg-gradient-to-br from-gold/[0.10] via-transparent to-transparent p-3">
+      <div className="mb-3 rounded-2xl border bub-edge-accent bub-gradient-accent    p-3">
         <div className="flex items-center gap-2">
-          <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold/40 text-gold">
+          <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full border bub-edge-accent bub-accent">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden>
               <circle cx="12" cy="12" r="7.5" />
               <path d="M12 4.5v15M4.5 12h15" opacity=".35" />
             </svg>
           </span>
-          <p className="font-display text-sm font-semibold text-ivory">{t("app.demoHeroTitle")}</p>
+          <p className="font-display text-sm font-semibold bub-ink">{t("app.demoHeroTitle")}</p>
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-ivory-dim">{t("app.demoHeroBody")}</p>
+        <p className="mt-2 text-[11px] leading-relaxed bub-muted">{t("app.demoHeroBody")}</p>
         <Link
           href={DEMO_BUBBLES[0]?.href ?? "/app?b=demo.guru&ws=guru&view=demo"}
-          className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bg-gold px-3 text-xs font-semibold text-night transition-colors hover:bg-bronze"
+          className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full bub-bg-accent px-3 text-xs font-semibold bub-on-accent transition-colors bub-hover-bg-accent"
         >
           {t("app.demoHeroCta")} <span aria-hidden>→</span>
         </Link>
@@ -138,7 +138,7 @@ export function BubbleLauncher({
             onClick={() => changeView(view === "packed" ? "rail" : "packed")}
             aria-label={t("app.viewToggle")}
             title={t("app.viewToggle")}
-            className="grid h-9 w-9 place-items-center rounded-full border border-ivory/15 text-ivory-dim hover:border-ivory/40 hover:text-ivory"
+            className="grid h-9 w-9 place-items-center rounded-full border bub-edge bub-muted bub-hover-edge-strong bub-hover-ink"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden>
               {view === "packed" ? (
@@ -158,7 +158,7 @@ export function BubbleLauncher({
             onClick={onHelp}
             aria-label={t("app.keysShow")}
             title={t("app.keysHint")}
-            className="grid h-9 w-9 place-items-center rounded-full border border-ivory/15 font-mono text-sm text-ivory-dim hover:border-ivory/40 hover:text-ivory"
+            className="grid h-9 w-9 place-items-center rounded-full border bub-edge font-mono text-sm bub-muted bub-hover-edge-strong bub-hover-ink"
           >
             ?
           </button>
@@ -174,8 +174,8 @@ export function BubbleLauncher({
             return (
               <label
                 key={f}
-                className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold ${
-                  checked ? "border-gold/60 bg-gold/15 text-gold" : "border-ivory/15 text-ivory-dim hover:text-ivory"
+                className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors   bub-focus-outline ${
+                  checked ? "bub-edge-accent bub-bg-accent-soft bub-accent" : "bub-edge bub-muted bub-hover-ink"
                 }`}
               >
                 <input
@@ -202,9 +202,9 @@ export function BubbleLauncher({
       </fieldset>
 
       {!shown.length && (
-        <p className="px-1 text-xs text-ivory-dim">
+        <p className="px-1 text-xs bub-muted">
           {t("app.filterNoMatch")}{" "}
-          <button type="button" className="underline decoration-gold/60 underline-offset-2 hover:text-ivory" onClick={() => onFilter("all")}>
+          <button type="button" className="underline bub-underline-accent underline-offset-2 bub-hover-ink" onClick={() => onFilter("all")}>
             {t("app.filterNoMatch2")}
           </button>
           .
@@ -216,8 +216,8 @@ export function BubbleLauncher({
       <div role="radiogroup" aria-label={t("app.launcherTitle")} aria-describedby="app-tray-hint">
         {groups.map((group) => (
           <div key={group.kind} className="mb-3">
-            <p className="px-1 pb-1 text-[11px] uppercase tracking-wider text-ivory-dim">{t(group.key)}</p>
-            <ul className="flex flex-wrap items-center gap-2 border-l border-ivory/10 pl-2">
+            <p className="px-1 pb-1 text-[11px] uppercase tracking-wider bub-muted">{t(group.key)}</p>
+            <ul className="flex flex-wrap items-center gap-2 border-l bub-edge pl-2">
               {group.items.map((b) => (
                 <li key={b.slug}>
                   <button
@@ -229,7 +229,7 @@ export function BubbleLauncher({
                     data-slug={b.slug}
                     tabIndex={b.slug === tabstop ? 0 : -1}
                     onClick={() => onOpen(b.slug)}
-                    className={`grid place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-night ${
+                    className={`grid place-items-center rounded-full focus-visible:outline-none  bub-ring-accent   ${
                       view === "packed" ? "" : "transition-transform hover:scale-105"
                     }`}
                   >
@@ -255,7 +255,7 @@ export function BubbleLauncher({
         ))}
       </div>
 
-      <p id="app-tray-hint" className="px-1 text-[11px] leading-relaxed text-ivory-dim">
+      <p id="app-tray-hint" className="px-1 text-[11px] leading-relaxed bub-muted">
         {t("app.launcherHint")}
       </p>
     </section>

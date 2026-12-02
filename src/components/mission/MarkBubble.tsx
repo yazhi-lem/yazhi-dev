@@ -13,16 +13,16 @@ export function MarkBubble({
   awake?: boolean;
   className?: string;
 }) {
-  const ink = awake ? "var(--ivory)" : "none";
-  const stroke = awake ? "none" : "var(--ivory-dim)";
+  const ink = awake ? "var(--bub-ink)" : "none";
+  const stroke = awake ? "none" : "var(--bub-muted)";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden className={className}>
       <circle
         cx="50"
         cy="50"
         r="47"
-        fill={awake ? "color-mix(in oklab, var(--gold) 14%, transparent)" : "none"}
-        stroke={awake ? "var(--gold)" : "var(--ivory-dim)"}
+        fill={awake ? "color-mix(in oklab, var(--md-sys-color-primary) 14%, transparent)" : "none"}
+        stroke={awake ? "var(--md-sys-color-primary)" : "var(--bub-muted)"}
         strokeWidth={awake ? 2.5 : 2}
         strokeDasharray={awake ? undefined : "4 5"}
         vectorEffect="non-scaling-stroke"

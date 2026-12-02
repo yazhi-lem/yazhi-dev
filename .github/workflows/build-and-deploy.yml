@@ -34,6 +34,21 @@ jobs:
       - name: Build Production
         run: npm run build
 
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+      - name: Unit tests — Bubble locales
+        run: npm run test:bubble
+
+      - name: Unit tests — Guru demo
+        run: npm run test:guru-demo
+
+      - name: Unit tests — API kernel
+        run: npm run api-kernel:test
+
+      - name: i18n catalogue check
+        run: npm run i18n:check
+
       - name: Verify Build Output
         run: |
           if [ -d ".next" ]; then

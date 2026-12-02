@@ -22,37 +22,37 @@ export function AppChrome({ children }: { children: ReactNode }) {
   return (
     <CircleProvider>
       <div className="bub-root min-h-dvh" data-look="day">
-        <header className="print-hide sticky top-0 z-40 border-b border-ivory/10 bg-night/85 backdrop-blur">
+        <header className="print-hide sticky top-0 z-40 border-b bub-edge bub-bg-1 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-[96rem] items-center justify-between gap-3 px-4">
             <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t("app.homeLabel")}>
               <LogoMark size={26} />
-              <span className="hidden font-display text-base font-semibold text-ivory sm:inline">
-                {t("app.brand")} <span className="font-normal text-ivory-dim">{t("app.brandSuffix")}</span>
+              <span className="hidden font-display text-base font-semibold bub-ink sm:inline">
+                {t("app.brand")} <span className="font-normal bub-muted">{t("app.brandSuffix")}</span>
               </span>
             </Link>
             <nav aria-label={t("app.navLabel")} className="flex min-w-0 items-center gap-1 sm:gap-2">
               <Link
                 href="/app"
                 aria-current="page"
-                className="shrink-0 whitespace-nowrap rounded-full bg-gold/15 px-3 py-1.5 text-sm text-gold"
+                className="shrink-0 whitespace-nowrap rounded-full bub-bg-accent-soft px-3 py-1.5 text-sm bub-accent"
               >
                 {t("app.brandSuffix")}
               </Link>
               <Link
                 href="/app?b=demo.guru&ws=guru&view=demo"
-                className="shrink-0 whitespace-nowrap rounded-full border border-gold/40 px-3 py-1.5 text-sm font-semibold text-gold transition hover:bg-gold/10"
+                className="shrink-0 whitespace-nowrap rounded-full border bub-edge-accent px-3 py-1.5 text-sm font-semibold bub-accent transition bub-hover-bg-accent"
               >
                 {t("app.navDemoLink")}
               </Link>
-              <Link href="/bubble" className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm text-ivory-dim transition hover:text-ivory">
+              <Link href="/bubble" className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm bub-muted transition bub-hover-ink">
                 {t("app.navDocs")}
               </Link>
-              <Link href="/chat" className="hidden shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm text-ivory-dim transition hover:text-ivory sm:inline">
+              <Link href="/chat" className="hidden shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm bub-muted transition bub-hover-ink sm:inline">
                 {t("app.navChat")}
               </Link>
               <Link
                 href="/workspaces"
-                className="hidden shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm text-ivory-dim transition hover:text-ivory sm:inline"
+                className="hidden shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm bub-muted transition bub-hover-ink sm:inline"
               >
                 {t("app.navWorkspaces")}
               </Link>

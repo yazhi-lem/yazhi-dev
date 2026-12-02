@@ -392,7 +392,7 @@ export function BubbleAppHost({
     <div className="min-h-dvh">
       <a
         href="#app-canvas"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-night"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full bub-focus-bg-accent focus:px-4 focus:py-2 bub-focus-on-accent"
       >
         {t("app.skip")}
       </a>

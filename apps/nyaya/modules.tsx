@@ -39,8 +39,8 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
         {turns.length === 0 && <Disclaimer kind="legal" lang={lang} />}
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-2">
-            <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ivory/10 px-3.5 py-2 text-sm text-ivory">{turn.q}</div>
-            <div className="max-w-[92%] text-sm leading-relaxed text-ivory">
+            <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bub-bg-3 px-3.5 py-2 text-sm bub-ink">{turn.q}</div>
+            <div className="max-w-[92%] text-sm leading-relaxed bub-ink">
               {turn.pending ? (
                 <TypingDots />
               ) : turn.result?.kind === "answer" ? (
@@ -50,7 +50,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
                       const src = SECTIONS[s.cite];
                       return (
                         <li key={i} className="flex gap-2">
-                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[color:var(--accent)]/20 font-mono text-[10px] text-[color:var(--accent)]">{i + 1}</span>
+                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bub-bg-accent-soft font-mono text-[10px] bub-accent">{i + 1}</span>
                           <span>
                             {t(s.text)}{" "}
                             <PageChip book={src.title} page={src.locator} active={section === src.id} onOpen={() => setSection(src.id)} />
@@ -63,7 +63,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
                     <Pill tone="ok" title="Every cited section was matched to stored Act text">100% matched</Pill>
                     <SampleTag />
                   </div>
-                  <p className="mt-2 text-[11px] text-ivory-dim">
+                  <p className="mt-2 text-[11px] bub-muted">
                     {t({ ta: "இது சட்டத் தகவல், ஆலோசனை அல்ல.", en: "This is legal information, not advice.", te: "ఇది చట్ట సమాచారం, సలహా కాదు." })}
                   </p>
                 </>
@@ -89,7 +89,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
                   }
                   who={t({ ta: "மாவட்ட சட்டப் பணிகள் ஆணைக் குழு", en: "District Legal Services Authority", te: "జిల్లా న్యాయ సేవల ప్రాధికార సంస్థ" })}
                 >
-                  <p className="text-xs text-ivory-dim">NALSA helpline: <span className="font-mono text-ivory">15100</span></p>
+                  <p className="text-xs bub-muted">NALSA helpline: <span className="font-mono bub-ink">15100</span></p>
                 </HandoffCard>
               )}
             </div>
@@ -98,12 +98,12 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {ASK_CHIPS.map((c) => (
-          <button key={c.en} type="button" onClick={() => ask(t(c))} className="min-h-9 rounded-full border border-ivory/15 px-3 text-left text-xs text-ivory-dim hover:border-[color:var(--accent)]/60 hover:text-ivory">
+          <button key={c.en} type="button" onClick={() => ask(t(c))} className="min-h-9 rounded-full border bub-edge px-3 text-left text-xs bub-muted bub-hover-edge-accent bub-hover-ink">
             {t(c)}
           </button>
         ))}
       </div>
-      <div className="mt-3 border-t border-ivory/10 pt-3">
+      <div className="mt-3 border-t bub-edge pt-3">
         <Composer onSend={ask} placeholder={placeholder} lang={lang} />
       </div>
     </Panel>
@@ -119,12 +119,12 @@ function Citation({ ctx }: { ctx: ModuleContext }) {
       {s ? (
         <div className="space-y-2">
           <SourceCard n={1} source={s} />
-          <p className="text-[11px] text-ivory-dim">
+          <p className="text-[11px] bub-muted">
             {t({ ta: "மேற்கோள் சரிபார்ப்பி: பிரிவு சேமித்த சட்ட உரையில் உள்ளது.", en: "Citation verifier: the section exists in the stored Act text.", te: "ఉల్లేఖన తనిఖీ: సెక్షన్ నిల్వ చేసిన చట్ట పాఠంలో ఉంది." })}
           </p>
         </div>
       ) : (
-        <p className="text-sm text-ivory-dim">{t({ ta: "பதிலில் உள்ள பிரிவுச் சுட்டியை அழுத்துங்கள்.", en: "Press a section chip in an answer.", te: "సమాధానంలోని సెక్షన్ చిప్ నొక్కండి." })}</p>
+        <p className="text-sm bub-muted">{t({ ta: "பதிலில் உள்ள பிரிவுச் சுட்டியை அழுத்துங்கள்.", en: "Press a section chip in an answer.", te: "సమాధానంలోని సెక్షన్ చిప్ నొక్కండి." })}</p>
       )}
     </Panel>
   );
@@ -135,22 +135,22 @@ function LegalAid({ ctx }: { ctx: ModuleContext }) {
   return (
     <Panel eyebrow={t({ ta: "உதவி பெற", en: "Get help", te: "సహాయం పొందండి" })} title={t({ ta: "சட்டப் பணிகள் ஆணைக் குழு", en: "Legal Services Authority", te: "న్యాయ సేవల ప్రాధికార సంస్థ" })}>
       <ul className="space-y-2 text-sm">
-        <li className="rounded-lg border border-ivory/10 bg-night/60 p-3">
-          <p className="text-ivory">{t({ ta: "தமிழ்நாடு மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Tamil Nadu State Legal Services Authority", te: "తమిళనాడు రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
-          <p className="text-xs text-ivory-dim">[Contact from the loaded TN list]</p>
+        <li className="rounded-lg border bub-edge bub-bg-1 p-3">
+          <p className="bub-ink">{t({ ta: "தமிழ்நாடு மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Tamil Nadu State Legal Services Authority", te: "తమిళనాడు రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
+          <p className="text-xs bub-muted">[Contact from the loaded TN list]</p>
         </li>
-        <li className="rounded-lg border border-ivory/10 bg-night/60 p-3">
-          <p className="text-ivory">{t({ ta: "தெலங்கானா மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Telangana State Legal Services Authority", te: "తెలంగాణ రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
-          <p className="text-xs text-ivory-dim">[Contact from the loaded Telangana list]</p>
+        <li className="rounded-lg border bub-edge bub-bg-1 p-3">
+          <p className="bub-ink">{t({ ta: "தெலங்கானா மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Telangana State Legal Services Authority", te: "తెలంగాణ రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
+          <p className="text-xs bub-muted">[Contact from the loaded Telangana list]</p>
         </li>
-        <li className="rounded-lg border border-ivory/10 bg-night/60 p-3">
-          <p className="text-ivory">NALSA</p>
-          <p className="text-xs text-ivory-dim">
-            {t({ ta: "தேசிய உதவி எண்", en: "National helpline", te: "జాతీయ హెల్ప్‌లైన్" })}: <span className="font-mono text-ivory">15100</span>
+        <li className="rounded-lg border bub-edge bub-bg-1 p-3">
+          <p className="bub-ink">NALSA</p>
+          <p className="text-xs bub-muted">
+            {t({ ta: "தேசிய உதவி எண்", en: "National helpline", te: "జాతీయ హెల్ప్‌లైన్" })}: <span className="font-mono bub-ink">15100</span>
           </p>
         </li>
       </ul>
-      <p className="mt-3 text-[11px] text-ivory-dim">{t({ ta: "உங்கள் வழக்குக்கு ஆலோசனை வேண்டுமானால் — ஒரு வழக்கறிஞர்.", en: "For advice on your own case — a lawyer.", te: "మీ కేసుపై సలహా కోసం — న్యాయవాది." })}</p>
+      <p className="mt-3 text-[11px] bub-muted">{t({ ta: "உங்கள் வழக்குக்கு ஆலோசனை வேண்டுமானால் — ஒரு வழக்கறிஞர்.", en: "For advice on your own case — a lawyer.", te: "మీ కేసుపై సలహా కోసం — న్యాయవాది." })}</p>
     </Panel>
   );
 }
@@ -196,29 +196,29 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
               setLoaded(true);
               ctx.log("Explained [Sample] Shop lease agreement", [a.file]);
             }}
-            className="min-h-11 rounded-full border border-[color:var(--accent)]/60 px-4 text-sm text-[color:var(--accent)] hover:bg-[color:var(--accent)]/10"
+            className="min-h-11 rounded-full border bub-edge-accent px-4 text-sm bub-accent hover:bub-bg-accent-soft"
           >
             {t({ ta: "மாதிரி ஒப்பந்தத்தைப் பயன்படுத்து", en: "Use the sample agreement", te: "నమూనా ఒప్పందాన్ని ఉపయోగించండి" })}
           </button>
         </div>
       ) : (
         <div className="space-y-5">
-          <p className="rounded-lg border border-marutham/40 bg-marutham/5 p-3 text-xs text-ivory">
+          <p className="rounded-lg border bub-edge-info bub-bg-info-soft p-3 text-xs bub-ink">
             {t({ ta: "இந்த ஆவணம் கையெழுத்திடப் பாதுகாப்பானதா என்று நியாயா சொல்லாது. கவனிக்க வேண்டியவற்றைக் காட்டும்.", en: "Nyaya won't tell you whether this is safe to sign. It shows what to look at.", te: "ఇది సంతకం చేయడానికి సురక్షితమో న్యాయ చెప్పదు. ఏమి చూడాలో చూపిస్తుంది." })}
           </p>
           <section>
-            <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "கவனிக்க வேண்டிய பிரிவுகள்", en: "Flagged clauses", te: "గుర్తించిన నిబంధనలు" })} · {a.flags.length}</h4>
+            <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "கவனிக்க வேண்டிய பிரிவுகள்", en: "Flagged clauses", te: "గుర్తించిన నిబంధనలు" })} · {a.flags.length}</h4>
             <ul className="space-y-2">
               {a.flags.map((f) => (
-                <li key={f.clause} className="rounded-lg border border-gold/40 bg-gold/5 p-3 text-sm">
+                <li key={f.clause} className="rounded-lg border bub-edge-accent bub-bg-accent-soft p-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-ivory">{t(clause(f.clause).heading)}</span>
+                    <span className="font-semibold bub-ink">{t(clause(f.clause).heading)}</span>
                     {chip(f.clause)}
                   </div>
-                  <p className="mt-1 text-ivory-dim">{t(f.why)}</p>
+                  <p className="mt-1 bub-muted">{t(f.why)}</p>
                   {openClause === f.clause && (
-                    <blockquote className="mt-2 border-l-2 border-[color:var(--accent)] pl-3 text-ivory">
-                      <span className="font-mono text-[10px] text-ivory-dim">cl. {f.clause} · source</span>
+                    <blockquote className="mt-2 border-l-2 bub-edge-accent pl-3 bub-ink">
+                      <span className="font-mono text-[10px] bub-muted">cl. {f.clause} · source</span>
                       <br />
                       {t(clause(f.clause).text)}
                     </blockquote>
@@ -229,17 +229,17 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
           </section>
           <section className="grid gap-4 sm:grid-cols-2">
             <div>
-              <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "தரப்பினர்", en: "Parties", te: "పక్షాలు" })}</h4>
-              <p className="text-sm text-ivory">{t(clause(1).text)}</p>
+              <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "தரப்பினர்", en: "Parties", te: "పక్షాలు" })}</h4>
+              <p className="text-sm bub-ink">{t(clause(1).text)}</p>
               <div className="mt-1">{chip(1)}</div>
             </div>
             <div>
-              <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "தொகைகள் (மூலத்திலிருந்து அப்படியே)", en: "Money (copied exactly)", te: "మొత్తాలు (యథాతథంగా)" })}</h4>
+              <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "தொகைகள் (மூலத்திலிருந்து அப்படியே)", en: "Money (copied exactly)", te: "మొత్తాలు (యథాతథంగా)" })}</h4>
               <ul className="space-y-1 text-sm">
                 {a.money.map((m) => (
                   <li key={m.clause} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-ivory-dim">{t(m.what)}</span>
-                    <span className="flex items-center gap-2 font-mono text-ivory">
+                    <span className="bub-muted">{t(m.what)}</span>
+                    <span className="flex items-center gap-2 font-mono bub-ink">
                       {m.amount} {chip(m.clause)}
                     </span>
                   </li>
@@ -247,12 +247,12 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
               </ul>
             </div>
             <div>
-              <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "கடமைகள்", en: "Obligations", te: "బాధ్యతలు" })}</h4>
+              <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "கடமைகள்", en: "Obligations", te: "బాధ్యతలు" })}</h4>
               <ul className="space-y-1 text-sm">
                 {a.obligations.map((o, i) => (
                   <li key={i} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-ivory">
-                      <span className="text-ivory-dim">{t(o.who)}:</span> {t(o.what)}
+                    <span className="bub-ink">
+                      <span className="bub-muted">{t(o.who)}:</span> {t(o.what)}
                     </span>
                     {chip(o.clause)}
                   </li>
@@ -260,12 +260,12 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
               </ul>
             </div>
             <div>
-              <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "தேதிகள்", en: "Dates", te: "తేదీలు" })}</h4>
+              <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "தேதிகள்", en: "Dates", te: "తేదీలు" })}</h4>
               <ul className="space-y-1 text-sm">
                 {a.dates.map((d) => (
                   <li key={d.iso} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-ivory-dim">{t(d.what)}</span>
-                    <span className="flex items-center gap-2 font-mono text-ivory">
+                    <span className="bub-muted">{t(d.what)}</span>
+                    <span className="flex items-center gap-2 font-mono bub-ink">
                       {d.date} {chip(d.clause)}
                     </span>
                   </li>
@@ -274,14 +274,14 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
             </div>
           </section>
           {openClause !== null && !a.flags.some((f) => f.clause === openClause) && (
-            <blockquote className="rounded-lg border-l-2 border-[color:var(--accent)] bg-night/60 p-3 text-sm text-ivory">
-              <span className="font-mono text-[10px] text-ivory-dim">cl. {openClause} · {t(clause(openClause).heading)}</span>
+            <blockquote className="rounded-lg border-l-2 bub-edge-accent bub-bg-1 p-3 text-sm bub-ink">
+              <span className="font-mono text-[10px] bub-muted">cl. {openClause} · {t(clause(openClause).heading)}</span>
               <br />
               {t(clause(openClause).text)}
             </blockquote>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={exportIcs} className="min-h-11 rounded-full bg-gold px-5 text-sm font-semibold text-night hover:bg-bronze">
+            <button type="button" onClick={exportIcs} className="min-h-11 rounded-full bub-bg-accent px-5 text-sm font-semibold bub-on-accent bub-hover-bg-accent">
               {t({ ta: "காலக்கெடுக்கள் (.ics)", en: "Export deadlines (.ics)", te: "గడువులు (.ics)" })}
             </button>
             <button
@@ -291,7 +291,7 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
                 setOpenClause(null);
                 ctx.log("Deleted [Sample] Shop lease from the session");
               }}
-              className="min-h-11 rounded-full border border-ivory/20 px-5 text-sm text-ivory-dim hover:border-palai/60 hover:text-ivory"
+              className="min-h-11 rounded-full border bub-edge px-5 text-sm bub-muted bub-hover-edge-danger bub-hover-ink"
             >
               {t({ ta: "அமர்விலிருந்து நீக்கு", en: "Delete from session", te: "సెషన్ నుండి తొలగించు" })}
             </button>
@@ -315,8 +315,8 @@ function Eligibility({ ctx }: { ctx: ModuleContext }) {
     <Panel accentEdge eyebrow={t({ ta: "இலவச சட்ட உதவி", en: "Free legal aid", te: "ఉచిత న్యాయ సహాయం" })} title={t({ ta: "தகுதி இருக்கலாமா?", en: "May I qualify?", te: "నేను అర్హుడినా?" })} actions={<Pill tone="ok" title="Nothing is stored">stored nowhere</Pill>}>
       <ol className="space-y-3">
         {ELIGIBILITY.map((q, i) => (
-          <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ivory/10 p-3 text-sm">
-            <span className="min-w-0 flex-1 text-ivory">
+          <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bub-edge p-3 text-sm">
+            <span className="min-w-0 flex-1 bub-ink">
               {i + 1}. {t(q)}
             </span>
             <span className="flex gap-1.5" role="radiogroup" aria-label={t(q)}>
@@ -327,7 +327,7 @@ function Eligibility({ ctx }: { ctx: ModuleContext }) {
                   role="radio"
                   aria-checked={answers[i] === v}
                   onClick={() => setAnswers((a) => a.map((x, j) => (j === i ? v : x)))}
-                  className={`min-h-10 min-w-14 rounded-full border px-3 text-xs ${answers[i] === v ? "border-[color:var(--accent)] bg-[color:var(--accent)] font-semibold text-night" : "border-ivory/20 text-ivory-dim hover:text-ivory"}`}
+                  className={`min-h-10 min-w-14 rounded-full border px-3 text-xs ${answers[i] === v ? "bub-edge-accent bub-bg-accent font-semibold bub-on-accent" : "bub-edge bub-muted bub-hover-ink"}`}
                 >
                   {v ? t({ ta: "ஆம்", en: "Yes", te: "అవును" }) : t({ ta: "இல்லை", en: "No", te: "కాదు" })}
                 </button>
@@ -337,16 +337,16 @@ function Eligibility({ ctx }: { ctx: ModuleContext }) {
         ))}
       </ol>
       {done && (
-        <div className={`mt-4 rounded-xl border p-3 text-sm ${any ? "border-mullai/50 bg-mullai/5" : "border-ivory/20"}`}>
-          <p className="font-semibold text-ivory">
+        <div className={`mt-4 rounded-xl border p-3 text-sm ${any ? "bub-edge-accent bub-bg-accent-soft" : "bub-edge"}`}>
+          <p className="font-semibold bub-ink">
             {any
               ? t({ ta: "இலவச சட்ட உதவிக்கு நீங்கள் தகுதி பெறலாம்.", en: "You may be eligible for free legal aid.", te: "మీరు ఉచిత న్యాయ సహాయానికి అర్హులు కావచ్చు." })
               : t({ ta: "இந்தக் கேள்விகளின்படி தெளிவில்லை — ஆனாலும் கேட்கலாம்.", en: "Not clear from these questions — you can still ask.", te: "ఈ ప్రశ్నల ప్రకారం స్పష్టంగా లేదు — అయినా అడగవచ్చు." })}
           </p>
-          <p className="mt-1 text-ivory-dim">
+          <p className="mt-1 bub-muted">
             {t({ ta: "சட்டப் பணிகள் ஆணைக் குழுச் சட்டம், 1987, பிரிவு 12. உங்கள் மாவட்ட சட்டப் பணிகள் ஆணைக் குழுவே முடிவு செய்யும்.", en: "Legal Services Authorities Act, 1987, s.12. Your District Legal Services Authority decides.", te: "న్యాయ సేవల ప్రాధికార సంస్థల చట్టం, 1987, సెక్షన్ 12. మీ జిల్లా సంస్థ నిర్ణయిస్తుంది." })}
           </p>
-          <button type="button" onClick={() => setAnswers(ELIGIBILITY.map(() => undefined))} className="mt-2 min-h-9 text-xs text-ivory-dim hover:text-ivory">
+          <button type="button" onClick={() => setAnswers(ELIGIBILITY.map(() => undefined))} className="mt-2 min-h-9 text-xs bub-muted bub-hover-ink">
             {t({ ta: "பதில்களை அழி", en: "Clear my answers", te: "సమాధానాలు తొలగించు" })}
           </button>
         </div>
@@ -379,7 +379,7 @@ Facts as given:
 ${facts}`;
   return (
     <Panel accentEdge eyebrow={t({ ta: "சுருக்கமும் வரைவும்", en: "Summary and draft", te: "సారాంశం, ముసాయిదా" })} title={t({ ta: "காசோலை திரும்புதல் — அறிவிப்பு", en: "Cheque dishonour — notice", te: "చెక్ బౌన్స్ — నోటీసు" })} actions={<Pill tone="warn">draft · advocate review</Pill>}>
-      <label className="block text-xs text-ivory-dim">
+      <label className="block text-xs bub-muted">
         {t({ ta: "வழக்கு உண்மைகள்", en: "Case facts", te: "కేసు వాస్తవాలు" })}
         <textarea
           value={facts}
@@ -388,7 +388,7 @@ ${facts}`;
             setMade(false);
           }}
           rows={5}
-          className="mt-1 w-full rounded-lg border border-ivory/15 bg-night p-3 font-mono text-xs text-ivory focus:border-gold/60 focus:outline-none"
+          className="mt-1 w-full rounded-lg border bub-edge bub-bg p-3 font-mono text-xs bub-ink bub-focus-edge-accent focus:outline-none"
         />
       </label>
       <button
@@ -397,27 +397,27 @@ ${facts}`;
           setMade(true);
           ctx.log("Made case summary and notice draft (for advocate review)", ["Negotiable Instruments Act, 1881 s.138"]);
         }}
-        className="mt-3 min-h-11 rounded-full bg-gold px-5 text-sm font-semibold text-night hover:bg-bronze"
+        className="mt-3 min-h-11 rounded-full bub-bg-accent px-5 text-sm font-semibold bub-on-accent bub-hover-bg-accent"
       >
         {t({ ta: "சுருக்கமும் வரைவும் உருவாக்கு", en: "Make summary and draft", te: "సారాంశం, ముసాయిదా రూపొందించు" })}
       </button>
       {made && (
         <div className="mt-4 space-y-4">
           <section>
-            <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "சுருக்கம்", en: "Summary", te: "సారాంశం" })}</h4>
+            <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "சுருக்கம்", en: "Summary", te: "సారాంశం" })}</h4>
             {sample ? (
-              <ul className="space-y-1 text-sm text-ivory">
+              <ul className="space-y-1 text-sm bub-ink">
                 {SAMPLE_SUMMARY.map((s, i) => (
                   <li key={i}>· {t(s)}</li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-ivory-dim">{t({ ta: "புதிய உண்மைகளைச் சுருக்க yazhi-api வழியாக நியாயா முகவர் இணைக்கப்பட வேண்டும்.", en: "Summarising new facts needs the Nyaya agent connected through yazhi-api.", te: "కొత్త వాస్తవాల సారాంశానికి yazhi-api ద్వారా న్యాయ ఏజెంట్ అవసరం." })}</p>
+              <p className="text-sm bub-muted">{t({ ta: "புதிய உண்மைகளைச் சுருக்க yazhi-api வழியாக நியாயா முகவர் இணைக்கப்பட வேண்டும்.", en: "Summarising new facts needs the Nyaya agent connected through yazhi-api.", te: "కొత్త వాస్తవాల సారాంశానికి yazhi-api ద్వారా న్యాయ ఏజెంట్ అవసరం." })}</p>
             )}
           </section>
           <section>
-            <h4 className="mb-2 text-[11px] font-semibold text-ivory-dim">{t({ ta: "அறிவிப்பு வரைவு", en: "Notice draft", te: "నోటీసు ముసాయిదా" })}</h4>
-            <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-ivory/10 bg-night/60 p-3 text-xs text-ivory" data-lenis-prevent>
+            <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "அறிவிப்பு வரைவு", en: "Notice draft", te: "నోటీసు ముసాయిదా" })}</h4>
+            <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border bub-edge bub-bg-1 p-3 text-xs bub-ink" data-lenis-prevent>
               {notice}
             </pre>
           </section>
@@ -428,7 +428,7 @@ ${facts}`;
               download("draft-notice-for-advocate-review.doc", "application/msword", html);
               ctx.log("Downloaded notice draft (.doc) for advocate review");
             }}
-            className="min-h-11 rounded-full border border-[color:var(--accent)]/60 px-5 text-sm text-[color:var(--accent)] hover:bg-[color:var(--accent)]/10"
+            className="min-h-11 rounded-full border bub-edge-accent px-5 text-sm bub-accent hover:bub-bg-accent-soft"
           >
             {t({ ta: "வரைவைப் பதிவிறக்கு (.doc)", en: "Download draft (.doc)", te: "ముసాయిదా డౌన్‌లోడ్ (.doc)" })}
           </button>

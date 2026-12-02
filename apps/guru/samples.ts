@@ -29,10 +29,10 @@ export interface Notebook {
 }
 
 export const NOTEBOOKS: Notebook[] = [
-  { id: "g4", code: "G4", title: { ta: "TNPSC குரூப் IV — பொது அறிவு", en: "TNPSC Group IV — General Studies" }, faculty: "Anitha Raman", cover: "var(--mullai)", state: "ready" },
-  { id: "g2", code: "G2", title: { ta: "குரூப் II/IIA — இந்திய அரசியலமைப்பு", en: "Group II/IIA — Indian Polity" }, faculty: "Karthik Subramanian", cover: "var(--neytal)", state: "ready" },
-  { id: "tamil", code: "பொத", title: { ta: "பொதுத் தமிழ்", en: "General Tamil" }, faculty: "Meena Kumari", cover: "var(--kurinji)", state: "indexing" },
-  { id: "apt", code: "APT", title: { ta: "திறனறிவும் மனக்கணக்கும்", en: "Aptitude and mental ability" }, faculty: "Suresh Babu", cover: "var(--palai)", state: "indexing" },
+  { id: "g4", code: "G4", title: { ta: "TNPSC குரூப் IV — பொது அறிவு", en: "TNPSC Group IV — General Studies" }, faculty: "Anitha Raman", cover: "#4f9d6b", state: "ready" },
+  { id: "g2", code: "G2", title: { ta: "குரூப் II/IIA — இந்திய அரசியலமைப்பு", en: "Group II/IIA — Indian Polity" }, faculty: "Karthik Subramanian", cover: "#4a8ab5", state: "ready" },
+  { id: "tamil", code: "பொத", title: { ta: "பொதுத் தமிழ்", en: "General Tamil" }, faculty: "Meena Kumari", cover: "#8b7ae0", state: "indexing" },
+  { id: "apt", code: "APT", title: { ta: "திறனறிவும் மனக்கணக்கும்", en: "Aptitude and mental ability" }, faculty: "Suresh Babu", cover: "#d6704f", state: "indexing" },
 ];
 
 /* ----------------------------------------------------------- sources */

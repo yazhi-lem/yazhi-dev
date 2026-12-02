@@ -42,7 +42,7 @@ export interface AppBubble {
   name: string;
   /** Tamil display name — a draft until a native speaker reviews it */
   taName?: string;
-  /** accent as a CSS colour (a token `var(--mullai)` or `#rrggbb`) */
+  /** accent as a CSS colour (`#rrggbb`; resolves inside any Bubble root) */
   accent: string;
   /** how much room the bubble asks for in the tray */
   size: "s" | "m" | "l";
@@ -157,7 +157,7 @@ export const DEMO_BUBBLES: AppBubble[] = [
     kind: "demo",
     name: "Guru — live demo",
     taName: "குரு — நேரடி டெமோ",
-    accent: "var(--mullai)",
+    accent: "#4f9d6b",
     size: "l",
     tinai: "mullai",
     languages: ["ta", "en"],

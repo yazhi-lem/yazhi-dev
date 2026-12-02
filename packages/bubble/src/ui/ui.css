@@ -12,6 +12,40 @@
    Bubble library; that lives, parked, at @yazhi/bubble/parked.
    ========================================================================= */
 
+/* Dark fallbacks for chrome rendered outside a Bubble root (the marketing
+   navbar's Mission Control). `.bub-root` overrides every role below. */
+:root {
+  --md-sys-color-primary: #c49a38;
+  --md-sys-color-on-primary: #1b1b1b;
+  --md-sys-color-primary-container: #3a2f14;
+  --md-sys-color-on-primary-container: #f0d9a6;
+  --md-sys-color-secondary: #b4ccbb;
+  --md-sys-color-secondary-container: #354b3e;
+  --md-sys-color-on-secondary-container: #cfe9d8;
+  --md-sys-color-tertiary: #a1ced9;
+  --md-sys-color-tertiary-container: #204c55;
+  --md-sys-color-on-tertiary-container: #bdebf6;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-surface: #0e1511;
+  --md-sys-color-surface-container-low: #161d18;
+  --md-sys-color-surface-container: #1a211c;
+  --md-sys-color-surface-container-high: #252c26;
+  --md-sys-color-surface-container-highest: #303731;
+  --md-sys-color-on-surface: #e1e4dd;
+  --md-sys-color-on-surface-variant: #c0c9bf;
+  --md-sys-color-outline: #8b938a;
+  --md-sys-color-outline-variant: #414942;
+  --bub-surface: var(--md-sys-color-surface);
+  --bub-card: #1a211c;
+  --bub-card-tint: var(--md-sys-color-secondary-container);
+  --bub-ink: var(--md-sys-color-on-surface);
+  --bub-muted: var(--md-sys-color-on-surface-variant);
+  --bub-edge: var(--md-sys-color-outline-variant);
+  --bub-focus: #93b1ff;
+}
+
 .bub-root {
   color-scheme: light dark;
 
@@ -163,6 +197,52 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+
+/* ------------------------------------------------- app colour utilities
+   Semantic hooks for product chrome. They read the same roles as the
+   components, so a screen can be migrated off the site utility names without
+   a second token layer. */
+.bub-ink { color: var(--bub-ink); }
+.bub-accent { color: var(--md-sys-color-primary); }
+.bub-on-accent { color: var(--md-sys-color-on-primary); }
+.bub-danger { color: var(--md-sys-color-error); }
+.bub-success { color: var(--md-sys-color-primary); }
+.bub-info { color: var(--md-sys-color-tertiary); }
+.bub-warn { color: var(--md-sys-color-tertiary); }
+
+.bub-bg { background: var(--bub-surface); }
+.bub-bg-1 { background: var(--md-sys-color-surface-container-low); }
+.bub-bg-2 { background: var(--md-sys-color-surface-container); }
+.bub-bg-3 { background: var(--md-sys-color-surface-container-high); }
+.bub-bg-accent { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.bub-bg-accent-soft { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.bub-bg-danger-soft { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+.bub-bg-info-soft { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+.bub-bg-neutral-soft { background: var(--md-sys-color-surface-container); color: var(--bub-ink); }
+
+.bub-edge { border-color: var(--bub-edge); }
+.bub-edge-strong { border-color: var(--md-sys-color-outline); }
+.bub-edge-accent { border-color: var(--md-sys-color-primary); }
+.bub-edge-danger { border-color: var(--md-sys-color-error); }
+.bub-edge-info { border-color: var(--md-sys-color-tertiary); }
+
+.bub-hover-ink:hover { color: var(--bub-ink); }
+.bub-hover-bg-3:hover { background: var(--md-sys-color-surface-container-high); }
+.bub-hover-bg-accent:hover { background: color-mix(in oklab, var(--md-sys-color-primary) 88%, #000); }
+.bub-hover-edge-strong:hover { border-color: var(--md-sys-color-outline); }
+.bub-hover-edge-accent:hover { border-color: var(--md-sys-color-primary); }
+.bub-hover-edge-danger:hover { border-color: var(--md-sys-color-error); }
+
+.bub-focus-edge-accent:focus { border-color: var(--md-sys-color-primary); }
+.bub-focus-bg-accent:focus { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.bub-focus-on-accent:focus { color: var(--md-sys-color-on-primary); }
+.bub-ring-accent:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.bub-focus-outline:has(:focus-visible) { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
+.bub-accent-color { accent-color: var(--md-sys-color-primary); }
+.bub-underline-accent { text-decoration-color: color-mix(in oklab, var(--md-sys-color-primary) 60%, transparent); }
+.bub-gradient-accent { background-image: linear-gradient(135deg, color-mix(in oklab, var(--md-sys-color-primary) 15%, transparent), transparent 55%); }
 
 /* ------------------------------------------------------------------ card */
 .bub-card {
@@ -739,24 +819,4 @@
 
 @media (max-width: 900px) {
   .bub-split { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ------------------------------------------------ workspace app bridge
-   The app modules were written against the site's utility names (ivory on
-   night, gold, the tinai accents). Inside a Bubble root those names now
-   resolve to the M3 roles, so the same markup reads correctly in light and
-   dark without a class-by-class rewrite. New markup should use bub- classes. */
-.bub-root {
-  --night: var(--md-sys-color-surface);
-  --night-2: var(--md-sys-color-surface-container-low);
-  --ivory: var(--md-sys-color-on-surface);
-  --ivory-dim: var(--md-sys-color-on-surface-variant);
-  --bronze: var(--md-sys-color-primary);
-  --gold: var(--md-sys-color-primary);
-  --kurinji: var(--md-sys-color-primary);
-  --mullai: var(--md-sys-color-primary);
-  --marutham: var(--md-sys-color-tertiary);
-  --neytal: var(--md-sys-color-tertiary);
-  --palai: var(--md-sys-color-error);
-  --accent: var(--md-sys-color-primary);
 }

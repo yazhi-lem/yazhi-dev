@@ -40,8 +40,8 @@ export function MissionAccount() {
   const a = state.account;
   return (
     <MissionSection title={t("mission.accountTitle")}>
-      <p className="text-sm font-semibold text-ivory">{a.fullName || a.email}</p>
-      {a.fullName && <p className="break-all text-xs text-ivory-dim">{a.email}</p>}
+      <p className="text-sm font-semibold bub-ink">{a.fullName || a.email}</p>
+      {a.fullName && <p className="break-all text-xs bub-muted">{a.email}</p>}
       <button
         type="button"
         disabled={busy}
@@ -49,7 +49,7 @@ export function MissionAccount() {
           setBusy(true);
           void signOut().finally(() => setBusy(false));
         }}
-        className="mt-3 min-h-11 w-full rounded-full border border-ivory/20 px-4 text-sm text-ivory-dim transition-colors hover:border-palai/60 hover:text-ivory disabled:opacity-50"
+        className="mt-3 min-h-11 w-full rounded-full border bub-edge px-4 text-sm bub-muted transition-colors bub-hover-edge-danger bub-hover-ink disabled:opacity-50"
       >
         {busy ? t("mission.signingOut") : t("circle.signOut")}
       </button>
@@ -76,10 +76,10 @@ export function MissionPlaces() {
               <Link
                 href={p.href}
                 aria-current={here ? "page" : undefined}
-                className={`block rounded-xl px-3 py-2 text-sm transition-colors hover:bg-ivory/10 ${here ? "bg-ivory/10" : ""}`}
+                className={`block rounded-xl px-3 py-2 text-sm transition-colors bub-hover-bg-3 ${here ? "bub-bg-3" : ""}`}
               >
-                <span className="block text-ivory">{p.name}</span>
-                <span className="block text-xs text-ivory-dim">{p.note}</span>
+                <span className="block bub-ink">{p.name}</span>
+                <span className="block text-xs bub-muted">{p.note}</span>
               </Link>
             </li>
           );
@@ -126,11 +126,11 @@ export function MissionMenu({ children, size = 36, up = false }: { children?: Re
           id={id}
           role="dialog"
           aria-label={t("mission.menuLabel")}
-          className={`absolute z-50 w-[min(20rem,calc(100vw-2rem))] ${up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2"} overflow-hidden rounded-2xl border border-ivory/15 bg-night-2 text-ivory shadow-2xl shadow-black/30`}
+          className={`absolute z-50 w-[min(20rem,calc(100vw-2rem))] ${up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2"} overflow-hidden rounded-2xl border bub-edge bub-bg-1 bub-ink shadow-2xl shadow-black/30`}
           data-lenis-prevent
         >
           <MissionHeader onClose={close} />
-          <div className="max-h-[70dvh] overflow-y-auto border-t border-ivory/10">
+          <div className="max-h-[70dvh] overflow-y-auto border-t bub-edge">
             <MissionAccount />
             <MissionSection title={t("mission.theme")}>
               <ModeSwitch />

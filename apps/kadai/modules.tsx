@@ -34,13 +34,13 @@ function Counter({ ctx }: { ctx: ModuleContext }) {
   return (
     <Panel accentEdge eyebrow="Annachi" title={t({ ta: "கவுண்டர்", en: "Counter" })} actions={<SampleTag />}>
       <div className="chat-scroll max-h-72 space-y-3 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
-        {turns.length === 0 && <p className="text-sm text-ivory-dim">{t({ ta: "வாடிக்கையாளர் சொல்வதைத் தேர்ந்தெடுங்கள்.", en: "Pick what the customer says." })}</p>}
+        {turns.length === 0 && <p className="text-sm bub-muted">{t({ ta: "வாடிக்கையாளர் சொல்வதைத் தேர்ந்தெடுங்கள்.", en: "Pick what the customer says." })}</p>}
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-1.5">
-            <div lang="ta" className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ivory/10 px-3.5 py-2 text-sm text-ivory">
+            <div lang="ta" className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bub-bg-3 px-3.5 py-2 text-sm bub-ink">
               {turn.text}
             </div>
-            <div className="text-sm text-ivory">
+            <div className="text-sm bub-ink">
               {turn.pending ? (
                 <TypingDots />
               ) : turn.matches?.length ? (
@@ -54,7 +54,7 @@ function Counter({ ctx }: { ctx: ModuleContext }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {SAYINGS.map((s) => (
-          <button key={s} type="button" lang="ta" onClick={() => say(s)} className="min-h-9 rounded-full border border-ivory/15 px-3 text-xs text-ivory-dim hover:border-[color:var(--accent)]/60 hover:text-ivory">
+          <button key={s} type="button" lang="ta" onClick={() => say(s)} className="min-h-9 rounded-full border bub-edge px-3 text-xs bub-muted bub-hover-edge-accent bub-hover-ink">
             {s}
           </button>
         ))}
@@ -101,7 +101,7 @@ function Cart({ ctx }: { ctx: ModuleContext }) {
         />
       )}
       {last && lines.length === 0 && (
-        <p className="rounded-lg border border-mullai/40 bg-mullai/5 p-3 text-xs text-ivory">
+        <p className="rounded-lg border bub-edge-accent bub-bg-accent-soft p-3 text-xs bub-ink">
           {t({ ta: `ஆர்டர் ${last} பதிவானது. குரலிடம் அதன் நிலையைக் கேட்கலாம்.`, en: `Order ${last} recorded. Kural can now tell the customer its status.` })}
         </p>
       )}
@@ -121,20 +121,20 @@ function Orders({ ctx }: { ctx: ModuleContext }) {
         {orders.map((o) => {
           const next = NEXT_STATUS[o.status];
           return (
-            <li key={o.id} className="rounded-xl border border-ivory/10 bg-night/60 p-3 text-sm">
+            <li key={o.id} className="rounded-xl border bub-edge bub-bg-1 p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-ivory">
-                    <span className="font-mono text-xs text-ivory-dim">{o.id}</span> · {o.items}
+                  <p className="bub-ink">
+                    <span className="font-mono text-xs bub-muted">{o.id}</span> · {o.items}
                   </p>
-                  <p className="text-[11px] text-ivory-dim">
+                  <p className="text-[11px] bub-muted">
                     {o.customer} · {o.placed} · {o.channel}
                   </p>
                 </div>
                 <span className="flex items-center gap-2">
                   <Pill tone={TONE[o.status]}>{t(STATUS_LABEL[o.status])}</Pill>
                   {next && proposed !== o.id && (
-                    <button type="button" onClick={() => setProposed(o.id)} className="min-h-9 rounded-full border border-ivory/20 px-3 text-xs text-ivory-dim hover:text-ivory">
+                    <button type="button" onClick={() => setProposed(o.id)} className="min-h-9 rounded-full border bub-edge px-3 text-xs bub-muted bub-hover-ink">
                       → {t(STATUS_LABEL[next])}
                     </button>
                   )}
@@ -172,14 +172,14 @@ function Stock({ ctx }: { ctx: ModuleContext }) {
       <ul className="space-y-1.5 text-sm">
         {low.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-2">
-            <span className="text-ivory">
-              <span lang="ta">{p.taName}</span> · <span className="text-ivory-dim">{p.unit}</span>
+            <span className="bub-ink">
+              <span lang="ta">{p.taName}</span> · <span className="bub-muted">{p.unit}</span>
             </span>
             <Pill tone={p.stock === "low" ? "warn" : "risk"}>{p.stock === "low" ? "low" : "out"}</Pill>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-ivory-dim">{t({ ta: "மறு ஆர்டர் செய்வது உங்கள் முடிவு.", en: "Reordering is your call." })}</p>
+      <p className="mt-3 text-[11px] bub-muted">{t({ ta: "மறு ஆர்டர் செய்வது உங்கள் முடிவு.", en: "Reordering is your call." })}</p>
     </Panel>
   );
 }
