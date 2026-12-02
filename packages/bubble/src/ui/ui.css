@@ -148,6 +148,8 @@
   line-height: var(--md-sys-typescale-line-body);
   -webkit-font-smoothing: antialiased;
 }
+.bub-root[data-look="day"] { color-scheme: light; }
+.bub-root[data-look="night"] { color-scheme: dark; }
 .bub-root ::selection { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .bub-root :focus-visible { outline: 2px solid var(--bub-focus); outline-offset: 2px; border-radius: var(--md-sys-shape-corner-small); }
 .bub-root [lang="ta"] { line-height: 1.75; letter-spacing: 0; }
@@ -674,4 +676,87 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bub-root *, .bub-btn, .bub-typing span { transition: none !important; animation: none !important; }
+}
+
+/* ---------------------------------------------------------------- layout */
+.bub-stack { display: flex; flex-direction: column; gap: var(--bub-gap); min-width: 0; }
+.bub-stack--tight { gap: var(--bub-space-3); }
+.bub-inline { display: flex; align-items: center; gap: var(--bub-space-3); flex-wrap: wrap; }
+.bub-split { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.5rem; align-items: start; }
+.bub-split > * { min-width: 0; }
+.bub-muted { color: var(--bub-muted); }
+
+/* -------------------------------------------------------------- checkbox */
+.bub-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bub-space-2);
+  min-height: var(--bub-tap);
+  color: var(--bub-ink);
+  font-size: var(--md-sys-typescale-body-medium);
+  cursor: pointer;
+}
+.bub-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--md-sys-color-primary);
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- select */
+.bub-select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 2.25rem 0.5rem 1rem;
+  border: 1px solid var(--bub-edge);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--bub-surface);
+  color: var(--bub-ink);
+  font-family: inherit;
+  font-size: var(--md-sys-typescale-body-large);
+}
+.bub-select:focus { outline: none; border-color: var(--md-sys-color-primary); box-shadow: inset 0 0 0 1px var(--md-sys-color-primary); }
+
+/* ---------------------------------------------------------------- dialog */
+.bub-dialog { position: fixed; inset: 0; z-index: 50; display: flex; }
+.bub-dialog__scrim { position: absolute; inset: 0; border: 0; background: rgb(0 0 0 / 0.4); cursor: default; }
+.bub-dialog__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(28rem, 100%);
+  max-height: 100%;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--bub-ink);
+  box-shadow: var(--md-sys-elevation-level3);
+  overflow: hidden;
+}
+.bub-dialog__panel--end { margin-left: auto; }
+.bub-dialog__panel--center { margin: auto; border-radius: var(--bub-radius); max-height: min(42rem, calc(100% - 2rem)); }
+.bub-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--bub-space-3); padding: var(--bub-space-5) var(--bub-space-6); border-bottom: 1px solid var(--bub-edge); }
+.bub-dialog__body { padding: var(--bub-space-5) var(--bub-space-6); overflow-y: auto; min-height: 0; }
+.bub-dialog__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--bub-space-3); flex-wrap: wrap; padding: var(--bub-space-4) var(--bub-space-6); border-top: 1px solid var(--bub-edge); color: var(--bub-muted); font-size: var(--md-sys-typescale-body-medium); }
+
+@media (max-width: 900px) {
+  .bub-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------ workspace app bridge
+   The app modules were written against the site's utility names (ivory on
+   night, gold, the tinai accents). Inside a Bubble root those names now
+   resolve to the M3 roles, so the same markup reads correctly in light and
+   dark without a class-by-class rewrite. New markup should use bub- classes. */
+.bub-root {
+  --night: var(--md-sys-color-surface);
+  --night-2: var(--md-sys-color-surface-container-low);
+  --ivory: var(--md-sys-color-on-surface);
+  --ivory-dim: var(--md-sys-color-on-surface-variant);
+  --bronze: var(--md-sys-color-primary);
+  --gold: var(--md-sys-color-primary);
+  --kurinji: var(--md-sys-color-primary);
+  --mullai: var(--md-sys-color-primary);
+  --marutham: var(--md-sys-color-tertiary);
+  --neytal: var(--md-sys-color-tertiary);
+  --palai: var(--md-sys-color-error);
+  --accent: var(--md-sys-color-primary);
 }

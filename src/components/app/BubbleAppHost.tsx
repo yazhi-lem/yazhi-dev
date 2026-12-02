@@ -38,7 +38,7 @@ import { KeyboardMap } from "./KeyboardMap";
 import { useCircleSession } from "@/components/circle/CircleProvider";
 import { useAppText } from "./useAppText";
 import { MAX_LINK_TURNS, runManifest, type BubbleRunHistory } from "./useAppRun";
-import type { ComposerHandle } from "@yazhi/bubble/host";
+import type { ComposerHandle } from "./ChatComposer";
 
 export interface InitialThread {
   /** the thread id in the URL; "new" for a fresh conversation */
@@ -389,7 +389,7 @@ export function BubbleAppHost({
 
   return (
     <AppChrome>
-    <div className="min-h-dvh bg-night text-ivory">
+    <div className="min-h-dvh">
       <a
         href="#app-canvas"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-night"

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "@yazhi/bubble/parked";
+import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { AGREEMENT, ASK_CHIPS, ELIGIBILITY, SAMPLE_FACTS, SAMPLE_SUMMARY, SECTIONS, findLegal } from "./samples";
 
@@ -36,7 +36,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   return (
     <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={<SampleTag />}>
       <div className="chat-scroll max-h-[34rem] space-y-5 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
-        {turns.length === 0 && <Disclaimer kind="legal" />}
+        {turns.length === 0 && <Disclaimer kind="legal" lang={lang} />}
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-2">
             <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ivory/10 px-3.5 py-2 text-sm text-ivory">{turn.q}</div>
@@ -104,7 +104,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
         ))}
       </div>
       <div className="mt-3 border-t border-ivory/10 pt-3">
-        <Composer onSend={ask} placeholder={placeholder} />
+        <Composer onSend={ask} placeholder={placeholder} lang={lang} />
       </div>
     </Panel>
   );
@@ -438,8 +438,8 @@ ${facts}`;
   );
 }
 
-function LegalNotice() {
-  return <Disclaimer kind="legal" />;
+function LegalNotice({ ctx }: { ctx: ModuleContext }) {
+  return <Disclaimer kind="legal" lang={ctx.lang} />;
 }
 
 export const NYAYA_MODULES: Record<string, ModuleDef> = {

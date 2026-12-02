@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { TinaiMark, TinaiScope } from "@yazhi/bubble/parked";
-import { HairlineFigure } from "@yazhi/bubble/hairline/HairlineFigure";
-import type { HairlineFigureDef } from "@yazhi/bubble/hairline/types";
-import yazh from "@yazhi/bubble/hairline/figures/yazh.js";
+import { TinaiMark } from "@/components/tinai/TinaiMark";
+import { TinaiScope } from "@/components/tinai/TinaiScope";
+import { HairlineFigure } from "@/components/hairline/HairlineFigure";
+import type { HairlineFigureDef } from "@/components/hairline/types";
+import yazh from "@/components/hairline/figures/yazh.js";
 import { JoinCircle } from "@/components/circle/JoinCircle";
 import { THINAI } from "@/lib/content";
 import { fadeUp, stagger } from "@/lib/motionPresets";

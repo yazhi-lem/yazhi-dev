@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-26T05:55:30.536Z",
-  "filesScanned": 289,
+  "generatedAt": "2026-12-02T08:22:57.075Z",
+  "filesScanned": 271,
   "site": {
     "keys": 234,
     "hiDrafts": 234,
@@ -12,8 +12,8 @@
   "bubble": {
     "keys": 188,
     "hiDrafts": 188,
-    "calls": 139,
-    "files": 68
+    "calls": 0,
+    "files": 17
   },
   "used": {
     "site": [
@@ -203,7 +203,7 @@
     ]
   },
   "migrated": {
-    "files": 34,
+    "files": 31,
     "findings": {}
   },
   "errors": [],

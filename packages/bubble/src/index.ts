@@ -10,7 +10,6 @@
  *  agents, starters, karupporul, theme keys and colour mode — which the API
  *  and the server routes use and which never renders.
  *
- *  The old Bubble UI is parked at `@yazhi/bubble/parked`; see PARKED.md.
  */
 
 /* ------------------------------------------------------------------- UI */
@@ -27,7 +26,7 @@ export { compareVersion, bumpVersion, isVersion, parseVersion, latestVersion, ve
 export { KARUPPORUL, KARU_BY_KEY, KARU_CATEGORIES, KARU_SOURCES, KARU_DRAFT, type TinaiKaru, type KaruCategory } from "./lib/karupporul";
 export { YAZHI_AGENTS } from "./lib/agents";
 export type { Agent } from "./lib/agent-types";
-export { TINAI_KEYS, type ThinaiKey } from "./tinai/keys";
+export { TINAI_KEYS, type ThinaiKey } from "./lib/tinai-keys";
 
 /* ---------------------------------------------------------------- mode */
 export { useColorMode, setColorMode, onColorModeChange, type ColorMode } from "./mode";

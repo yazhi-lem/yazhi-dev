@@ -1,12 +1,11 @@
 "use client";
 import { useCallback } from "react";
-import { Segmented } from "@yazhi/bubble/parked";
+import { Segmented } from "@yazhi/bubble/ui";
 import { useStored } from "./store";
 import type { Bi, WsLang } from "./types";
 
-/** One language choice for every workspace (PRD: "one shared toggle").
-    Tamil is the default; a workspace that doesn't speak the chosen
-    language falls back to Tamil, local language first. */
+/** One language choice for every workspace. Tamil is the default; a
+    workspace that doesn't speak the chosen language falls back to Tamil. */
 export const LANG_KEY = "yazhi-ws-lang";
 
 export const LANG_NAMES: Record<WsLang, { label: string; name: string }> = {
@@ -35,7 +34,7 @@ export function LangToggle({ available, lang, onChange }: { available: WsLang[];
       label="Language"
       value={lang}
       onChange={onChange}
-      options={available.map((l) => ({ value: l, label: <span title={LANG_NAMES[l].name}>{LANG_NAMES[l].label}</span>, lang: l }))}
+      options={available.map((l) => ({ value: l, label: LANG_NAMES[l].label, lang: l }))}
     />
   );
 }

@@ -11,25 +11,26 @@ import { DEFAULT_DEVICE_ENDPOINT, getDeviceEndpoint, setDeviceEndpoint } from "@
 import { LogoMark } from "@/components/ui/LogoMark";
 import { CircleProvider } from "@/components/circle/CircleProvider";
 import { MissionAccount, MissionButton, MissionPlaces } from "@/components/mission/Mission";
-import { MissionHeader, MissionSection, ModeSwitch } from "@yazhi/bubble/parked";
+import { MissionHeader, MissionSection } from "@/components/mission/MissionControl";
+import { ModeSwitch } from "@/components/mission/ModeSwitch";
 import { Markdown } from "./Markdown";
 import { YazhStrings } from "./YazhStrings";
 import { ChatComposer, type ComposerHandle } from "./ChatComposer";
-import { ENVIRONMENTS, ENV_BY_KEY, tone } from "@yazhi/bubble/tinai/environments";
-import { TinaiScope } from "@yazhi/bubble/tinai/TinaiScope";
-import { TinaiAmbient } from "@yazhi/bubble/tinai/TinaiAmbient";
-import { MagneticTray, type MagneticItem } from "@yazhi/bubble/tinai/MagneticTray";
-import { HairlineFigure } from "@yazhi/bubble/hairline/HairlineFigure";
-import type { HairlineFigureDef } from "@yazhi/bubble/hairline/types";
+import { ENVIRONMENTS, ENV_BY_KEY, tone } from "@/components/tinai/environments";
+import { TinaiScope } from "@/components/tinai/TinaiScope";
+import { TinaiAmbient } from "@/components/tinai/TinaiAmbient";
+import { MagneticTray, type MagneticItem } from "@/components/tinai/MagneticTray";
+import { HairlineFigure } from "@/components/hairline/HairlineFigure";
+import type { HairlineFigureDef } from "@/components/hairline/types";
 import { firstGrapheme } from "@yazhi/bubble/text";
-import yazh from "@yazhi/bubble/hairline/figures/yazh.js";
-import olai from "@yazhi/bubble/hairline/figures/olai.js";
-import tide from "@yazhi/bubble/hairline/figures/tide.js";
-import cairn from "@yazhi/bubble/hairline/figures/cairn.js";
-import grove from "@yazhi/bubble/hairline/figures/grove.js";
-import vilakku from "@yazhi/bubble/hairline/figures/vilakku.js";
-import paddy from "@yazhi/bubble/hairline/figures/paddy.js";
-import parai from "@yazhi/bubble/hairline/figures/parai.js";
+import yazh from "@/components/hairline/figures/yazh.js";
+import olai from "@/components/hairline/figures/olai.js";
+import tide from "@/components/hairline/figures/tide.js";
+import cairn from "@/components/hairline/figures/cairn.js";
+import grove from "@/components/hairline/figures/grove.js";
+import vilakku from "@/components/hairline/figures/vilakku.js";
+import paddy from "@/components/hairline/figures/paddy.js";
+import parai from "@/components/hairline/figures/parai.js";
 
 /** Each agent's Hairline emblem, drawn while its room is empty. */
 const EMBLEM: Record<string, HairlineFigureDef> = {

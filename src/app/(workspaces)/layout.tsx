@@ -7,7 +7,7 @@ import { CircleProvider } from "@/components/circle/CircleProvider";
 export default function WorkspacesLayout({ children }: { children: ReactNode }) {
   return (
     <CircleProvider>
-      <div className="bubble-root min-h-dvh">{children}</div>
+      <div className="min-h-dvh">{children}</div>
     </CircleProvider>
   );
 }

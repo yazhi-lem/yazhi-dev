@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Composer, ConfirmGate, HandoffCard, PageChip, Panel, Pill, SampleTag, Segmented, Stepper, TypingDots, type Tone } from "@yazhi/bubble/parked";
+import { Composer, ConfirmGate, HandoffCard, PageChip, Panel, Pill, SampleTag, Segmented, Stepper, TypingDots, type Tone } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { CATALOGUE, KB, RETURN_STAGES, STATUS_LABEL, useOrders, useReturns, useTickets, type Ticket } from "../shared/commerce";
 
@@ -156,7 +156,7 @@ function Desk({ ctx }: { ctx: ModuleContext }) {
         ))}
       </div>
       <div className="mt-3 border-t border-ivory/10 pt-3">
-        <Composer onSend={send} placeholder={lang === "ta" ? "வாடிக்கையாளராகக் கேளுங்கள்…" : "Ask as a customer…"} />
+        <Composer onSend={send} placeholder={lang === "ta" ? "வாடிக்கையாளராகக் கேளுங்கள்…" : "Ask as a customer…"} lang={lang} />
       </div>
     </Panel>
   );
@@ -245,6 +245,7 @@ function Queue({ ctx }: { ctx: ModuleContext }) {
                   action={t({ ta: `${tk.from} க்கு இந்தப் பதிலை அனுப்பு`, en: `Send this reply to ${tk.from}` })}
                   impact={t({ ta: "வாடிக்கையாளருக்கு ஒரு செய்தி; ஆர்டரோ பணமோ மாறாது.", en: "One message to the customer; no order or money changes." })}
                   rollback={t({ ta: "அனுப்பியதைத் திரும்பப் பெற முடியாது; திருத்தச் செய்தி அனுப்பலாம்.", en: "A sent message can't be recalled; a correction can follow." })}
+                  lang={ctx.lang}
                   onConfirm={() => {
                     const edited = drafts[tk.id] !== undefined && drafts[tk.id] !== t(tk.suggested);
                     setTickets((ts) => ts.map((x) => (x.id === tk.id ? { ...x, status: "sent" } : x)));
@@ -315,6 +316,7 @@ function Returns({ ctx }: { ctx: ModuleContext }) {
             action={t({ ta: `${order} க்குத் திருப்பும் கோரிக்கை — ${t(REASONS[reason])}`, en: `Return request for ${order} — ${REASONS[reason].en}` })}
             impact={t({ ta: "ஆர்டரின் நிலை மாறும்; பணம் கடை நேரடியாகத் திருப்பும், யாழி வழியாக அல்ல.", en: "Changes the order's state; the shop refunds directly — no money moves through Yazhi." })}
             rollback={t({ ta: "எடுத்துச் செல்லும் முன் ரத்து செய்யலாம்.", en: "Can be cancelled before pickup." })}
+            lang={ctx.lang}
             onConfirm={() => {
               const id = `R-${(returns.length + 1).toString().padStart(3, "0")}`;
               setReturns((rs) => [{ id, order, reason: REASONS[reason].en, stage: 1 }, ...rs]);

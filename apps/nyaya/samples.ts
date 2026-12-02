@@ -1,4 +1,4 @@
-import type { Source } from "@yazhi/bubble/parked";
+import type { Source } from "../shared/types";
 import type { Bi } from "@yazhi/workspace/types";
 
 /** Nyaya's demo fixtures. The sections named are real provisions of

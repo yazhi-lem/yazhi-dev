@@ -6,7 +6,6 @@
  *
  *    import "@yazhi/bubble/ui/ui.css";
  *
- *  The old Bubble library is parked at @yazhi/bubble/parked.
  */
 export { cx } from "./cx";
 export {
@@ -40,6 +39,9 @@ export {
   Field,
   Input,
   Textarea,
+  Select,
+  Checkbox,
+  Dialog,
   Choice,
   Option,
   Stat,
@@ -48,6 +50,9 @@ export {
   type Size,
 } from "./controls";
 export {
+  Stack,
+  Inline,
+  Split,
   Card,
   SectionHead,
   Sec,

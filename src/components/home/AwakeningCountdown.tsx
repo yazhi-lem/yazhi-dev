@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TinaiScope } from "@yazhi/bubble/parked";
-import { HairlineFigure } from "@yazhi/bubble/hairline/HairlineFigure";
-import type { HairlineFigureDef } from "@yazhi/bubble/hairline/types";
-import yazh from "@yazhi/bubble/hairline/figures/yazh.js";
+import { TinaiScope } from "@/components/tinai/TinaiScope";
+import { HairlineFigure } from "@/components/hairline/HairlineFigure";
+import type { HairlineFigureDef } from "@/components/hairline/types";
+import yazh from "@/components/hairline/figures/yazh.js";
 import { useLocale, useUiT } from "@/lib/i18n";
 
 /** The Yazhi Awakening — the date the initiative wakes. The whole home

@@ -242,8 +242,8 @@ export function BubbleGallery() {
         </Card>
 
         <p className="bub-foot">
-          The old Bubble library — tinai environments, Hairline figures, Mission Control and the three-layer components — is
-          parked at <code>@yazhi/bubble/parked</code>. New work goes in <code>@yazhi/bubble/ui</code>.
+          The old Bubble library (tinai environments, Hairline figures, Mission Control and the three-layer components) and its
+          HTML design system were removed. The one UI now lives in <code>@yazhi/bubble/ui</code>.
         </p>
       </div>
     </div>

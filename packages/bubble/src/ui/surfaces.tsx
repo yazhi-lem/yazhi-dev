@@ -3,6 +3,18 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
 
+export function Stack({ tight, className, ...props }: ComponentProps<"div"> & { tight?: boolean }) {
+  return <div className={cx("bub-stack", tight && "bub-stack--tight", className)} {...props} />;
+}
+
+export function Inline({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cx("bub-inline", className)} {...props} />;
+}
+
+export function Split({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cx("bub-split", className)} {...props} />;
+}
+
 export function Card({
   children,
   tone,

@@ -17,9 +17,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
-import { Bubble } from "@yazhi/bubble/parked";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import { DEMO_BUBBLES, LANGUAGE_FILTERS, TRAY_DIAMETER, matchesLanguage, type AppBubble, type LanguageFilter } from "./bubbles";
+import "./app.css";
 import type { AppKey } from "./copy";
 import { useAppText } from "./useAppText";
 
@@ -28,6 +28,7 @@ const VIEW_KEY = "yazhi-app-tray-view";
 /** The rail's single diameter: every bubble the same size, so a narrow column
     stays tidy whether a manifest asked for `s` or `l`. */
 const RAIL_DIAMETER = 40;
+const TRAY_DETERMINER = (b: AppBubble) => TRAY_DIAMETER[b.size];
 
 /** The language filters' labels, by filter. */
 const FILTER_KEYS: Record<LanguageFilter, AppKey> = {
@@ -44,7 +45,6 @@ function glyphOf(bubble: AppBubble): string {
 const GROUP_ORDER: { kind: AppBubble["kind"]; key: AppKey }[] = [
   { kind: "demo", key: "app.groupDemos" },
   { kind: "agent", key: "app.groupAgents" },
-  { kind: "template", key: "app.groupApp" },
   { kind: "workspace", key: "app.groupWorkspaces" },
 ];
 
@@ -235,13 +235,18 @@ export function BubbleLauncher({
                   >
                     {/* the bubble's own size wins in the packed tray; the rail
                         flattens every bubble to one diameter for a narrow column */}
-                    <Bubble
-                      accent={b.accent.startsWith("var(") ? `color-mix(in oklab, ${b.accent} 80%, white)` : b.accent}
-                      label={b.name}
-                      glyph={glyphOf(b)}
-                      size={view === "packed" ? TRAY_DIAMETER[b.size] : RAIL_DIAMETER}
-                      active={b.slug === activeSlug}
-                    />
+                    <span
+                      aria-hidden
+                      className="app-tray-bubble"
+                      style={{
+                        width: view === "packed" ? TRAY_DETERMINER(b) : RAIL_DIAMETER,
+                        height: view === "packed" ? TRAY_DETERMINER(b) : RAIL_DIAMETER,
+                        background: b.accent.startsWith("var(") ? `color-mix(in oklab, ${b.accent} 80%, white)` : b.accent,
+                        fontSize: Math.round((view === "packed" ? TRAY_DETERMINER(b) : RAIL_DIAMETER) * 0.36),
+                      }}
+                    >
+                      {glyphOf(b)}
+                    </span>
                   </button>
                 </li>
               ))}

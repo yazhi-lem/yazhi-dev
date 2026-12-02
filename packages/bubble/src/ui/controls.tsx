@@ -107,7 +107,7 @@ export function Segmented<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: string; lang?: string }[];
+  options: { value: T; label: ReactNode; lang?: string }[];
   onChange: (v: T) => void;
   className?: string;
 }) {
@@ -164,6 +164,51 @@ export function Field({ label, htmlFor, hint, children }: { label: string; htmlF
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cx("bub-input", className)} {...props} />;
+}
+
+export function Select({ className, ...props }: ComponentProps<"select">) {
+  return <select className={cx("bub-select", className)} {...props} />;
+}
+
+export function Checkbox({ label, className, ...props }: ComponentProps<"input"> & { label: string }) {
+  return (
+    <label className={cx("bub-check", className)}>
+      <input type="checkbox" aria-label={label} {...props} />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+export function Dialog({
+  open,
+  label,
+  onClose,
+  side = "end",
+  head,
+  foot,
+  children,
+  panelRef,
+}: {
+  open: boolean;
+  label: string;
+  onClose: () => void;
+  side?: "end" | "center";
+  head?: ReactNode;
+  foot?: ReactNode;
+  children: ReactNode;
+  panelRef?: React.Ref<HTMLDivElement>;
+}) {
+  if (!open) return null;
+  return (
+    <div className="bub-dialog">
+      <button type="button" tabIndex={-1} aria-hidden className="bub-dialog__scrim" onClick={onClose} />
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={cx("bub-dialog__panel", `bub-dialog__panel--${side}`)}>
+        {head && <div className="bub-dialog__head">{head}</div>}
+        <div className="bub-dialog__body">{children}</div>
+        {foot && <div className="bub-dialog__foot">{foot}</div>}
+      </div>
+    </div>
+  );
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {

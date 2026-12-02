@@ -1,5 +1,5 @@
 "use client";
-import { ConfirmGate, Panel, PaymentIntentCard, Pill, ProductCard, SampleTag, TypingDots, type CartLine } from "@yazhi/bubble/parked";
+import { ConfirmGate, Panel, PaymentIntentCard, Pill, ProductCard, SampleTag, TypingDots, type CartLine } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { CATALOGUE, NEXT_STATUS, STATUS_LABEL, useOrders, type Order } from "../shared/commerce";
 
@@ -61,7 +61,7 @@ function Counter({ ctx }: { ctx: ModuleContext }) {
       </div>
       <div className="mt-4 space-y-2">
         {shown.map((p) => (
-          <ProductCard key={p.id} product={{ ...p, name: `${p.taName} · ${p.name}` }} onAdd={() => add(p)} />
+          <ProductCard key={p.id} product={{ ...p, name: `${p.taName} · ${p.name}` }} onAdd={() => add(p)} lang={ctx.lang} />
         ))}
       </div>
     </Panel>
@@ -75,13 +75,14 @@ function Cart({ ctx }: { ctx: ModuleContext }) {
   const [last, setLast] = useShared<string | null>("kadai.last", null);
   return (
     <div className="space-y-3">
-      <PaymentIntentCard lines={lines} onRemove={(pid) => setLines((ls) => ls.filter((l) => l.product.id !== pid))} />
+      <PaymentIntentCard lines={lines} onRemove={(pid) => setLines((ls) => ls.filter((l) => l.product.id !== pid))} lang={ctx.lang} />
       {lines.length > 0 && (
         <ConfirmGate
           key={lines.map((l) => `${l.product.id}${l.qty}`).join()}
           action={t({ ta: "இந்த ஆர்டரைக் கடை உறுதிசெய்கிறது", en: "The shop confirms this order" })}
           impact={t({ ta: "புதிய ஆர்டர் பதிவாகும்; பணம் செலுத்தும் எண்ணம் மட்டும்.", en: "A new order is recorded; a payment intent only." })}
           rollback={t({ ta: "கட்டும் முன் ஆர்டரை ரத்து செய்யலாம்.", en: "The order can be cancelled before packing." })}
+          lang={ctx.lang}
           onConfirm={() => {
             const id = `KD-${1043 + orders.length - 3}`;
             const order: Order = {
@@ -145,6 +146,7 @@ function Orders({ ctx }: { ctx: ModuleContext }) {
                     action={t({ ta: `${o.id} → ${t(STATUS_LABEL[next])}`, en: `Mark ${o.id} ${STATUS_LABEL[next].en.toLowerCase()}` })}
                     impact={t({ ta: "குரல் வாடிக்கையாளருக்கு இந்த நிலையைச் சொல்லும்.", en: "Kural will tell the customer this status." })}
                     rollback={t({ ta: "முந்தைய நிலைக்குத் திருப்பலாம்.", en: "Can be set back to the previous status." })}
+                    lang={ctx.lang}
                     onConfirm={() => {
                       setOrders((os) => os.map((x) => (x.id === o.id ? { ...x, status: next } : x)));
                       setProposed(null);

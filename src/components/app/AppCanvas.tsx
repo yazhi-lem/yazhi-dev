@@ -27,11 +27,10 @@
     reply the person stopped. */
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { BubbleMessage, BubbleRuntime } from "@yazhi/bubble";
-import { Composer, MessageBubble, PAGE_COMPONENTS } from "@yazhi/bubble/host";
-import { Panel } from "@yazhi/bubble/parked";
-import type { ComposerHandle } from "@yazhi/bubble/host";
+import { Bubble, BubbleContent, Card, Chip, Message, MessageContent, MessageMeta, SectionHead, TypingDots } from "@yazhi/bubble/ui";
+import { ChatComposer, type ComposerHandle } from "./ChatComposer";
 import { MANIFESTS } from "@yazhi/apps/registry";
 import { WorkspaceShell, type LinkLike } from "@yazhi/workspace";
 import { WORKSPACE_BY_ID } from "@yazhi/apps/meta";
@@ -182,7 +181,7 @@ export function AppCanvas({
           </p>
         )}
         {!circleReady && <CircleNote />}
-        <div className="overflow-hidden rounded-2xl border border-ivory/10 bubble-root">
+        <div className="overflow-hidden rounded-2xl border border-ivory/10">
           {/* every tab stays inside the host: the Bubble UI's tray and canvas
               keep the workspace, instead of a full page load */}
           <WorkspaceShell
@@ -213,20 +212,6 @@ export function AppCanvas({
     );
   }
 
-  /* ── a page template: the library's own screen, sample data ──────── */
-  const Template = bubble.kind === "template" && bubble.template ? PAGE_COMPONENTS[bubble.template as keyof typeof PAGE_COMPONENTS] : undefined;
-  if (Template) {
-    return (
-      <div className="space-y-3">
-        {header}
-        <p className="rounded-xl border border-ivory/15 bg-ivory/5 px-3 py-2 text-xs text-ivory-dim">{t("app.templateNote")}</p>
-        <div className="overflow-hidden rounded-2xl border border-ivory/10 bubble-root">
-          <Template embedded />
-        </div>
-      </div>
-    );
-  }
-
   /* ── an agent bubble: the conversation the host exists for ────────── */
   return (
     <div className="space-y-3">
@@ -245,18 +230,19 @@ export function AppCanvas({
         </p>
       )}
 
-      <Panel title={t("app.threadTitle")} actions={<span className="text-[11px] text-ivory-dim">{turns.length}</span>}>
+      <Card>
+        <SectionHead title={t("app.threadTitle")} action={<span className="text-[11px] text-ivory-dim">{turns.length}</span>} />
         <ol className="space-y-4">
           {turns.map((turn) => (
             <li key={turn.id}>
               <p className="mb-1 text-[11px] uppercase tracking-wider text-ivory-dim">{turn.role === "user" ? t("app.you") : t("app.agent")}</p>
-              <MessageBubble
+              <TurnBubble
                 role={turn.role}
                 runtime={turn.role === "assistant" ? (turn.via ?? bubble.manifest?.runtime.prefer) : undefined}
               >
                 <p className="whitespace-pre-wrap break-words">{turn.content}</p>
                 {turn.status === "stopped" && <p className="mt-1 text-xs text-ivory-dim">{t("app.stoppedNote")}</p>}
-              </MessageBubble>
+              </TurnBubble>
             </li>
           ))}
 
@@ -264,17 +250,17 @@ export function AppCanvas({
             <li>
               <p className="mb-1 text-[11px] uppercase tracking-wider text-ivory-dim">{t("app.agent")}</p>
               {run.draft ? (
-                <MessageBubble role="assistant" runtime={runtime}>
+                <TurnBubble role="assistant" runtime={runtime}>
                   <p className="whitespace-pre-wrap break-words">{run.draft}</p>
-                </MessageBubble>
+                </TurnBubble>
               ) : (
-                <MessageBubble role="assistant" pending />
+                <TurnBubble role="assistant" pending />
               )}
             </li>
           )}
         </ol>
         {!turns.length && !run.streaming && <p className="text-sm text-ivory-dim">{t("app.threadEmpty")}</p>}
-      </Panel>
+      </Card>
 
       {failure && <RunErrorNote error={failure} />}
 
@@ -294,7 +280,7 @@ export function AppCanvas({
         </div>
       ) : null}
 
-      <Composer
+      <ChatComposer
         ref={composerRef}
         onSend={send}
         onStop={run.stop}
@@ -313,6 +299,45 @@ export function AppCanvas({
         </details>
       )}
     </div>
+  );
+}
+
+/* One turn, on the Bubble UI: the person on the right, the agent as prose. */
+function TurnBubble({
+  role,
+  runtime,
+  pending,
+  children,
+}: {
+  role: "user" | "assistant";
+  runtime?: "device" | "yazhi-api";
+  pending?: boolean;
+  children?: ReactNode;
+}) {
+  if (role === "user") {
+    return (
+      <Message align="end">
+        <MessageContent>
+          <Bubble variant="tinted" align="end">
+            <BubbleContent>{children}</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+    );
+  }
+  return (
+    <Message align="start">
+      <MessageContent>
+        <Bubble variant="ghost" align="start">
+          <BubbleContent>{pending ? <TypingDots label="Thinking" /> : children}</BubbleContent>
+        </Bubble>
+        {runtime && !pending && (
+          <MessageMeta>
+            <Chip>{runtime === "device" ? "On device" : "yazhi-api"}</Chip>
+          </MessageMeta>
+        )}
+      </MessageContent>
+    </Message>
   );
 }
 
