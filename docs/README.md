@@ -13,6 +13,7 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`SITE.md`](SITE.md) | 3D world, design tokens, audio, build |
 | [`APP.md`](APP.md) | `/app` Bubble UI host |
 | [`API.md`](API.md) | Yazhi API v1 contract |
+| [`DEPENDENCY-HEALTH.md`](DEPENDENCY-HEALTH.md) | Open advisories, patched versions, and the order to land them |
 | [`factory-board.md`](factory-board.md) | Factory board spec |
 
 ## Team and community records

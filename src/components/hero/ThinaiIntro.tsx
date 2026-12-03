@@ -22,6 +22,10 @@ export function ThinaiIntro() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seen = window.sessionStorage.getItem("yazhi-intro");
     if (reduced || seen) return;
+    // `done` starts true so the SSR/first client render is identical (intro
+    // hidden); only the client can know reduced-motion and session state, so
+    // the intro is switched on here, once, after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: client-only motion/session state
     setDone(false);
     const id = window.setTimeout(() => {
       window.sessionStorage.setItem("yazhi-intro", "1");

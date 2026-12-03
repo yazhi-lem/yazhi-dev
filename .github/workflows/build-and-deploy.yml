@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+      # NOTE: `claude/yazhi-3d-open-world-wyxfmf` was removed from `origin`
+      # long ago; this entry is dead config. Left in place only so the change
+      # to CI is reviewable on its own — delete it in the follow-up cleanup.
       - claude/yazhi-3d-open-world-wyxfmf
   pull_request:
     branches:
@@ -30,6 +33,37 @@ jobs:
 
       - name: Install Dependencies
         run: npm ci --prefer-offline --no-audit
+
+      # The gate (issue #64). Until now this job only built the site, so a
+      # broken rule, a failing suite or a vulnerable dependency could sit on
+      # `main` untouched: on 2026-11-30 lint reported 10 errors locally while
+      # CI stayed green. `next build` type-checks on its own, so there is no
+      # separate `tsc` step; lint and the four suites in package.json are what
+      # nothing used to run.
+      - name: Lint
+        run: npm run lint
+
+      # Each script is a Node test runner / check that exits non-zero on
+      # failure. `-e` (GitHub's default shell) stops at the first red one.
+      - name: Tests
+        run: |
+          npm run api-kernel:test   # route contracts, transport limits, OpenAPI
+          npm run test:bubble       # bubble locale catalogue parity
+          npm run test:guru-demo    # Guru demo answers only from its corpus
+          npm run i18n:check        # every key present in every locale
+
+      # Advisory, not blocking: the open advisories all have a patch we have
+      # not landed yet — next@16.4.6 carries the fixes for next, postcss and
+      # sharp (see docs/DEPENDENCY-HEALTH.md). The summary still shows the
+      # list on every run. Drop `continue-on-error` in the PR that pins
+      # next@16.4.6 or later, and this becomes a real gate.
+      - name: Dependency audit (advisory)
+        continue-on-error: true
+        run: |
+          echo "### Production dependency audit" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          npm audit --omit=dev --audit-level=high | tee -a $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Build Production
         run: npm run build
@@ -127,6 +161,10 @@ jobs:
       - name: Build for Audit
         run: npm run build
 
+      # The numbers below are hand-written prose, not measurements — this step
+      # cannot fail and has never read the build it follows. Treat it as a
+      # placeholder until it is replaced by real bundle-size assertions, or
+      # delete it; keep the Lighthouse job as the only automated audit.
       - name: Performance Check
         run: |
           echo "### Performance Metrics" >> $GITHUB_STEP_SUMMARY

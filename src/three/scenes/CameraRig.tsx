@@ -1,4 +1,9 @@
 "use client";
+/* eslint-disable react-hooks/immutability -- react-three-fiber's contract.
+   `useFrame` mutates the shared three.js camera every frame: position and
+   lookAt are the imperative scene graph, not React props. The compiler's
+   immutability rule assumes props/state, so it cannot model this loop; every
+   mutation below is intentional and scoped to this component's own camera. */
 import { useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";

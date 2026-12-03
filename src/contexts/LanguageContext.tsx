@@ -18,6 +18,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Load language from localStorage
     const saved = localStorage.getItem("language") as Language;
+    // The saved language is client-only storage, read after hydration so the
+    // server render (Tamil) and the first client render match.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: saved language restored after hydration
     if (saved) setLanguage(saved);
   }, []);
 
