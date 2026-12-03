@@ -87,6 +87,17 @@ export interface ConsoleAuditStats {
 }
 export interface ConsoleAccess { databasePresent: boolean; keys: ConsoleKeyStats; sessions: ConsoleSessionStats; audit: ConsoleAuditStats; note: string; }
 export interface ConsoleModels { workers: Record<string, string>; note: string; }
+export interface ConsoleProvenance { sourceUrl: string; fetchedOn: string; sha256: string; isStub: boolean; shaValid: boolean; }
+export interface ConsoleCorpusRecord {
+  domain: string; recordId: string; parentId: string; title: string; subtitle: string;
+  language: string; text: string; preview: string; textLength: number;
+  provenance: ConsoleProvenance; attributes: Record<string, string>;
+}
+export interface ConsoleRecordsPage { records: ConsoleCorpusRecord[]; nextPageToken: string; totalSize: number; facets: ConsoleFacet[]; }
+export interface ConsoleRecordQuery {
+  domain: string; query?: string; provenance?: "ok" | "stub" | "invalid_sha";
+  facetField?: string; facetValue?: string; pageSize?: number; pageToken?: string;
+}
 export interface CallOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -97,4 +108,7 @@ export interface ConsolePort {
   pipelineHealth(apiKey: string, opts?: CallOptions): Promise<ConsolePipeline>;
   accessInsight(apiKey: string, opts?: CallOptions): Promise<ConsoleAccess>;
   models(opts?: CallOptions): Promise<ConsoleModels>;
+  domainQuality(domain: string, apiKey: string, opts?: CallOptions): Promise<ConsoleDomainQuality>;
+  listRecords(query: ConsoleRecordQuery, apiKey: string, opts?: CallOptions): Promise<ConsoleRecordsPage>;
+  getRecord(domain: string, recordId: string, apiKey: string, opts?: CallOptions): Promise<ConsoleCorpusRecord>;
 }

@@ -2,9 +2,10 @@
     Missing nested fields default; a missing top-level object fails closed. */
 
 import type {
-  ConsoleAccess, ConsoleCorpusStats, ConsoleDomainQuality, ConsoleFacet, ConsoleFailureCause,
-  ConsoleFinding, ConsoleModels, ConsolePipeline, ConsolePipelineFailure, ConsoleQuality,
-  ConsoleStageCount, ConsoleValidation,
+  ConsoleAccess, ConsoleCorpusRecord, ConsoleCorpusStats, ConsoleDomainQuality, ConsoleFacet,
+  ConsoleFailureCause, ConsoleFinding, ConsoleModels, ConsolePipeline, ConsolePipelineFailure,
+  ConsoleProvenance, ConsoleQuality, ConsoleRecordQuery, ConsoleRecordsPage, ConsoleStageCount,
+  ConsoleValidation,
 } from "./contract";
 import { ConsoleError } from "./error";
 
@@ -48,7 +49,7 @@ const stats = (raw: unknown): ConsoleCorpusStats => {
   const r = rec(raw) ? raw : {};
   return { domain: str(r.domain), recordCount: num(r.record_count), parentCount: num(r.parent_count), totalChars: num(r.total_chars), byLanguage: mapNum(r.by_language), facets: list(r.facets, facet), unreadableFiles: strs(r.unreadable_files) };
 };
-const domainQuality = (raw: unknown): ConsoleDomainQuality => {
+export const domainQuality = (raw: unknown): ConsoleDomainQuality => {
   const r = rec(raw) ? raw : {};
   return { domain: str(r.domain), label: str(r.label), hasCorpus: bool(r.has_corpus), hasRetriever: bool(r.has_retriever), model: str(r.model), score: num(r.score), stats: stats(r.stats), validatedParents: num(r.validated_parents), totalParents: num(r.total_parents), coveragePct: num(r.coverage_pct), findings: list(r.findings, finding), reports: list(r.reports, validation) };
 };
@@ -93,4 +94,54 @@ export function toAccess(raw: unknown): ConsoleAccess {
 export function toModels(raw: unknown): ConsoleModels {
   const r = top(raw, "models");
   return { workers: mapStr(r.workers), note: str(r.note) };
+}
+
+export function toDomainQuality(raw: unknown): ConsoleDomainQuality {
+  return domainQuality(top(raw, "domain quality"));
+}
+const provenance = (raw: unknown): ConsoleProvenance => {
+  const r = rec(raw) ? raw : {};
+  return { sourceUrl: str(r.source_url), fetchedOn: str(r.fetched_on), sha256: str(r.sha256), isStub: bool(r.is_stub), shaValid: bool(r.sha_valid) };
+};
+const REDACTED = "•••redacted•••";
+export function redactAttributes(raw: unknown): Record<string, string> {
+  if (!rec(raw)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) out[k] = /hash/i.test(k) ? REDACTED : str(v);
+  return out;
+}
+const segmenter = new Intl.Segmenter("ta", { granularity: "grapheme" });
+export const graphemePreview = (text: string, max: number): string => {
+  if (!text) return "";
+  const out: string[] = [];
+  for (const { segment } of segmenter.segment(text)) {
+    if (out.length >= max) break;
+    out.push(segment);
+  }
+  return out.join("");
+};
+export function toRecord(raw: unknown): ConsoleCorpusRecord {
+  const r = top(raw, "corpus record");
+  const text = str(r.text);
+  return { domain: str(r.domain), recordId: str(r.record_id), parentId: str(r.parent_id), title: str(r.title), subtitle: str(r.subtitle), language: str(r.language), text, preview: str(r.preview) || graphemePreview(text, 240), textLength: num(r.text_length), provenance: provenance(r.provenance), attributes: redactAttributes(r.attributes) };
+}
+export function toRecords(raw: unknown): ConsoleRecordsPage {
+  const r = top(raw, "corpus records");
+  return { records: list(r.records, toRecord), nextPageToken: str(r.next_page_token), totalSize: num(r.total_size), facets: list(r.facets, facet) };
+}
+export function parseRecordsQuery(params: URLSearchParams): ConsoleRecordQuery {
+  const domain = (params.get("domain") ?? "").trim();
+  if (!domain) throw new ConsoleError(400, "invalid_argument", "domain is required.");
+  const query = (params.get("query") ?? "").trim();
+  if (query.length > 200) throw new ConsoleError(400, "invalid_argument", "query must be 200 characters or fewer.");
+  const provenance = (params.get("provenance") ?? "").trim();
+  if (provenance && !["ok", "stub", "invalid_sha"].includes(provenance)) throw new ConsoleError(400, "invalid_argument", "provenance must be ok, stub or invalid_sha.");
+  const facetField = (params.get("facetField") ?? "").trim();
+  const facetValue = (params.get("facetValue") ?? "").trim();
+  if (Boolean(facetField) !== Boolean(facetValue)) throw new ConsoleError(400, "invalid_argument", "facetField and facetValue must be given together.");
+  const rawSize = params.get("pageSize");
+  const pageSize = rawSize === null ? undefined : Number(rawSize);
+  if (pageSize !== undefined && (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 500)) throw new ConsoleError(400, "invalid_argument", "pageSize must be an integer from 1 to 500.");
+  const pageToken = (params.get("pageToken") ?? "").trim();
+  return { domain, ...(query ? { query } : {}), ...(provenance ? { provenance: provenance as ConsoleRecordQuery["provenance"] } : {}), ...(facetField ? { facetField, facetValue } : {}), ...(pageSize ? { pageSize } : {}), ...(pageToken ? { pageToken } : {}) };
 }

@@ -9,11 +9,12 @@ import * as grpc from "@grpc/grpc-js";
 import { fromJSON } from "@grpc/proto-loader";
 import * as protobuf from "protobufjs";
 import type {
-  CallOptions, ConsoleAccess, ConsoleHealth, ConsoleModels, ConsolePipeline, ConsolePort,
-  ConsoleQuality,
+  CallOptions, ConsoleAccess, ConsoleCorpusRecord, ConsoleDomainQuality, ConsoleHealth,
+  ConsoleModels, ConsolePipeline, ConsolePort, ConsoleQuality, ConsoleRecordQuery,
+  ConsoleRecordsPage,
 } from "./contract";
 import { ConsoleError, toConsoleError } from "./error";
-import { toAccess, toModels, toPipeline, toQuality } from "./insight";
+import { toAccess, toDomainQuality, toModels, toPipeline, toQuality, toRecord, toRecords } from "./insight";
 import { toHealth } from "./normalize";
 
 const SYSTEM_PROTO = `
@@ -45,10 +46,23 @@ service YazhiInsight {
   rpc GetQualityOverview(GetQualityOverviewRequest) returns (QualityOverview);
   rpc GetPipelineHealth(GetPipelineHealthRequest) returns (PipelineHealth);
   rpc GetAccessInsight(GetAccessInsightRequest) returns (AccessInsight);
+  rpc GetDomainQuality(GetDomainQualityRequest) returns (DomainQuality);
+  rpc ListRecords(ListRecordsRequest) returns (ListRecordsResponse);
+  rpc GetRecord(GetRecordRequest) returns (CorpusRecord);
 }
 message GetQualityOverviewRequest {}
 message GetPipelineHealthRequest {}
 message GetAccessInsightRequest {}
+message GetDomainQualityRequest { string domain = 1; }
+message GetRecordRequest { string domain = 1; string record_id = 2; }
+message ListRecordsRequest { string domain = 1; string query = 2; map<string, string> filters = 3; int32 page_size = 4; string page_token = 5; }
+message Provenance { string source_url = 1; string fetched_on = 2; string sha256 = 3; bool is_stub = 4; bool sha_valid = 5; }
+message CorpusRecord {
+  string domain = 1; string record_id = 2; string parent_id = 3; string title = 4; string subtitle = 5;
+  string language = 6; string text = 7; string preview = 8; int32 text_length = 9;
+  Provenance provenance = 10; map<string, string> attributes = 11;
+}
+message ListRecordsResponse { repeated CorpusRecord records = 1; string next_page_token = 2; int32 total_size = 3; repeated Facet facets = 4; }
 message Finding { string code = 1; string severity = 2; string domain = 3; string title = 4; string detail = 5; int32 count = 6; repeated string examples = 7; }
 message FacetValue { string value = 1; int32 count = 2; }
 message Facet { string field = 1; repeated FacetValue values = 2; }
@@ -139,6 +153,21 @@ export function grpcPort(): ConsolePort {
     },
     async models(opts: CallOptions = {}): Promise<ConsoleModels> {
       return toModels(await invoke(SYSTEM_PROTO, "YazhiSystem", "ListModels", {}, undefined, opts));
+    },
+    async domainQuality(domain: string, apiKey: string, opts: CallOptions = {}): Promise<ConsoleDomainQuality> {
+      return toDomainQuality(await invoke(INSIGHT_PROTO, "YazhiInsight", "GetDomainQuality", { domain }, apiKey, opts));
+    },
+    async listRecords(query: ConsoleRecordQuery, apiKey: string, opts: CallOptions = {}): Promise<ConsoleRecordsPage> {
+      const filters: Record<string, string> = {};
+      if (query.provenance) filters.provenance = query.provenance;
+      if (query.facetField && query.facetValue) filters[query.facetField] = query.facetValue;
+      return toRecords(await invoke(INSIGHT_PROTO, "YazhiInsight", "ListRecords", {
+        domain: query.domain, query: query.query ?? "", filters,
+        page_size: query.pageSize ?? 0, page_token: query.pageToken ?? "",
+      }, apiKey, opts));
+    },
+    async getRecord(domain: string, recordId: string, apiKey: string, opts: CallOptions = {}): Promise<ConsoleCorpusRecord> {
+      return toRecord(await invoke(INSIGHT_PROTO, "YazhiInsight", "GetRecord", { domain, record_id: recordId }, apiKey, opts));
     },
   };
 }
