@@ -52,6 +52,18 @@ export async function requireCaller(): Promise<ConsoleCaller> {
   if (!caller) throw new ConsoleError(401, "unauthenticated", "Sign in to the Console first.");
   return caller;
 }
+export async function requireOperatorCaller(): Promise<Extract<ConsoleCaller, { kind: "operator" }>> {
+  const caller = await requireCaller();
+  if (caller.kind !== "operator") {
+    throw new ConsoleError(403, "forbidden", "This page is for operator keys.");
+  }
+  return caller;
+}
+export async function requireOperatorKey(): Promise<string> {
+  const key = await operatorKey();
+  if (!key) throw new ConsoleError(401, "unauthenticated", "Sign in with an operator key first.");
+  return key;
+}
 export async function requireAdminMode(): Promise<{ adminToken: string; expiresAt: string }> {
   const caller = await requireCaller();
   if (caller.kind !== "operator") {

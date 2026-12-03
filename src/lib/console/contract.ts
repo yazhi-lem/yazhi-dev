@@ -45,10 +45,56 @@ export interface ConsoleHealth {
   resources: ConsoleResources;
   components: ConsoleComponents;
 }
+export interface ConsoleFinding { code: string; severity: string; domain: string; title: string; detail: string; count: number; examples: string[]; }
+export interface ConsoleValidation {
+  recordId: string; kind: string; status: string; reportDate: string; path: string;
+  sectionCount: number; charCount: number; errorCount: number; warningCount: number;
+  nfcViolations: number; parseError: string;
+}
+export interface ConsoleFacet { field: string; values: { value: string; count: number }[]; }
+export interface ConsoleCorpusStats {
+  domain: string; recordCount: number; parentCount: number; totalChars: number;
+  byLanguage: Record<string, number>; facets: ConsoleFacet[]; unreadableFiles: string[];
+}
+export interface ConsoleDomainQuality {
+  domain: string; label: string; hasCorpus: boolean; hasRetriever: boolean; model: string;
+  score: number; stats: ConsoleCorpusStats; validatedParents: number; totalParents: number;
+  coveragePct: number; findings: ConsoleFinding[]; reports: ConsoleValidation[];
+}
+export interface ConsoleQuality {
+  generatedAt: string; domains: ConsoleDomainQuality[]; score: number;
+  totalRecords: number; totalFindings: number; totalErrors: number; totalWarnings: number;
+}
+export interface ConsoleStageCount { stage: string; count: number; }
+export interface ConsoleFailureCause { cause: string; count: number; stages: string[]; examples: string[]; }
+export interface ConsolePipelineFailure { timestamp: string; itemId: string; stage: string; reason: string; source: string; }
+export interface ConsolePipeline {
+  totalFailures: number; unparsedLines: number; failuresByStage: ConsoleStageCount[];
+  failuresByCause: ConsoleFailureCause[]; recentFailures: ConsolePipelineFailure[];
+  processingStates: ConsoleStageCount[]; stuckItems: string[];
+}
+export interface ConsoleKeyStats {
+  total: number; active: number; inactive: number; byDomain: Record<string, number>;
+  byRole: Record<string, number>; oldestActiveDays: number;
+}
+export interface ConsoleSessionStats {
+  total: number; live: number; expired: number; byDomain: Record<string, number>;
+  byIsolation: Record<string, number>;
+}
+export interface ConsoleAuditStats {
+  total: number; byDomain: Record<string, number>; byEventType: Record<string, number>;
+  errorRate: number; recent: { id: string; domain: string; eventType: string; timestamp: string }[];
+}
+export interface ConsoleAccess { databasePresent: boolean; keys: ConsoleKeyStats; sessions: ConsoleSessionStats; audit: ConsoleAuditStats; note: string; }
+export interface ConsoleModels { workers: Record<string, string>; note: string; }
 export interface CallOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
 }
 export interface ConsolePort {
   health(opts?: CallOptions): Promise<ConsoleHealth>;
+  qualityOverview(apiKey: string, opts?: CallOptions): Promise<ConsoleQuality>;
+  pipelineHealth(apiKey: string, opts?: CallOptions): Promise<ConsolePipeline>;
+  accessInsight(apiKey: string, opts?: CallOptions): Promise<ConsoleAccess>;
+  models(opts?: CallOptions): Promise<ConsoleModels>;
 }
