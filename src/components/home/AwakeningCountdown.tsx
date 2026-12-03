@@ -26,6 +26,10 @@ export function AwakeningCountdown() {
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
+    // A live clock. `now` starts null so the server and first client render
+    // agree; the effect seeds it and then ticks. The state update is the
+    // synchronization with the external clock, not a derived-state cascade.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: seeding a live clock after hydration
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);

@@ -77,6 +77,10 @@ export function BubbleLauncher({
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(VIEW_KEY);
+      // localStorage is unavailable during SSR, so the saved tray view can only
+      // be restored after hydration. Restoring it in an effect keeps first paint
+      // identical to the server's "packed" tray instead of mismatching.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: saved view restored after hydration
       if (saved === "rail" || saved === "packed") setView(saved);
     } catch {
       // private mode: the packed tray is fine

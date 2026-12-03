@@ -290,6 +290,19 @@ export function useLocale(): LocaleContextValue {
   return { locale, setLocale };
 }
 
+/** Non-throwing locale read for hosts that may render outside
+    `<LangProvider>`: the embedded `/app` canvas, the design book, a test.
+
+    `useContext` runs unconditionally, so this obeys the rules of hooks.
+    `useAppLocale()` used to wrap `useLocale()` in a `try/catch`; that made
+    the hook call conditional, so a provider that appeared or disappeared
+    between renders changed hook order — a real crash, not just a lint nit.
+    Returns `null` when there is no provider; the caller picks the fallback. */
+export function useOptionalLocale(): Locale | null {
+  const ctx = useContext(LangContext);
+  return ctx ? ctx.locale : null;
+}
+
 /**
  * Translation hook.
  *

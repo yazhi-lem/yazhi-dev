@@ -42,6 +42,20 @@ npm run lint     # run before you open a PR
 npm run build    # make sure the production build passes
 ```
 
+The checks CI runs on every pull request, which you can run locally:
+
+```bash
+npm run lint             # eslint, 0 errors required
+npm run api-kernel:test  # route contracts, transport limits, OpenAPI
+npm run test:bubble      # bubble locale catalogue parity
+npm run test:guru-demo   # the Guru demo answers only from its own corpus
+npm run i18n:check       # every key present in every locale
+```
+
+Each exits non-zero on failure, so `set -e` or `&&` chains them. CI runs the
+same five commands from `.github/workflows/build-and-deploy.yml`; a red step
+there is the same failure you would have seen locally.
+
 Check any page you change at phone width as well as desktop.
 
 ## 4. Branches and commits
@@ -64,7 +78,8 @@ Check any page you change at phone width as well as desktop.
   to Tamil text, because it breaks grapheme clusters.
 - **Protect people's data.** Don't commit personal data, API keys or secrets. Don't add code that sends users' data to a
   third-party service without discussing it in an issue first.
-- **Tests and lint pass.** Run the repo's lint, tests and build before you ask for review.
+- **Tests and lint pass.** Run `npm run lint`, the four suites and `npm run build` from
+  [section 3](#3-local-setup-for-this-repo-yazhi-dev) before you ask for review. CI runs the same commands.
 
 ## 6. Other ways to help
 

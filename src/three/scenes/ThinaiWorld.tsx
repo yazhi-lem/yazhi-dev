@@ -28,6 +28,10 @@ export default function ThinaiWorld() {
       const c = document.createElement("canvas");
       const gl = c.getContext("webgl2") || c.getContext("webgl");
       if (!gl) return;
+      // WebGL support, viewport width and core count are browser-only facts.
+      // Probing them in an effect keeps the server output (null) and the first
+      // client render identical, then mounts the scene once.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: browser capability probe
       setLow(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
       setMounted(true);
     } catch {

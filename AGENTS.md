@@ -94,7 +94,7 @@ Before review: check the changed route at 390 px and desktop, confirm no Tamil l
 | `code-designer` | Readable code, component boundaries, tokens, images |
 | `code-architect` | Cross-boundary architecture and rollout |
 | `yazhi-code-standards` | Code craft and the pre-push checklist |
-| `org-impactful-pr` | PR scope, evidence, and honest status |
+| `org-impactful-change` | PR scope, evidence, and honest status |
 | `tamil-localization` | Tamil UI copy, fonts, layout, dates, numbers |
 | `visual-design` | Hierarchy, spacing, type, contrast, states |
 

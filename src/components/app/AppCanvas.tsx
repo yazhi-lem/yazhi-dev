@@ -112,6 +112,10 @@ export function AppCanvas({
   // the network state is a browser fact — read it in an effect, never during
   // render, so the server markup and the first client markup agree
   useEffect(() => {
+    // The network state is a browser-only fact. Reading it in an effect (not
+    // during render) is what keeps the server and first client markup equal;
+    // the state update is the point of the effect, not a cascading render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: browser-only fact, read after hydration
     setOnline(navigator.onLine !== false);
     const up = () => setOnline(true);
     const down = () => setOnline(false);
