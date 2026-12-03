@@ -172,6 +172,18 @@ can implement the same `ConsolePort` later without touching the route.
 curl -s localhost:3000/api/console/health | jq
 ```
 
+### Console session
+
+`GET /api/console/session` reports the caller and a CSRF token. `POST` signs in
+with `{ "kind": "key", "apiKey": "…" }` or `{ "kind": "password", "email": "…", "password": "…" }`;
+`DELETE` signs out. Operator keys live in a signed `yz_console_key` cookie;
+password sessions reuse the Circle `yz_circle_*` cookies. Elevation is
+`POST /api/console/session/elevate { "reason": "…" }` → a 15-minute
+`yz_console_admin` cookie; `DELETE` leaves it. Every state-changing call needs
+same-origin and `x-yazhi-csrf` matching `yz_console_csrf`. Responses never carry
+a key, a session token or an admin token. `DescribeCaller` is not on `main`
+yet, so capabilities are `platform.admin` (operator) or `tenant.member` (Circle).
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the
