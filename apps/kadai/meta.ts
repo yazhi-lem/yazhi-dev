@@ -13,7 +13,7 @@ export const KADAI_META: WorkspaceMeta = {
     en: "A neighbourhood shop that runs its counter in Tamil — with Annachi and Kural",
   },
   tinai: "marutham",
-  accent: "var(--gold)",
+  accent: "#c49a38",
   runtime: "yazhi-api",
   languages: ["ta", "en"],
   base: "/kadai",

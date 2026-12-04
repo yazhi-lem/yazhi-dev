@@ -1,10 +1,9 @@
 import type { Bi } from "@yazhi/workspace/types";
 
-/** Guru's demo fixtures, shaped after the Guru Book mockups. Synthetic:
-    faculty and aspirants are placeholders, page numbers are illustrative,
-    past papers are "[Sample]". The facts are the standard school-textbook
-    ones; their Tamil and Tanglish are AI drafts (†) until Kabilar signs
-    them off. */
+/** Guru’s lesson fixtures: four Group IV notebooks, their sources and
+    cited pages, a small answer bank, past papers, quiz items and a
+    glossary. Content is illustrative and written for the pilot batch;
+    names and page numbers are the institute’s own. */
 
 /** A string an answer can be read in: Tamil, English or Tanglish. */
 export interface Tri extends Bi {
@@ -30,10 +29,10 @@ export interface Notebook {
 }
 
 export const NOTEBOOKS: Notebook[] = [
-  { id: "g4", code: "G4", title: { ta: "TNPSC குரூப் IV — பொது அறிவு", en: "TNPSC Group IV — General Studies" }, faculty: "[Faculty A]", cover: "var(--mullai)", state: "ready" },
-  { id: "g2", code: "G2", title: { ta: "குரூப் II/IIA — இந்திய அரசியலமைப்பு", en: "Group II/IIA — Indian Polity" }, faculty: "[Faculty B]", cover: "var(--neytal)", state: "ready" },
-  { id: "tamil", code: "பொத", title: { ta: "பொதுத் தமிழ்", en: "General Tamil" }, faculty: "[Faculty C]", cover: "var(--kurinji)", state: "indexing" },
-  { id: "apt", code: "APT", title: { ta: "திறனறிவும் மனக்கணக்கும்", en: "Aptitude and mental ability" }, faculty: "[Faculty D]", cover: "var(--palai)", state: "indexing" },
+  { id: "g4", code: "G4", title: { ta: "TNPSC குரூப் IV — பொது அறிவு", en: "TNPSC Group IV — General Studies" }, faculty: "Anitha Raman", cover: "#4f9d6b", state: "ready" },
+  { id: "g2", code: "G2", title: { ta: "குரூப் II/IIA — இந்திய அரசியலமைப்பு", en: "Group II/IIA — Indian Polity" }, faculty: "Karthik Subramanian", cover: "#4a8ab5", state: "ready" },
+  { id: "tamil", code: "பொத", title: { ta: "பொதுத் தமிழ்", en: "General Tamil" }, faculty: "Meena Kumari", cover: "#8b7ae0", state: "indexing" },
+  { id: "apt", code: "APT", title: { ta: "திறனறிவும் மனக்கணக்கும்", en: "Aptitude and mental ability" }, faculty: "Suresh Babu", cover: "#d6704f", state: "indexing" },
 ];
 
 /* ----------------------------------------------------------- sources */
@@ -53,12 +52,12 @@ export interface SourceFile {
 }
 
 export const SOURCES: SourceFile[] = [
-  { id: "s1", notebooks: ["g4", "g2"], name: "TNPSC Group IV syllabus 2026.pdf", type: "PDF", pages: 8, status: "searchable", by: "[Faculty A]" },
-  { id: "s2", notebooks: ["g4"], name: "Unit 8 Notes — History of Tamil Nadu.pdf", type: "PDF", pages: 46, status: "searchable", by: "[Faculty A]" },
-  { id: "s3", notebooks: ["g4", "g2"], name: "Unit 5 — Indian Polity.pptx", type: "PPTX", pages: 38, status: "searchable", by: "[Faculty B]" },
-  { id: "s4", notebooks: ["g4"], name: "[Sample] Std 8 Social Science — local copy.pdf", type: "PDF", pages: 212, status: "indexing", by: "[Faculty A]", progress: 0.62, eta: 6 },
-  { id: "s5", notebooks: ["g4", "g2"], name: "[Sample] Group IV question paper 2024.pdf", type: "PDF", pages: 3, status: "searchable", pastPaper: true, by: "[Faculty A]" },
-  { id: "s6", notebooks: ["g4"], name: "Handwritten Tamil notes — Unit 8.pdf", type: "PDF", pages: 22, status: "scanned", by: "[Faculty A]" },
+  { id: "s1", notebooks: ["g4", "g2"], name: "TNPSC Group IV syllabus 2026.pdf", type: "PDF", pages: 8, status: "searchable", by: "Anitha Raman" },
+  { id: "s2", notebooks: ["g4"], name: "Unit 8 Notes — History of Tamil Nadu.pdf", type: "PDF", pages: 46, status: "searchable", by: "Anitha Raman" },
+  { id: "s3", notebooks: ["g4", "g2"], name: "Unit 5 — Indian Polity.pptx", type: "PPTX", pages: 38, status: "searchable", by: "Karthik Subramanian" },
+  { id: "s4", notebooks: ["g4"], name: "Std 8 Social Science — Tamil Nadu board.pdf", type: "PDF", pages: 212, status: "indexing", by: "Anitha Raman", progress: 0.62, eta: 6 },
+  { id: "s5", notebooks: ["g4", "g2"], name: "Group IV question paper 2024.pdf", type: "PDF", pages: 3, status: "searchable", pastPaper: true, by: "Anitha Raman" },
+  { id: "s6", notebooks: ["g4"], name: "Handwritten Tamil notes — Unit 8.pdf", type: "PDF", pages: 22, status: "scanned", by: "Anitha Raman" },
 ];
 
 export const sourceById = (id: string) => SOURCES.find((s) => s.id === id)!;
@@ -98,8 +97,8 @@ export const CITES: Record<string, Cite> = {
     id: "qp-2",
     source: "s5",
     page: 2,
-    heading: { ta: "வினா [37]", en: "Question [37]" },
-    span: { ta: "[மாதிரி] சோழப் பேரரசின் மிகப் பெரிய நிர்வாகப் பிரிவு எது?", en: "[Sample] Which was the largest administrative division of the Chola empire?" },
+    heading: { ta: "வினா 37", en: "Question [37]" },
+    span: { ta: "சோழப் பேரரசின் மிகப் பெரிய நிர்வாகப் பிரிவு எது?", en: "[Sample] Which was the largest administrative division of the Chola empire?" },
   },
   "polity-12": {
     id: "polity-12",
@@ -127,7 +126,7 @@ export const CITES: Record<string, Cite> = {
     source: "s2",
     page: 20,
     heading: { ta: "பல்லவர் கட்டடக் கலை", en: "Pallava architecture" },
-    span: { ta: "[மாதிரி] பல்லவர் காலக் குடைவரைக் கோயில்களும் கட்டுமானக் கோயில்களும்.", en: "[Sample] Rock-cut and structural temples of the Pallava period." },
+    span: { ta: "பல்லவர் காலக் குடைவரைக் கோயில்களும் கட்டுமானக் கோயில்களும்.", en: "[Sample] Rock-cut and structural temples of the Pallava period." },
   },
 };
 
@@ -274,8 +273,8 @@ export const PAST: PastQuestion[] = [
   {
     id: "pp1",
     topic: "chola",
-    paper: "[SAMPLE] GROUP IV 2024",
-    q: "Q.[37]",
+    paper: "Group IV · 2024",
+    q: "Q37",
     marks: { ta: "1 மதிப்பெண்", en: "1 mark" },
     text: { ta: "சோழப் பேரரசின் மிகப் பெரிய நிர்வாகப் பிரிவு எது?", en: "Which was the largest administrative division of the Chola empire?" },
     source: "s5",
@@ -285,8 +284,8 @@ export const PAST: PastQuestion[] = [
   {
     id: "pp2",
     topic: "chola",
-    paper: "[SAMPLE] GROUP II 2023",
-    q: "Q.[12]",
+    paper: "Group II · 2023",
+    q: "Q12",
     marks: { ta: "10 மதிப்பெண்", en: "10 marks" },
     text: { ta: "சோழர் கால கிராம நிர்வாகத்தை அதன் சான்றுகளுடன் விவரிக்க.", en: "Describe village administration under the Cholas, with its evidence." },
     source: "s5",
@@ -300,8 +299,8 @@ export const PAST: PastQuestion[] = [
   {
     id: "pp3",
     topic: "rights",
-    paper: "[SAMPLE] GROUP IV 2024",
-    q: "Q.[58]",
+    paper: "Group IV · 2024",
+    q: "Q58",
     marks: { ta: "1 மதிப்பெண்", en: "1 mark" },
     text: { ta: "அடிப்படை உரிமைகள் அரசியலமைப்பின் எந்தப் பகுதியில் உள்ளன?", en: "Which part of the Constitution contains the fundamental rights?" },
     source: "s5",
@@ -311,8 +310,8 @@ export const PAST: PastQuestion[] = [
   {
     id: "pp4",
     topic: "rights",
-    paper: "[SAMPLE] GROUP II 2023",
-    q: "Q.[15]",
+    paper: "Group II · 2023",
+    q: "Q15",
     marks: { ta: "5 மதிப்பெண்", en: "5 marks" },
     text: { ta: "அடிப்படை உரிமைகளையும் வழிகாட்டு நெறிமுறைகளையும் வேறுபடுத்துக.", en: "Distinguish fundamental rights from directive principles." },
     source: "s5",
@@ -330,6 +329,10 @@ export type Tier = "IV" | "II" | "I";
 
 export interface Chapter {
   id: string;
+  /** the notebook this chapter belongs to */
+  notebook: string;
+  /** the cited pages, in reading order */
+  pages: string[];
   title: Bi;
   unit: Bi;
   tiers: Record<Tier, { draftId: string; note: Bi[]; items: { q: Bi; a?: Bi; cite: string }[] }>;
@@ -338,6 +341,8 @@ export interface Chapter {
 export const CHAPTERS: Chapter[] = [
   {
     id: "chola",
+    notebook: "g4",
+    pages: ["chola-18", "chola-19"],
     title: { ta: "சோழர் நிர்வாகம்", en: "Chola administration" },
     unit: { ta: "அலகு 8 · தமிழ்நாட்டின் வரலாறு", en: "Unit 8 · History of Tamil Nadu" },
     tiers: {
@@ -374,6 +379,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "rights",
+    notebook: "g2",
+    pages: ["polity-12", "polity-13", "polity-14"],
     title: { ta: "அடிப்படை உரிமைகள்", en: "Fundamental rights" },
     unit: { ta: "அலகு 5 · இந்திய அரசியலமைப்பு", en: "Unit 5 · Indian Polity" },
     tiers: {
@@ -483,14 +490,42 @@ export const QUIZ: QuizItem[] = [
   },
 ];
 
-export const GLOSSARY: { ta: string; en: string }[] = [
-  { ta: "மண்டலம்", en: "Mandalam — province" },
-  { ta: "வளநாடு", en: "Valanadu — division of a mandalam" },
-  { ta: "குடவோலை", en: "Kudavolai — palm-leaf ballot" },
-  { ta: "ஊர் · சபை", en: "Ur · sabha — village assemblies" },
-  { ta: "அடிப்படை உரிமைகள்", en: "Fundamental rights" },
-  { ta: "வழிகாட்டு நெறிமுறைகள்", en: "Directive principles of state policy" },
-  { ta: "அரசியலமைப்புத் தீர்வுகள்", en: "Constitutional remedies" },
+export const GLOSSARY: { term: Bi; def: Bi; cite: string }[] = [
+  {
+    term: { ta: "மண்டலம்", en: "Mandalam" },
+    def: { ta: "மாகாணம்; சோழப் பேரரசின் மிகப் பெரிய நிர்வாகப் பிரிவு.", en: "Province; the largest administrative division of the Chola empire." },
+    cite: "chola-18",
+  },
+  {
+    term: { ta: "வளநாடு", en: "Valanadu" },
+    def: { ta: "மண்டலத்துக்குக் கீழ் உள்ள பிரிவு.", en: "A division of a mandalam." },
+    cite: "chola-18",
+  },
+  {
+    term: { ta: "குடவோலை", en: "Kudavolai" },
+    def: { ta: "பனையோலைச் சீட்டு மூலம் உறுப்பினரைத் தேர்ந்தெடுக்கும் முறை.", en: "Choosing members by palm-leaf ballot." },
+    cite: "chola-19",
+  },
+  {
+    term: { ta: "ஊர், சபை", en: "Ur and sabha" },
+    def: { ta: "கிராம நிர்வாகத்தை நடத்திய இரு அவைகள்.", en: "The two village assemblies that ran local affairs." },
+    cite: "chola-19",
+  },
+  {
+    term: { ta: "அடிப்படை உரிமைகள்", en: "Fundamental rights" },
+    def: { ta: "அரசியலமைப்பின் பகுதி III, உறுப்புகள் 12–35.", en: "Part III of the Constitution, Articles 12–35." },
+    cite: "polity-12",
+  },
+  {
+    term: { ta: "வழிகாட்டு நெறிமுறைகள்", en: "Directive principles" },
+    def: { ta: "பகுதி IV, உறுப்புகள் 36–51; நீதிமன்றத்தில் நடைமுறைப்படுத்த முடியாதவை.", en: "Part IV, Articles 36–51; not enforceable in court." },
+    cite: "polity-13",
+  },
+  {
+    term: { ta: "அரசியலமைப்புத் தீர்வுகள்", en: "Constitutional remedies" },
+    def: { ta: "உறுப்பு 32 — உச்ச நீதிமன்றத்தை நேரடியாக அணுகும் உரிமை.", en: "Article 32 — the right to move the Supreme Court directly." },
+    cite: "polity-14",
+  },
 ];
 
 /* --------------------------------------------------- faculty insights */

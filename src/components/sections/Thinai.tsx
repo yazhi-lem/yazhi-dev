@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { TinaiMark } from "@yazhi/bubble";
+import { TinaiMark } from "@/components/tinai/TinaiMark";
 import { Section } from "@/components/ui/Section";
 import { Bi } from "@/components/ui/Bi";
 import { THINAI_WORLD, type ThinaiKey } from "@/lib/content";

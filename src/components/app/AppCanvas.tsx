@@ -27,11 +27,10 @@
     reply the person stopped. */
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { BubbleMessage, BubbleRuntime } from "@yazhi/bubble";
-import { Composer, MessageBubble, PAGE_COMPONENTS } from "@yazhi/bubble/host";
-import { Panel } from "@yazhi/bubble";
-import type { ComposerHandle } from "@yazhi/bubble/host";
+import { Bubble, BubbleContent, Card, Chip, Message, MessageContent, MessageMeta, SectionHead, TypingDots } from "@yazhi/bubble/ui";
+import { ChatComposer, type ComposerHandle } from "./ChatComposer";
 import { MANIFESTS } from "@yazhi/apps/registry";
 import { WorkspaceShell, type LinkLike } from "@yazhi/workspace";
 import { WORKSPACE_BY_ID } from "@yazhi/apps/meta";
@@ -174,15 +173,15 @@ export function AppCanvas({
       <div className="space-y-3">
         {header}
         {bubble.kind === "demo" && (
-          <p className="rounded-xl border border-gold/40 bg-gold/5 px-3 py-2 text-xs text-ivory">
-            <span className="mr-2 rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
+          <p className="rounded-xl border bub-edge-accent bub-bg-accent-soft px-3 py-2 text-xs bub-ink">
+            <span className="mr-2 rounded-full bub-bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bub-accent">
               {t("app.demoBadge")}
             </span>
             {t("app.demoNote")}
           </p>
         )}
         {!circleReady && <CircleNote />}
-        <div className="overflow-hidden rounded-2xl border border-ivory/10 bubble-root">
+        <div className="overflow-hidden rounded-2xl border bub-edge">
           {/* every tab stays inside the host: the Bubble UI's tray and canvas
               keep the workspace, instead of a full page load */}
           <WorkspaceShell
@@ -197,7 +196,7 @@ export function AppCanvas({
               <button
                 type="button"
                 onClick={onBackToTray}
-                className="grid h-11 w-11 place-items-center rounded-full border border-ivory/15 text-ivory-dim hover:border-ivory/40 hover:text-ivory"
+                className="grid h-11 w-11 place-items-center rounded-full border bub-edge bub-muted bub-hover-edge-strong bub-hover-ink"
                 aria-label={t("app.backToTray")}
                 title={t("app.backToTray")}
               >
@@ -213,68 +212,55 @@ export function AppCanvas({
     );
   }
 
-  /* ── a page template: the library's own screen, sample data ──────── */
-  const Template = bubble.kind === "template" && bubble.template ? PAGE_COMPONENTS[bubble.template as keyof typeof PAGE_COMPONENTS] : undefined;
-  if (Template) {
-    return (
-      <div className="space-y-3">
-        {header}
-        <p className="rounded-xl border border-ivory/15 bg-ivory/5 px-3 py-2 text-xs text-ivory-dim">{t("app.templateNote")}</p>
-        <div className="overflow-hidden rounded-2xl border border-ivory/10 bubble-root">
-          <Template embedded />
-        </div>
-      </div>
-    );
-  }
-
   /* ── an agent bubble: the conversation the host exists for ────────── */
   return (
     <div className="space-y-3">
       {header}
-      {!online && <p className="rounded-xl border border-palai/40 bg-palai/5 px-3 py-2 text-xs text-ivory">{t("app.offlineNote")}</p>}
+      {!online && <p className="rounded-xl border bub-edge-danger bub-bg-danger-soft px-3 py-2 text-xs bub-ink">{t("app.offlineNote")}</p>}
 
-      <p className="rounded-xl border border-ivory/15 bg-ivory/5 px-3 py-2 text-xs text-ivory-dim">{t("app.starterNote")}</p>
+      <p className="rounded-xl border bub-edge bub-bg-1 px-3 py-2 text-xs bub-muted">{t("app.starterNote")}</p>
 
       {(fromLink || questions.length > 0) && (
-        <p className="rounded-xl border border-ivory/15 bg-ivory/5 px-3 py-2 text-xs text-ivory-dim">
+        <p className="rounded-xl border bub-edge bub-bg-1 px-3 py-2 text-xs bub-muted">
           {t("app.deepLinkNote")}{" "}
-          <a href="/app" className="underline decoration-gold/60 underline-offset-2 hover:text-ivory">
+          <a href="/app" className="underline bub-underline-accent underline-offset-2 bub-hover-ink">
             {t("app.deepLinkNote2")}
           </a>
           . <span className="opacity-70">({t("app.deepLinkNoAnswer")})</span>
         </p>
       )}
 
-      <Panel title={t("app.threadTitle")} actions={<span className="text-[11px] text-ivory-dim">{turns.length}</span>}>
+      <Card>
+        <SectionHead title={t("app.threadTitle")} action={<span className="text-[11px] bub-muted">{turns.length}</span>} />
         <ol className="space-y-4">
           {turns.map((turn) => (
             <li key={turn.id}>
-              <p className="mb-1 text-[11px] uppercase tracking-wider text-ivory-dim">{turn.role === "user" ? t("app.you") : t("app.agent")}</p>
-              <MessageBubble
+              <p className="mb-1 text-[11px] uppercase tracking-wider bub-muted">{turn.role === "user" ? t("app.you") : t("app.agent")}</p>
+              <TurnBubble
                 role={turn.role}
                 runtime={turn.role === "assistant" ? (turn.via ?? bubble.manifest?.runtime.prefer) : undefined}
               >
                 <p className="whitespace-pre-wrap break-words">{turn.content}</p>
-                {turn.status === "stopped" && <p className="mt-1 text-xs text-ivory-dim">{t("app.stoppedNote")}</p>}
-              </MessageBubble>
+                {turn.status === "stopped" && <p className="mt-1 text-xs bub-muted">{t("app.stoppedNote")}</p>}
+              </TurnBubble>
             </li>
           ))}
 
           {run.streaming && (
             <li>
-              <p className="mb-1 text-[11px] uppercase tracking-wider text-ivory-dim">{t("app.agent")}</p>
+              <p className="mb-1 text-[11px] uppercase tracking-wider bub-muted">{t("app.agent")}</p>
               {run.draft ? (
-                <MessageBubble role="assistant" runtime={runtime}>
+                <TurnBubble role="assistant" runtime={runtime}>
                   <p className="whitespace-pre-wrap break-words">{run.draft}</p>
-                </MessageBubble>
+                </TurnBubble>
               ) : (
-                <MessageBubble role="assistant" pending />
+                <TurnBubble role="assistant" pending />
               )}
             </li>
           )}
         </ol>
-        {!turns.length && !run.streaming && <p className="text-sm text-ivory-dim">{t("app.threadEmpty")}</p>}
-      </Panel>
+        {!turns.length && !run.streaming && <p className="text-sm bub-muted">{t("app.threadEmpty")}</p>}
+      </Card>
 
       {failure && <RunErrorNote error={failure} />}
 
@@ -286,7 +272,7 @@ export function AppCanvas({
               type="button"
               disabled={run.streaming}
               onClick={() => send(q)}
-              className="rounded-full border border-ivory/20 px-3 py-1.5 text-xs text-ivory-dim transition-colors hover:border-gold/60 hover:text-ivory disabled:opacity-50"
+              className="rounded-full border bub-edge px-3 py-1.5 text-xs bub-muted transition-colors bub-hover-edge-accent bub-hover-ink disabled:opacity-50"
             >
               {q}
             </button>
@@ -294,7 +280,7 @@ export function AppCanvas({
         </div>
       ) : null}
 
-      <Composer
+      <ChatComposer
         ref={composerRef}
         onSend={send}
         onStop={run.stop}
@@ -307,12 +293,51 @@ export function AppCanvas({
       />
 
       {bubble.manifest && (
-        <details className="rounded-xl border border-ivory/10 bg-night-2/60 px-3 py-2 text-xs text-ivory-dim">
-          <summary className="cursor-pointer text-ivory">{t("app.promptTitle")}</summary>
+        <details className="rounded-xl border bub-edge bub-bg-1 px-3 py-2 text-xs bub-muted">
+          <summary className="cursor-pointer bub-ink">{t("app.promptTitle")}</summary>
           <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">{bubble.promptPreview}</pre>
         </details>
       )}
     </div>
+  );
+}
+
+/* One turn, on the Bubble UI: the person on the right, the agent as prose. */
+function TurnBubble({
+  role,
+  runtime,
+  pending,
+  children,
+}: {
+  role: "user" | "assistant";
+  runtime?: "device" | "yazhi-api";
+  pending?: boolean;
+  children?: ReactNode;
+}) {
+  if (role === "user") {
+    return (
+      <Message align="end">
+        <MessageContent>
+          <Bubble variant="tinted" align="end">
+            <BubbleContent>{children}</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+    );
+  }
+  return (
+    <Message align="start">
+      <MessageContent>
+        <Bubble variant="ghost" align="start">
+          <BubbleContent>{pending ? <TypingDots label="Thinking" /> : children}</BubbleContent>
+        </Bubble>
+        {runtime && !pending && (
+          <MessageMeta>
+            <Chip>{runtime === "device" ? "On device" : "yazhi-api"}</Chip>
+          </MessageMeta>
+        )}
+      </MessageContent>
+    </Message>
   );
 }
 
@@ -348,17 +373,17 @@ function CanvasHeader({
           <button
             type="button"
             onClick={onBackToTray}
-            className="shrink-0 rounded-full border border-ivory/15 px-3 py-1.5 text-xs text-ivory-dim hover:border-ivory/40 hover:text-ivory"
+            className="shrink-0 rounded-full border bub-edge px-3 py-1.5 text-xs bub-muted bub-hover-edge-strong bub-hover-ink"
           >
             ← {t("app.backToTray")}
           </button>
           <h1 ref={headingRef} tabIndex={-1} className="truncate font-display text-xl font-semibold focus:outline-none">
             {bubble.taName ?? bubble.name}
-            {bubble.taName && <span className="ml-2 text-sm font-normal text-ivory-dim">{bubble.name}</span>}
+            {bubble.taName && <span className="ml-2 text-sm font-normal bub-muted">{bubble.name}</span>}
           </h1>
         </div>
         {showRuntime && (
-          <fieldset className="flex items-center gap-1 rounded-full border border-ivory/15 p-0.5">
+          <fieldset className="flex items-center gap-1 rounded-full border bub-edge p-0.5">
             <legend className="sr-only">{t("app.runtimeGroup")}</legend>
             {modes.map((m) => {
               const checked = runtimeMode === m.value;
@@ -366,8 +391,8 @@ function CanvasHeader({
                 <label
                   key={m.value}
                   title={m.value === "auto" ? t("app.runtimeHintAuto") : m.value === "device" ? t("app.runtimeHintDevice") : t("app.runtimeHintApi")}
-                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold ${
-                    checked ? "bg-ivory text-night" : "text-ivory-dim hover:text-ivory"
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] transition-colors   bub-focus-outline ${
+                    checked ? "bub-bg-3 bub-on-accent" : "bub-muted bub-hover-ink"
                   }`}
                 >
                   <input type="radio" name="app-runtime" className="sr-only" checked={checked} onChange={() => onRuntimeMode(m.value)} />
@@ -375,13 +400,13 @@ function CanvasHeader({
                 </label>
               );
             })}
-            <span className="px-2 text-[11px] text-ivory-dim" title={t("app.runtimeHintAuto")}>
+            <span className="px-2 text-[11px] bub-muted" title={t("app.runtimeHintAuto")}>
               · {runtime === "device" ? t("app.runtimeDevice") : t("app.runtimeApi")}
             </span>
           </fieldset>
         )}
       </header>
-      <p className="text-xs text-ivory-dim">{bubble.summaryTa ?? bubble.summary}</p>
+      <p className="text-xs bub-muted">{bubble.summaryTa ?? bubble.summary}</p>
     </>
   );
 }
@@ -390,7 +415,7 @@ function CanvasHeader({
 
 function CircleNote() {
   const t = useAppText();
-  return <p className="rounded-xl border border-ivory/15 bg-ivory/5 px-3 py-2 text-xs text-ivory-dim">{t("app.needSession")}</p>;
+  return <p className="rounded-xl border bub-edge bub-bg-1 px-3 py-2 text-xs bub-muted">{t("app.needSession")}</p>;
 }
 
 function RunErrorNote({ error }: { error: RunError }) {
@@ -398,9 +423,9 @@ function RunErrorNote({ error }: { error: RunError }) {
   const text =
     error.kind === "session" ? t("app.needSession") : error.kind === "unconfigured" ? t("app.notConfigured") : t("app.errorStart");
   return (
-    <div role="note" className="rounded-xl border border-palai/40 bg-palai/5 p-3 text-sm">
-      <p className="text-ivory">{text}</p>
-      {error.message && error.message !== text && <p className="mt-1 break-words text-xs text-ivory-dim">{error.message}</p>}
+    <div role="note" className="rounded-xl border bub-edge-danger bub-bg-danger-soft p-3 text-sm">
+      <p className="bub-ink">{text}</p>
+      {error.message && error.message !== text && <p className="mt-1 break-words text-xs bub-muted">{error.message}</p>}
     </div>
   );
 }

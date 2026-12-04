@@ -8,9 +8,10 @@
 // A data: URL module has an opaque base, so the package root is passed in as
 // a string rather than derived from `import.meta.url`.
 import { register } from "node:module";
-import { pathToFileURL } from "node:url";
 
-const pkgRoot = pathToFileURL(`${new URL(".", import.meta.url).pathname}../src/`).href;
+/* Resolve from the hook's own URL, never from a `.pathname`: on Windows the
+   pathname is `/C:/...`, and wrapping it in pathToFileURL gives `C:\C:...`. */
+const pkgRoot = new URL("../src/", import.meta.url).href;
 
 const hook = `
   const SRC = ${JSON.stringify(pkgRoot)};

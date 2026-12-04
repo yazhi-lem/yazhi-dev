@@ -1,5 +1,5 @@
 "use client";
-import { ConfirmGate, Panel, PaymentIntentCard, Pill, ProductCard, SampleTag, TypingDots, type CartLine } from "@yazhi/bubble";
+import { ConfirmGate, Panel, PaymentIntentCard, Pill, ProductCard, SampleTag, TypingDots, type CartLine } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { CATALOGUE, NEXT_STATUS, STATUS_LABEL, useOrders, type Order } from "../shared/commerce";
 
@@ -16,7 +16,7 @@ function match(text: string) {
 }
 
 function Counter({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
+  const { t, lang } = ctx;
   const [turns, setTurns] = useShared<Turn[]>("kadai.thread", []);
   const [, setCart] = useCart();
   const add = (p: CartLine["product"]) =>
@@ -32,15 +32,15 @@ function Counter({ ctx }: { ctx: ModuleContext }) {
   const last = [...turns].reverse().find((x) => !x.pending && x.matches);
   const shown = last?.matches?.length ? CATALOGUE.filter((p) => last.matches!.includes(p.id)) : CATALOGUE;
   return (
-    <Panel accentEdge eyebrow="Annachi" title={t({ ta: "கவுண்டர்", en: "Counter" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow="Annachi" title={t({ ta: "கவுண்டர்", en: "Counter" })} actions={<SampleTag lang={lang} />}>
       <div className="chat-scroll max-h-72 space-y-3 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
-        {turns.length === 0 && <p className="text-sm text-ivory-dim">{t({ ta: "வாடிக்கையாளர் சொல்வதைத் தேர்ந்தெடுங்கள்.", en: "Pick what the customer says." })}</p>}
+        {turns.length === 0 && <p className="text-sm bub-muted">{t({ ta: "வாடிக்கையாளர் சொல்வதைத் தேர்ந்தெடுங்கள்.", en: "Pick what the customer says." })}</p>}
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-1.5">
-            <div lang="ta" className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ivory/10 px-3.5 py-2 text-sm text-ivory">
+            <div lang="ta" className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bub-bg-3 px-3.5 py-2 text-sm bub-ink">
               {turn.text}
             </div>
-            <div className="text-sm text-ivory">
+            <div className="text-sm bub-ink">
               {turn.pending ? (
                 <TypingDots />
               ) : turn.matches?.length ? (
@@ -54,14 +54,14 @@ function Counter({ ctx }: { ctx: ModuleContext }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {SAYINGS.map((s) => (
-          <button key={s} type="button" lang="ta" onClick={() => say(s)} className="min-h-9 rounded-full border border-ivory/15 px-3 text-xs text-ivory-dim hover:border-[color:var(--accent)]/60 hover:text-ivory">
+          <button key={s} type="button" lang="ta" onClick={() => say(s)} className="min-h-9 rounded-full border bub-edge px-3 text-xs bub-muted bub-hover-edge-accent bub-hover-ink">
             {s}
           </button>
         ))}
       </div>
       <div className="mt-4 space-y-2">
         {shown.map((p) => (
-          <ProductCard key={p.id} product={{ ...p, name: `${p.taName} · ${p.name}` }} onAdd={() => add(p)} />
+          <ProductCard key={p.id} product={{ ...p, name: `${p.taName} · ${p.name}` }} onAdd={() => add(p)} lang={ctx.lang} />
         ))}
       </div>
     </Panel>
@@ -75,13 +75,14 @@ function Cart({ ctx }: { ctx: ModuleContext }) {
   const [last, setLast] = useShared<string | null>("kadai.last", null);
   return (
     <div className="space-y-3">
-      <PaymentIntentCard lines={lines} onRemove={(pid) => setLines((ls) => ls.filter((l) => l.product.id !== pid))} />
+      <PaymentIntentCard lines={lines} onRemove={(pid) => setLines((ls) => ls.filter((l) => l.product.id !== pid))} lang={ctx.lang} />
       {lines.length > 0 && (
         <ConfirmGate
           key={lines.map((l) => `${l.product.id}${l.qty}`).join()}
           action={t({ ta: "இந்த ஆர்டரைக் கடை உறுதிசெய்கிறது", en: "The shop confirms this order" })}
           impact={t({ ta: "புதிய ஆர்டர் பதிவாகும்; பணம் செலுத்தும் எண்ணம் மட்டும்.", en: "A new order is recorded; a payment intent only." })}
           rollback={t({ ta: "கட்டும் முன் ஆர்டரை ரத்து செய்யலாம்.", en: "The order can be cancelled before packing." })}
+          lang={ctx.lang}
           onConfirm={() => {
             const id = `KD-${1043 + orders.length - 3}`;
             const order: Order = {
@@ -100,7 +101,7 @@ function Cart({ ctx }: { ctx: ModuleContext }) {
         />
       )}
       {last && lines.length === 0 && (
-        <p className="rounded-lg border border-mullai/40 bg-mullai/5 p-3 text-xs text-ivory">
+        <p className="rounded-lg border bub-edge-accent bub-bg-accent-soft p-3 text-xs bub-ink">
           {t({ ta: `ஆர்டர் ${last} பதிவானது. குரலிடம் அதன் நிலையைக் கேட்கலாம்.`, en: `Order ${last} recorded. Kural can now tell the customer its status.` })}
         </p>
       )}
@@ -111,29 +112,29 @@ function Cart({ ctx }: { ctx: ModuleContext }) {
 const TONE = { placed: "neutral", confirmed: "info", packed: "warn", out: "accent", delivered: "ok" } as const;
 
 function Orders({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
+  const { t, lang } = ctx;
   const [orders, setOrders] = useOrders();
   const [proposed, setProposed] = useShared<string | null>("kadai.proposed", null);
   return (
-    <Panel accentEdge eyebrow={t({ ta: "கடையின் பதிவு", en: "The shop's records" })} title={t({ ta: "ஆர்டர்கள்", en: "Orders" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow={t({ ta: "கடையின் பதிவு", en: "The shop's records" })} title={t({ ta: "ஆர்டர்கள்", en: "Orders" })} actions={<SampleTag lang={lang} />}>
       <ul className="space-y-2">
         {orders.map((o) => {
           const next = NEXT_STATUS[o.status];
           return (
-            <li key={o.id} className="rounded-xl border border-ivory/10 bg-night/60 p-3 text-sm">
+            <li key={o.id} className="rounded-xl border bub-edge bub-bg-1 p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-ivory">
-                    <span className="font-mono text-xs text-ivory-dim">{o.id}</span> · {o.items}
+                  <p className="bub-ink">
+                    <span className="font-mono text-xs bub-muted">{o.id}</span> · {o.items}
                   </p>
-                  <p className="text-[11px] text-ivory-dim">
+                  <p className="text-[11px] bub-muted">
                     {o.customer} · {o.placed} · {o.channel}
                   </p>
                 </div>
                 <span className="flex items-center gap-2">
                   <Pill tone={TONE[o.status]}>{t(STATUS_LABEL[o.status])}</Pill>
                   {next && proposed !== o.id && (
-                    <button type="button" onClick={() => setProposed(o.id)} className="min-h-9 rounded-full border border-ivory/20 px-3 text-xs text-ivory-dim hover:text-ivory">
+                    <button type="button" onClick={() => setProposed(o.id)} className="min-h-9 rounded-full border bub-edge px-3 text-xs bub-muted bub-hover-ink">
                       → {t(STATUS_LABEL[next])}
                     </button>
                   )}
@@ -145,6 +146,7 @@ function Orders({ ctx }: { ctx: ModuleContext }) {
                     action={t({ ta: `${o.id} → ${t(STATUS_LABEL[next])}`, en: `Mark ${o.id} ${STATUS_LABEL[next].en.toLowerCase()}` })}
                     impact={t({ ta: "குரல் வாடிக்கையாளருக்கு இந்த நிலையைச் சொல்லும்.", en: "Kural will tell the customer this status." })}
                     rollback={t({ ta: "முந்தைய நிலைக்குத் திருப்பலாம்.", en: "Can be set back to the previous status." })}
+                    lang={ctx.lang}
                     onConfirm={() => {
                       setOrders((os) => os.map((x) => (x.id === o.id ? { ...x, status: next } : x)));
                       setProposed(null);
@@ -170,14 +172,14 @@ function Stock({ ctx }: { ctx: ModuleContext }) {
       <ul className="space-y-1.5 text-sm">
         {low.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-2">
-            <span className="text-ivory">
-              <span lang="ta">{p.taName}</span> · <span className="text-ivory-dim">{p.unit}</span>
+            <span className="bub-ink">
+              <span lang="ta">{p.taName}</span> · <span className="bub-muted">{p.unit}</span>
             </span>
             <Pill tone={p.stock === "low" ? "warn" : "risk"}>{p.stock === "low" ? "low" : "out"}</Pill>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-ivory-dim">{t({ ta: "மறு ஆர்டர் செய்வது உங்கள் முடிவு.", en: "Reordering is your call." })}</p>
+      <p className="mt-3 text-[11px] bub-muted">{t({ ta: "மறு ஆர்டர் செய்வது உங்கள் முடிவு.", en: "Reordering is your call." })}</p>
     </Panel>
   );
 }

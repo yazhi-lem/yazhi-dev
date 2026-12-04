@@ -11,6 +11,7 @@
 
 export type { Bi, Column, Layout, LinkLike, ModuleContext, ModuleDef, ViewMeta, WorkflowDef, WorkflowStep, WorkspaceManifest, WorkspaceMeta, WsLang } from "./types";
 export { WorkspaceShell } from "./Shell";
+export { ShellFrame, themeFor, type AppTheme, type ShellFrameProps, type ShellNavItem } from "./ShellFrame";
 export { WorkspaceLauncher } from "./Launcher";
 export { CustomizeDrawer } from "./Customize";
 export { SHARED_MODULES } from "./modules";
@@ -21,4 +22,3 @@ export { useWsLang, LangToggle, pick, LANG_KEY, LANG_NAMES } from "./lang";
 export { useStored, useShared, getShared, setShared, readStored, writeStored, uid } from "./store";
 export { Icon, type IconName } from "./icons";
 export { useDialogFocus, useTextSize, useSlashToAsk, TEXT_SIZES, type TextSize } from "./a11y";
-export { Tabs } from "./Tabs";

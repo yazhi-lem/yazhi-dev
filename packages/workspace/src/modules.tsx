@@ -1,37 +1,39 @@
 "use client";
-import { Panel, Pill } from "@yazhi/bubble";
+import { Card, Chip, Inline, List, Row, SectionHead } from "@yazhi/bubble/ui";
 import { AuditPanel } from "./pettagam";
 import type { ModuleContext, ModuleDef } from "./types";
 import { WorkflowPanel } from "./workflow";
 
-/** What the workspace is and where it stands — from the PRD's overview card. */
+/** What the workspace is and where it stands. */
 function AboutPanel({ ctx }: { ctx: ModuleContext }) {
   const { meta, t } = ctx;
   return (
-    <Panel eyebrow={t({ ta: "பணியிடம்", en: "Workspace", te: "వర్క్‌స్పేస్" })} title={meta.name}>
-      <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-xs">
-        <dt className="text-ivory-dim">{t({ ta: "உரிமையாளர்", en: "Product owner", te: "ఉత్పత్తి యజమాని" })}</dt>
-        <dd className="text-ivory">{meta.owner}</dd>
-        <dt className="text-ivory-dim">{t({ ta: "நிலை", en: "Status", te: "స్థితి" })}</dt>
-        <dd className="text-ivory">{t(meta.status)}</dd>
-        <dt className="text-ivory-dim">{t({ ta: "முன்னோட்டம்", en: "First pilot", te: "మొదటి పైలట్" })}</dt>
-        <dd className="text-ivory">{t(meta.pilot)}</dd>
-        <dt className="text-ivory-dim">{t({ ta: "முகவர்கள்", en: "Agents", te: "ఏజెంట్లు" })}</dt>
-        <dd className="flex flex-wrap gap-1">
-          {meta.agents.map((a) => (
-            <Pill key={a} tone="accent">
-              {a}
-            </Pill>
-          ))}
-        </dd>
-      </dl>
-    </Panel>
+    <Card>
+      <SectionHead kicker={t({ ta: "பணியிடம்", en: "Workspace", te: "వర్క్‌స్పేస్" })} title={meta.name} />
+      <List>
+        <Row title={t({ ta: "உரிமையாளர்", en: "Product owner", te: "ఉత్పత్తి యజమాని" })}>
+          <span className="bub-muted">{meta.owner}</span>
+        </Row>
+        <Row title={t({ ta: "நிலை", en: "Status", te: "స్థితి" })}>
+          <span className="bub-muted">{t(meta.status)}</span>
+        </Row>
+        <Row title={t({ ta: "முன்னோட்டம்", en: "First pilot", te: "మొదటి పైలట్" })}>
+          <span className="bub-muted">{t(meta.pilot)}</span>
+        </Row>
+        <Row title={t({ ta: "முகவர்கள்", en: "Agents", te: "ఏజెంట్లు" })}>
+          <Inline>
+            {meta.agents.map((a) => (
+              <Chip key={a}>{a}</Chip>
+            ))}
+          </Inline>
+        </Row>
+      </List>
+    </Card>
   );
 }
 
 /** Modules every workspace can place: the guided workflow, the Pettagam
-    audit log and the overview card. Workspaces spread these into their
-    own module registry. */
+    audit log and the overview card. */
 export const SHARED_MODULES: Record<string, ModuleDef> = {
   workflow: {
     id: "workflow",
