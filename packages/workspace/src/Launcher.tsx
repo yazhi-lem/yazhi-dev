@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { AppIcon, Button, Card, Chip, Inline, List, Row } from "@yazhi/bubble/ui";
+import { AppIcon, Card, Chip, Inline, List, Row } from "@yazhi/bubble/ui";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import { LangToggle, useWsLang } from "./lang";
 import type { LinkLike, WorkspaceMeta } from "./types";
@@ -40,12 +40,18 @@ export function WorkspaceLauncher({ workspaces, Link, account, home }: { workspa
                 <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
                   <AppIcon glyph={firstGrapheme(local)} label={w.name} size={48} />
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <h2 className="bub-section__title" style={{ fontSize: "1.375rem" }}>
-                      {w.name} <span className="bub-muted" style={{ fontSize: "0.9375rem", fontWeight: 600 }}>{local}</span>
+                    <h2 className="bub-section__title" style={{ fontSize: "1.375rem" }} lang={lang === "ta" ? "ta" : undefined}>
+                      {lang === "en" ? w.name : local}
                     </h2>
                     <p className="bub-section__sub" style={{ marginTop: "0.25rem" }}>{t(w.tagline)}</p>
                   </div>
-                  <Chip tone={w.runtime === "device" ? "go" : undefined}>{w.runtime === "device" ? "On device" : "yazhi-api"}</Chip>
+                  <Chip tone={w.runtime === "device" ? "go" : undefined}>
+                    {t(
+                      w.runtime === "device"
+                        ? { ta: "சாதனத்திலேயே", en: "On device", te: "పరికరంలోనే" }
+                        : { ta: "yazhi-api வழியாக", en: "Through yazhi-api", te: "yazhi-api ద్వారా" },
+                    )}
+                  </Chip>
                 </div>
 
                 <List>
@@ -85,10 +91,14 @@ export function WorkspaceLauncher({ workspaces, Link, account, home }: { workspa
                     {w.agents.map((a) => (
                       <Chip key={a}>{a}</Chip>
                     ))}
-                    {w.mountsIn && <Chip>inside {w.mountsIn}</Chip>}
+                    {w.mountsIn && (() => {
+                      const host = workspaces.find((x) => x.id === w.mountsIn);
+                      const hostName = !host ? w.mountsIn : lang === "en" ? host.name : lang === "te" && host.teName ? host.teName : host.taName;
+                      return <Chip>{t({ ta: "உள்ளே", en: "inside", te: "లోపల" })} {hostName}</Chip>;
+                    })()}
                   </Inline>
                   <Link href={w.base} className="bub-btn bub-btn--go">
-                    {t({ ta: "திற", en: "Open", te: "తెరువు" })} {w.name}
+                    {t({ ta: "திற", en: "Open", te: "తెరువు" })} {local}
                   </Link>
                 </div>
               </Card>

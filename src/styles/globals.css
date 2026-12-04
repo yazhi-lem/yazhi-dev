@@ -3,6 +3,9 @@
    environments, light mode) all come from the package */
 @import "../../packages/bubble/styles/tokens.css";
 @import "../../packages/bubble/styles/bubble.css";
+/* The shared Guru · Nyaya · Kural shell: one layout, three themes, the
+   Clear pastels, the glass panels and the rail → top-bar responsive rules. */
+@import "../../packages/bubble/styles/shell.css";
 
 html {
   /* opaque base: the fallback ground behind the WebGL world, and the whole

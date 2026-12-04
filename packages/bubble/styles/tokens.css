@@ -65,3 +65,96 @@
 
   --max-w: 72rem;
 }
+
+/* ============================================================
+   BUBBLE CLEAR — accessible mode, one system with Bubble.
+   The guide's neutral names: a theme changes only surface,
+   panel, tint, tint-strong, ink, ink-muted, focus and mark.
+   Go and stop never change. Colour never carries meaning alone.
+   ============================================================ */
+:root, [data-theme="dark"] {
+  --hue-violet: #8b7ae0; --hue-green: #4f9d6b; --hue-olive: #b7a03c;
+  --hue-blue: #4a8ab5; --hue-ochre: #d6704f;
+  --tone-ok: var(--hue-green); --tone-warn: var(--gold);
+  --tone-risk: var(--hue-ochre); --tone-info: var(--hue-blue);
+  --accent-avai: var(--hue-violet); --accent-nyaya: var(--hue-olive);
+  --accent-kural: var(--hue-ochre); --accent-guru: var(--hue-green);
+  --accent-kadai: var(--gold); --accent-sangam: var(--hue-blue);
+  --accent-yazh: var(--hue-blue);
+
+  --clear-go: #13693a; --clear-go-press: #0b4724; --clear-go-soft: #d3eedc; --clear-go-ink: #0b4724;
+  --clear-stop: #c8362e; --clear-stop-press: #8a1f19; --clear-stop-soft: #fadad6; --clear-stop-ink: #8a1f19;
+  --clear-switch-on: #13693a;
+  --clear-focus: #1840d8; --clear-mission: #6e5312;
+  --clear-state: #3a3a3a; --clear-control-edge: #1840d8;
+  --clear-on-pastel: #1b1b1b;
+}
+[data-theme="light"] {
+  --hue-violet: #5a47b8; --hue-green: #2d7547; --hue-olive: #6f6116;
+  --hue-blue: #25648f; --hue-ochre: #a8432a;
+}
+
+[data-clear="mint"] {
+  --clear-surface: #f2faf3; --clear-panel: #ffffff; --clear-tint: #ddf2e0;
+  --clear-tint-strong: #b5e2bd; --clear-ink: #15301e; --clear-ink-muted: #45604f;
+  --clear-state: #2d7547; --app-accent: var(--accent-guru);
+}
+[data-clear="butter"] {
+  --clear-surface: #fffae8; --clear-panel: #ffffff; --clear-tint: #fbefc4;
+  --clear-tint-strong: #f4dc86; --clear-ink: #2f2608; --clear-ink-muted: #625630;
+  --clear-state: #6f6116; --app-accent: var(--accent-nyaya);
+}
+[data-clear="peach"] {
+  --clear-surface: #fff4ec; --clear-panel: #ffffff; --clear-tint: #fce1d0;
+  --clear-tint-strong: #f6c2a2; --clear-ink: #371d12; --clear-ink-muted: #6a4a3c;
+  --clear-state: #a8432a; --app-accent: var(--accent-kural);
+}
+[data-clear="lavender"] {
+  --clear-surface: #f6f2fc; --clear-panel: #ffffff; --clear-tint: #e9e1f7;
+  --clear-tint-strong: #cebff0; --clear-ink: #261e44; --clear-ink-muted: #4f476c;
+  --clear-state: #5a47b8; --app-accent: var(--accent-avai);
+}
+[data-clear="sky"] {
+  --clear-surface: #eef7fc; --clear-panel: #ffffff; --clear-tint: #d7edf8;
+  --clear-tint-strong: #a9d7ee; --clear-ink: #0e2d3c; --clear-ink-muted: #3b5967;
+  --clear-state: #25648f; --app-accent: var(--accent-sangam);
+}
+[data-clear="contrast"] {
+  --clear-surface: #ffffff; --clear-panel: #ffffff; --clear-tint: #e8e8e8;
+  --clear-tint-strong: #a6a6a6; --clear-ink: #000000; --clear-ink-muted: #2e2e2e;
+  --clear-state: #000000; --app-accent: #000000;
+  --clear-focus: #1840d8;
+}
+
+/* Night: the same inks reverse; go and stop keep their words and icons. */
+[data-clear][data-look="night"] { color-scheme: dark; }
+[data-clear="mint"][data-look="night"] {
+  --clear-surface: #0b1310; --clear-panel: #141d17; --clear-tint: #1a2620;
+  --clear-tint-strong: #2f4237; --clear-ink: #f4f2ea; --clear-ink-muted: #c6c4ba;
+  --clear-state: #8bd6a4; --app-accent: #8bd6a4;
+}
+[data-clear="butter"][data-look="night"] {
+  --clear-surface: #14120a; --clear-panel: #1c1a12; --clear-tint: #26231a;
+  --clear-tint-strong: #3d3724; --clear-ink: #f4f0e2; --clear-ink-muted: #c9c2ac;
+  --clear-state: #d3b36a; --app-accent: #d3b36a;
+}
+[data-clear="peach"][data-look="night"] {
+  --clear-surface: #150f0c; --clear-panel: #1e1612; --clear-tint: #281d18;
+  --clear-tint-strong: #3f2c23; --clear-ink: #f4ece6; --clear-ink-muted: #cbb8ad;
+  --clear-state: #e7a487; --app-accent: #e7a487;
+}
+[data-clear="lavender"][data-look="night"] {
+  --clear-surface: #100d18; --clear-panel: #181327; --clear-tint: #211a33;
+  --clear-tint-strong: #32274d; --clear-ink: #f1edfa; --clear-ink-muted: #c4bcd6;
+  --clear-state: #b3a0ee; --app-accent: #b3a0ee;
+}
+[data-clear="sky"][data-look="night"] {
+  --clear-surface: #09131a; --clear-panel: #101c25; --clear-tint: #16262f;
+  --clear-tint-strong: #213a47; --clear-ink: #edf3f6; --clear-ink-muted: #b6c6cf;
+  --clear-state: #9ed2ea; --app-accent: #9ed2ea;
+}
+[data-clear="contrast"][data-look="night"] {
+  --clear-surface: #000000; --clear-panel: #111111; --clear-tint: #1f1f1f;
+  --clear-tint-strong: #4a4a4a; --clear-ink: #ffffff; --clear-ink-muted: #d6d6d6;
+  --clear-state: #ffffff; --app-accent: #ffffff;
+}

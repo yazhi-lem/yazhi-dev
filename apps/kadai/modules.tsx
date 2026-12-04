@@ -16,7 +16,7 @@ function match(text: string) {
 }
 
 function Counter({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
+  const { t, lang } = ctx;
   const [turns, setTurns] = useShared<Turn[]>("kadai.thread", []);
   const [, setCart] = useCart();
   const add = (p: CartLine["product"]) =>
@@ -32,7 +32,7 @@ function Counter({ ctx }: { ctx: ModuleContext }) {
   const last = [...turns].reverse().find((x) => !x.pending && x.matches);
   const shown = last?.matches?.length ? CATALOGUE.filter((p) => last.matches!.includes(p.id)) : CATALOGUE;
   return (
-    <Panel accentEdge eyebrow="Annachi" title={t({ ta: "கவுண்டர்", en: "Counter" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow="Annachi" title={t({ ta: "கவுண்டர்", en: "Counter" })} actions={<SampleTag lang={lang} />}>
       <div className="chat-scroll max-h-72 space-y-3 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
         {turns.length === 0 && <p className="text-sm bub-muted">{t({ ta: "வாடிக்கையாளர் சொல்வதைத் தேர்ந்தெடுங்கள்.", en: "Pick what the customer says." })}</p>}
         {turns.map((turn) => (
@@ -112,11 +112,11 @@ function Cart({ ctx }: { ctx: ModuleContext }) {
 const TONE = { placed: "neutral", confirmed: "info", packed: "warn", out: "accent", delivered: "ok" } as const;
 
 function Orders({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
+  const { t, lang } = ctx;
   const [orders, setOrders] = useOrders();
   const [proposed, setProposed] = useShared<string | null>("kadai.proposed", null);
   return (
-    <Panel accentEdge eyebrow={t({ ta: "கடையின் பதிவு", en: "The shop's records" })} title={t({ ta: "ஆர்டர்கள்", en: "Orders" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow={t({ ta: "கடையின் பதிவு", en: "The shop's records" })} title={t({ ta: "ஆர்டர்கள்", en: "Orders" })} actions={<SampleTag lang={lang} />}>
       <ul className="space-y-2">
         {orders.map((o) => {
           const next = NEXT_STATUS[o.status];

@@ -34,9 +34,9 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   };
   const placeholder = lang === "te" ? "చట్టం గురించి తెలుగులో అడగండి…" : lang === "ta" ? "சட்டம் பற்றித் தமிழில் கேளுங்கள்…" : "Ask about a law…";
   return (
-    <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={<SampleTag lang={lang} />}>
       <div className="chat-scroll max-h-[34rem] space-y-5 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
-        {turns.length === 0 && <Disclaimer kind="legal" lang={lang} />}
+        {turns.length === 0 && <Disclaimer lang={lang} />}
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-2">
             <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bub-bg-3 px-3.5 py-2 text-sm bub-ink">{turn.q}</div>
@@ -60,8 +60,10 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
                     })}
                   </ol>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <Pill tone="ok" title="Every cited section was matched to stored Act text">100% matched</Pill>
-                    <SampleTag />
+                    <Pill tone="ok" title={t({ ta: "ஒவ்வொரு மேற்கோளும் சேமித்த சட்ட உரையுடன் பொருந்தியது", en: "Every cited section was matched to stored Act text", te: "ప్రతి ఉల్లేఖనం నిల్వ చేసిన చట్ట పాఠంతో సరిపోలింది" })}>
+                      {t({ ta: "100% பொருந்தியது", en: "100% matched", te: "100% సరిపోలింది" })}
+                    </Pill>
+                    <SampleTag lang={lang} />
                   </div>
                   <p className="mt-2 text-[11px] bub-muted">
                     {t({ ta: "இது சட்டத் தகவல், ஆலோசனை அல்ல.", en: "This is legal information, not advice.", te: "ఇది చట్ట సమాచారం, సలహా కాదు." })}
@@ -88,8 +90,12 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
                         })
                   }
                   who={t({ ta: "மாவட்ட சட்டப் பணிகள் ஆணைக் குழு", en: "District Legal Services Authority", te: "జిల్లా న్యాయ సేవల ప్రాధికార సంస్థ" })}
+                  lang={lang}
                 >
-                  <p className="text-xs bub-muted">NALSA helpline: <span className="font-mono bub-ink">15100</span></p>
+                  <p className="text-xs bub-muted">
+                    {t({ ta: "NALSA உதவி எண்", en: "NALSA helpline", te: "NALSA సహాయ నంబర్" })}:{" "}
+                    <span className="font-mono bub-ink">15100</span>
+                  </p>
                 </HandoffCard>
               )}
             </div>
@@ -137,11 +143,11 @@ function LegalAid({ ctx }: { ctx: ModuleContext }) {
       <ul className="space-y-2 text-sm">
         <li className="rounded-lg border bub-edge bub-bg-1 p-3">
           <p className="bub-ink">{t({ ta: "தமிழ்நாடு மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Tamil Nadu State Legal Services Authority", te: "తమిళనాడు రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
-          <p className="text-xs bub-muted">[Contact from the loaded TN list]</p>
+          <p className="text-xs bub-muted">{t({ ta: "[ஏற்றப்பட்ட TN பட்டியலிலிருந்து தொடர்பு]", en: "[Contact from the loaded TN list]", te: "[లోడ్ చేసిన TN జాబితా నుండి సంప్రదింపు]" })}</p>
         </li>
         <li className="rounded-lg border bub-edge bub-bg-1 p-3">
           <p className="bub-ink">{t({ ta: "தெலங்கானா மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Telangana State Legal Services Authority", te: "తెలంగాణ రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
-          <p className="text-xs bub-muted">[Contact from the loaded Telangana list]</p>
+          <p className="text-xs bub-muted">{t({ ta: "[ஏற்றப்பட்ட தெலங்கானா பட்டியலிலிருந்து தொடர்பு]", en: "[Contact from the loaded Telangana list]", te: "[లోడ్ చేసిన తెలంగాణ జాబితా నుండి సంప్రదింపు]" })}</p>
         </li>
         <li className="rounded-lg border bub-edge bub-bg-1 p-3">
           <p className="bub-ink">NALSA</p>
@@ -158,7 +164,7 @@ function LegalAid({ ctx }: { ctx: ModuleContext }) {
 /* ---------------------------------------------- document explainer */
 
 function Explain({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
+  const { t, lang } = ctx;
   const [loaded, setLoaded] = useShared("nyaya.agreement", false);
   const [items, setItems] = useState<UploadItem[]>([]);
   const [openClause, setOpenClause] = useState<number | null>(null);
@@ -178,7 +184,7 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
     ctx.log("Exported deadlines (.ics) from [Sample] Shop lease");
   };
   return (
-    <Panel accentEdge eyebrow={t({ ta: "ஆவண விளக்கம்", en: "Document explainer", te: "పత్రం వివరణ" })} title={loaded ? t(a.title) : t({ ta: "ஒரு ஒப்பந்தத்தைப் பதிவேற்றுங்கள்", en: "Upload an agreement", te: "ఒప్పందాన్ని అప్‌లోడ్ చేయండి" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow={t({ ta: "ஆவண விளக்கம்", en: "Document explainer", te: "పత్రం వివరణ" })} title={loaded ? t(a.title) : t({ ta: "ஒரு ஒப்பந்தத்தைப் பதிவேற்றுங்கள்", en: "Upload an agreement", te: "ఒప్పందాన్ని అప్‌లోడ్ చేయండి" })} actions={<SampleTag lang={lang} />}>
       {!loaded ? (
         <div className="space-y-3">
           <UploadCard
@@ -218,7 +224,7 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
                   <p className="mt-1 bub-muted">{t(f.why)}</p>
                   {openClause === f.clause && (
                     <blockquote className="mt-2 border-l-2 bub-edge-accent pl-3 bub-ink">
-                      <span className="font-mono text-[10px] bub-muted">cl. {f.clause} · source</span>
+                      <span className="font-mono text-[10px] bub-muted">cl. {f.clause} · {t({ ta: "மூலம்", en: "source", te: "మూలం" })}</span>
                       <br />
                       {t(clause(f.clause).text)}
                     </blockquote>
@@ -312,7 +318,7 @@ function Eligibility({ ctx }: { ctx: ModuleContext }) {
   const done = answers.every((x) => x !== undefined);
   const any = answers.some((x) => x === true);
   return (
-    <Panel accentEdge eyebrow={t({ ta: "இலவச சட்ட உதவி", en: "Free legal aid", te: "ఉచిత న్యాయ సహాయం" })} title={t({ ta: "தகுதி இருக்கலாமா?", en: "May I qualify?", te: "నేను అర్హుడినా?" })} actions={<Pill tone="ok" title="Nothing is stored">stored nowhere</Pill>}>
+    <Panel accentEdge eyebrow={t({ ta: "இலவச சட்ட உதவி", en: "Free legal aid", te: "ఉచిత న్యాయ సహాయం" })} title={t({ ta: "தகுதி இருக்கலாமா?", en: "May I qualify?", te: "నేను అర్హుడినా?" })} actions={<Pill tone="ok" title={t({ ta: "எங்கும் சேமிக்கப்படவில்லை", en: "Nothing is stored", te: "ఎక్కడా నిల్వ చేయబడదు" })}>{t({ ta: "எங்கும் சேமிக்கப்படவில்லை", en: "stored nowhere", te: "ఎక్కడా నిల్వ లేదు" })}</Pill>}>
       <ol className="space-y-3">
         {ELIGIBILITY.map((q, i) => (
           <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bub-edge p-3 text-sm">
@@ -378,7 +384,7 @@ You are called upon to pay the said amount of ₹40,000 within 15 days of receip
 Facts as given:
 ${facts}`;
   return (
-    <Panel accentEdge eyebrow={t({ ta: "சுருக்கமும் வரைவும்", en: "Summary and draft", te: "సారాంశం, ముసాయిదా" })} title={t({ ta: "காசோலை திரும்புதல் — அறிவிப்பு", en: "Cheque dishonour — notice", te: "చెక్ బౌన్స్ — నోటీసు" })} actions={<Pill tone="warn">draft · advocate review</Pill>}>
+    <Panel accentEdge eyebrow={t({ ta: "சுருக்கமும் வரைவும்", en: "Summary and draft", te: "సారాంశం, ముసాయిదా" })} title={t({ ta: "காசோலை திரும்புதல் — அறிவிப்பு", en: "Cheque dishonour — notice", te: "చెక్ బౌన్స్ — నోటీసు" })} actions={<Pill tone="warn">{t({ ta: "வரைவு · வழக்கறிஞர் மதிப்பாய்வு", en: "draft · advocate review", te: "ముసాయిదా · న్యాయవాది సమీక్ష" })}</Pill>}>
       <label className="block text-xs bub-muted">
         {t({ ta: "வழக்கு உண்மைகள்", en: "Case facts", te: "కేసు వాస్తవాలు" })}
         <textarea
@@ -439,7 +445,7 @@ ${facts}`;
 }
 
 function LegalNotice({ ctx }: { ctx: ModuleContext }) {
-  return <Disclaimer kind="legal" lang={ctx.lang} />;
+  return <Disclaimer lang={ctx.lang} />;
 }
 
 export const NYAYA_MODULES: Record<string, ModuleDef> = {

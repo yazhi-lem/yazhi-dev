@@ -5,20 +5,9 @@
    conversation stack and the reading measure. One rule: nothing here draws a
    colour the token set does not own. */
 
-.guru {
-  min-height: 100dvh;
-  background: var(--bub-surface);
-  color: var(--bub-ink);
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-.guru[data-look="day"] { color-scheme: light; }
-.guru[data-look="night"] { color-scheme: dark; }
-.guru ::selection { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
-.guru :focus-visible { outline: 2px solid var(--bub-focus); outline-offset: 2px; border-radius: 8px; }
-.guru [lang="ta"] { line-height: 1.75; letter-spacing: 0; }
+/* The shell (root, theme, type, focus and Tamil rules) lives in the shared
+   shell.css, so Guru · Nyaya · Kural cannot drift apart. This file only
+   places Guru's own screens inside it. */
 
 .g-sr {
   position: absolute;
@@ -164,7 +153,7 @@
 
 /* A "not in these sources" answer is a card inside the message, not on top
    of the page surface. */
-.guru .g-answer-card { gap: 1rem; padding: 0; background: transparent; box-shadow: none; max-width: 46rem; }
+.app-root .g-answer-card { gap: 1rem; padding: 0; background: transparent; box-shadow: none; max-width: 46rem; }
 
 .g-empty {
   padding: 2.5rem;
@@ -227,5 +216,5 @@
   .g-head__text { flex: 0 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .guru * { transition: none !important; animation: none !important; }
+  .app-root * { transition: none !important; animation: none !important; }
 }

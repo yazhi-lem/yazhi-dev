@@ -6,6 +6,7 @@ import "@/styles/globals.css";
 /* The small Bubble UI: M3 tokens and the bub- component styles. Global so the
    guru shell, /app and the /bubble gallery share one token set. */
 import "@yazhi/bubble/ui/ui.css";
+import { BubbleFx } from "@yazhi/bubble/ui";
 import { LangProvider } from "@/lib/i18n";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
@@ -101,6 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* the same locale `<html lang>` carries, so the client's first
             render matches the server's — see LangProvider */}
         <LangProvider initialLocale={locale}>
+          <BubbleFx />
           <ThinaiTheme />
           <Motion>
             <SmoothScroll>{children}</SmoothScroll>

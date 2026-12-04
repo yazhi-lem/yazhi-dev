@@ -11,6 +11,7 @@
 
 export type { Bi, Column, Layout, LinkLike, ModuleContext, ModuleDef, ViewMeta, WorkflowDef, WorkflowStep, WorkspaceManifest, WorkspaceMeta, WsLang } from "./types";
 export { WorkspaceShell } from "./Shell";
+export { ShellFrame, themeFor, type AppTheme, type ShellFrameProps, type ShellNavItem } from "./ShellFrame";
 export { WorkspaceLauncher } from "./Launcher";
 export { CustomizeDrawer } from "./Customize";
 export { SHARED_MODULES } from "./modules";

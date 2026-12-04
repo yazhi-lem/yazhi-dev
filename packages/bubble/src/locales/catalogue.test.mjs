@@ -374,6 +374,11 @@ test("source scan: the files scanned are the trees the task names", () => {
   // Guards the two scans above against a silently empty file list.
   assert.ok(COMPONENT_FILES.length >= 3, `expected the UI tree, found ${COMPONENT_FILES.length} files`);
   for (const tree of COMPONENT_TREES) {
-    assert.ok(COMPONENT_FILES.some((f) => f.includes(`${"/"}${tree}${"/"}`)), `no .tsx found under ${tree}/`);
+    // Windows paths use "\"; compare on the POSIX form so the guard is the
+    // same on every platform.
+    assert.ok(
+      COMPONENT_FILES.some((f) => f.replaceAll("\\", "/").includes(`/${tree}/`)),
+      `no .tsx found under ${tree}/`,
+    );
   }
 });

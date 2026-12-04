@@ -2,7 +2,7 @@
 /** The domain pieces the three demo workspaces share, built on
     @yazhi/bubble/ui. They replace the old Bubble components 1:1 (same props
     where the screens already pass them) so the app logic is untouched. */
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   Button,
   Card,
@@ -50,8 +50,11 @@ export function Pill({ tone, title, children }: { tone?: Tone; title?: string; c
   );
 }
 
-export function SampleTag() {
-  return <Chip title="Sample data">Sample data</Chip>;
+const SAMPLE = { ta: "மாதிரித் தரவு", en: "Sample data", te: "నమూనా డేటా" } as const;
+
+/** The standard sample-data notice, in the language on screen. */
+export function SampleTag({ lang = "ta" }: { lang?: UiLang }) {
+  return <Chip title={pick(SAMPLE, lang)}>{pick(SAMPLE, lang)}</Chip>;
 }
 
 export function PageChip({ book, page, active, verified = true, onOpen }: { book: string; page: string; active?: boolean; verified?: boolean; onOpen?: () => void }) {
@@ -81,11 +84,27 @@ export function SourceCard({ n, source, footer }: { n: number; source: Source; f
   );
 }
 
-export function HandoffCard({ title, reason, ticket, who, children }: { title?: ReactNode; reason: ReactNode; ticket?: string; who?: string; children?: ReactNode }) {
+const HANDOFF = { ta: "எனக்குத் தெரியவில்லை", en: "I don't know", te: "నాకు తెలియదు" } as const;
+
+export function HandoffCard({
+  title,
+  reason,
+  ticket,
+  who,
+  lang = "ta",
+  children,
+}: {
+  title?: ReactNode;
+  reason: ReactNode;
+  ticket?: string;
+  who?: string;
+  lang?: UiLang;
+  children?: ReactNode;
+}) {
   return (
     <div role="note" className="app-handoff">
       <div className="app-handoff__head">
-        <p className="app-handoff__title">{title ?? "I don't know"}</p>
+        <p className="app-handoff__title">{title ?? pick(HANDOFF, lang)}</p>
         {ticket && <span className="app-handoff__ticket">{ticket}</span>}
       </div>
       <p style={{ margin: 0 }}>{reason}</p>
@@ -101,7 +120,7 @@ const DISCLAIMER = {
   te: "ఇది చట్ట సమాచారం, సలహా కాదు.",
 };
 
-export function Disclaimer({ kind = "legal", lang = "en" }: { kind?: "legal"; lang?: UiLang }) {
+export function Disclaimer({ lang = "en" }: { lang?: UiLang }) {
   return (
     <div role="note" className="app-note">
       <strong aria-hidden>i</strong>

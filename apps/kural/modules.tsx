@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Composer, ConfirmGate, HandoffCard, PageChip, Panel, Pill, SampleTag, Segmented, Stepper, TypingDots, type Tone } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { CATALOGUE, KB, RETURN_STAGES, STATUS_LABEL, useOrders, useReturns, useTickets, type Ticket } from "../shared/commerce";
+import type { Bi } from "@yazhi/workspace/types";
 
 type Reply =
   | { kind: "order"; id: string }
@@ -13,6 +14,21 @@ type Reply =
 type Turn = { id: string; text: string; channel: "chat" | "mail"; pending: boolean; reply?: Reply };
 
 const PRIORITY: Record<Ticket["priority"], Tone> = { low: "neutral", normal: "info", high: "warn", urgent: "risk" };
+const PRIORITY_WORD: Record<Ticket["priority"], Bi> = {
+  low: { ta: "தாழ்", en: "low", te: "తక్కువ" },
+  normal: { ta: "சாதாரணம்", en: "normal", te: "సాధారణం" },
+  high: { ta: "உயர்", en: "high", te: "అధికం" },
+  urgent: { ta: "அவசரம்", en: "urgent", te: "అత్యవసరం" },
+};
+const STATUS_WORD: Record<Ticket["status"], Bi> = {
+  open: { ta: "திறந்தது", en: "open", te: "తెరిచి" },
+  sent: { ta: "அனுப்பப்பட்டது", en: "sent", te: "పంపబడింది" },
+  staff: { ta: "ஊழியர்", en: "staff", te: "సిబ్బంది" },
+};
+const CHANNEL_WORD: Record<Ticket["channel"], Bi> = {
+  chat: { ta: "அரட்டை", en: "Chat", te: "చాట్" },
+  mail: { ta: "மின்னஞ்சல்", en: "Mail", te: "మెయిల్" },
+};
 
 const CHIPS = [
   { ta: "என் ஆர்டர் எங்கே இருக்கிறது? KD-1042", en: "Where is my order? KD-1042" },
@@ -90,7 +106,7 @@ function Desk({ ctx }: { ctx: ModuleContext }) {
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <PageChip book={t({ ta: "கடையின் ஆர்டர்கள்", en: "Shop orders" })} page={`#${o.id}`} />
             <Pill tone="info">Annachi</Pill>
-            <SampleTag />
+            <SampleTag lang={lang} />
           </div>
         </>
       );
@@ -103,7 +119,7 @@ function Desk({ ctx }: { ctx: ModuleContext }) {
           <p>{t(e.a)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <PageChip book={t({ ta: "அறிவுத் தளம்", en: "Knowledge base" })} page={t(e.q)} />
-            <SampleTag />
+            <SampleTag lang={lang} />
           </div>
         </>
       );
@@ -141,7 +157,7 @@ function Desk({ ctx }: { ctx: ModuleContext }) {
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-2">
             <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bub-bg-3 px-3.5 py-2 text-sm bub-ink">
-              {turn.channel === "mail" && <span className="mr-1.5 font-mono text-[10px] uppercase bub-muted">mail</span>}
+              {turn.channel === "mail" && <span className="mr-1.5 font-mono text-[10px] uppercase bub-muted">{t({ ta: "மின்னஞ்சல்", en: "mail", te: "మెయిల్" })}</span>}
               {turn.text}
             </div>
             <div className="max-w-[92%] text-sm leading-relaxed bub-ink">{turn.pending ? <TypingDots /> : turn.reply && render(turn.reply)}</div>
@@ -176,9 +192,9 @@ function Queue({ ctx }: { ctx: ModuleContext }) {
   const reply = tk ? (drafts[tk.id] ?? t(tk.suggested)) : "";
 
   return (
-    <Panel eyebrow={t({ ta: "சீட்டு வரிசை", en: "Ticket queue" })} title={t({ ta: "சாட், மின்னஞ்சல், ஒப்படைப்புகள்", en: "Chat, mail and handoffs" })} actions={<Pill tone={open ? "warn" : "ok"}>{open} open</Pill>}>
+    <Panel eyebrow={t({ ta: "சீட்டு வரிசை", en: "Ticket queue" })} title={t({ ta: "சாட், மின்னஞ்சல், ஒப்படைப்புகள்", en: "Chat, mail and handoffs" })} actions={<Pill tone={open ? "warn" : "ok"}>{open} {t({ ta: "திறந்தவை", en: "open", te: "తెరిచి" })}</Pill>}>
       <div className="grid gap-4 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-        <ul className="space-y-2" aria-label="Tickets">
+        <ul className="space-y-2" aria-label={t({ ta: "சீட்டுகள்", en: "Tickets", te: "టికెట్లు" })}>
           {sorted.map((x) => (
             <li key={x.id}>
               <button
@@ -191,7 +207,9 @@ function Queue({ ctx }: { ctx: ModuleContext }) {
                   <span className="font-mono text-[11px] bub-muted">
                     {x.channel} · {x.id}
                   </span>
-                  <Pill tone={x.status === "sent" ? "ok" : PRIORITY[x.priority]}>{x.status === "sent" ? "sent" : x.status === "staff" ? "staff" : x.priority}</Pill>
+                  <Pill tone={x.status === "sent" ? "ok" : PRIORITY[x.priority]}>
+                    {x.status === "open" ? t(PRIORITY_WORD[x.priority]) : t(STATUS_WORD[x.status])}
+                  </Pill>
                 </div>
                 <p className="mt-1 truncate text-sm bub-ink">{x.subject}</p>
                 <p className="truncate text-[11px] bub-muted">{t(x.category)}</p>
@@ -203,13 +221,13 @@ function Queue({ ctx }: { ctx: ModuleContext }) {
           <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono text-xs bub-muted">{tk.id}</span>
-              <Pill tone={PRIORITY[tk.priority]}>{tk.priority}</Pill>
+              <Pill tone={PRIORITY[tk.priority]}>{t(PRIORITY_WORD[tk.priority])}</Pill>
               <Pill>{t(tk.category)}</Pill>
-              {tk.source ? <PageChip book={t({ ta: "ஆதாரம்", en: "Source" })} page={tk.source} /> : <Pill tone="warn">no source — owner answers</Pill>}
+              {tk.source ? <PageChip book={t({ ta: "ஆதாரம்", en: "Source" })} page={tk.source} /> : <Pill tone="warn">{t({ ta: "மூலம் இல்லை — உரிமையாளர் பதிலளிப்பார்", en: "no source — owner answers", te: "మూలం లేదు — యజమాని సమాధానం" })}</Pill>}
             </div>
             <div>
               <p className="text-xs bub-muted">
-                {tk.channel === "mail" ? "Mail" : "Chat"} · {tk.from}
+                {t(CHANNEL_WORD[tk.channel])} · {tk.from}
               </p>
               <p className="text-sm font-semibold bub-ink">{tk.subject}</p>
             </div>
@@ -224,7 +242,7 @@ function Queue({ ctx }: { ctx: ModuleContext }) {
                 </p>
               </div>
             )}
-            <blockquote className="rounded-lg border bub-edge bub-bg-1 p-3 text-sm bub-muted" aria-label="Message, as received">
+            <blockquote className="rounded-lg border bub-edge bub-bg-1 p-3 text-sm bub-muted" aria-label={t({ ta: "பெறப்பட்ட செய்தி", en: "Message, as received", te: "అందిన సందేశం" })}>
               {tk.body}
             </blockquote>
             {tk.status === "sent" ? (
@@ -265,7 +283,7 @@ function Queue({ ctx }: { ctx: ModuleContext }) {
 /* ------------------------------------------------------------ returns */
 
 function Returns({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
+  const { t, lang } = ctx;
   const [orders] = useOrders();
   const [returns, setReturns] = useReturns();
   const delivered = orders.filter((o) => o.status === "delivered");
@@ -278,7 +296,7 @@ function Returns({ ctx }: { ctx: ModuleContext }) {
     unopened: { ta: "திறக்கப்படவில்லை, தேவையில்லை", en: "Unopened, not needed" },
   };
   return (
-    <Panel accentEdge eyebrow="Annachi" title={t({ ta: "திருப்பும் கோரிக்கை", en: "Return request" })} actions={<SampleTag />}>
+    <Panel accentEdge eyebrow="Annachi" title={t({ ta: "திருப்பும் கோரிக்கை", en: "Return request" })} actions={<SampleTag lang={lang} />}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs bub-muted">
           {t({ ta: "ஆர்டர்", en: "Order" })}

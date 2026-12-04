@@ -24,7 +24,6 @@ function Home({ to = "/workspaces", label = "All workspaces" }: { to?: string; l
 /** One workspace view, wired to Next's router and the Circle session. */
 export function WorkspaceRoute({ id, view }: { id: string; view?: string }) {
   const manifest = MANIFESTS[id];
-  const host = manifest.mountsIn ? MANIFESTS[manifest.mountsIn] : undefined;
   const router = useRouter();
   return (
     <WorkspaceShell
@@ -32,9 +31,9 @@ export function WorkspaceRoute({ id, view }: { id: string; view?: string }) {
       viewId={view}
       Link={NextLink}
       navigate={router.push}
+      apps={WORKSPACES}
       home={<Home />}
       account={<MissionMenu size={34} />}
-      embeddedIn={host ? `${host.name} · ${host.taName}` : undefined}
     />
   );
 }

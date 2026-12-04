@@ -820,3 +820,170 @@
 @media (max-width: 900px) {
   .bub-split { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ================================================================ motion ==
+   The Bubble UI's small physical effects: a press sends a soft ripple from
+   the point it happened, a message arrives on a short rise, and the
+   thinking indicator is three floating bubbles. All of it moves the
+   drawing, never the hit area, and all of it stops under reduced motion. */
+
+.bub-fx {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.bub-fx-static { position: relative; }
+.bub-ripple {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--md-sys-color-primary) 34%, transparent) 0%, transparent 68%);
+  opacity: 0.55;
+  pointer-events: none;
+  transform: scale(0.12);
+  animation: bub-ripple 650ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes bub-ripple {
+  0% { opacity: 0.55; transform: scale(0.12); }
+  70% { opacity: 0.2; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.bub-message {
+  --bub-enter-x: -6px;
+  animation: bub-arrive 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.bub-message[data-align="end"],
+.bub-msg--me { --bub-enter-x: 6px; }
+@keyframes bub-arrive {
+  from { opacity: 0; transform: translate3d(var(--bub-enter-x, 0), 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.bub-typing { gap: 0.42rem; min-height: 1.55rem; }
+.bub-typing span {
+  width: 0.52rem;
+  height: 0.52rem;
+  border: 1px solid color-mix(in oklab, var(--md-sys-color-primary) 26%, transparent);
+  background: radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--md-sys-color-primary) 72%, white), var(--md-sys-color-primary));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.35);
+  animation: bub-thinking 1.35s ease-in-out infinite both;
+}
+.bub-typing span:nth-child(2) { animation-delay: 0.16s; }
+.bub-typing span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes bub-thinking {
+  0%, 100% { opacity: 0.4; transform: translateY(0) scale(0.84); }
+  50% { opacity: 1; transform: translateY(-5px) scale(1); }
+}
+
+.bub-composer {
+  transition: background 300ms var(--md-sys-motion-easing-standard),
+    border-color 200ms var(--md-sys-motion-easing-standard),
+    box-shadow 200ms var(--md-sys-motion-easing-standard);
+}
+.bub-composer:focus-within {
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary),
+    0 0 0 3px color-mix(in oklab, var(--md-sys-color-primary) 16%, transparent);
+}
+.bub-composer input { caret-color: var(--md-sys-color-primary); }
+.bub-composer .bub-btn--go {
+  transition: transform 160ms var(--md-sys-motion-easing-standard),
+    box-shadow 200ms var(--md-sys-motion-easing-standard),
+    background 160ms var(--md-sys-motion-easing-standard);
+}
+.bub-composer .bub-btn--go:not(:disabled):active {
+  transform: scale(0.94);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--md-sys-color-primary) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bub-fx, .bub-ripple, .bub-message, .bub-typing span,
+  .bub-composer, .bub-composer .bub-btn--go {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ============================================================== premium ==
+   The last layer of the Bubble UI: the refinements that make the same
+   components feel composed rather than assembled. Surfaces stay flat and
+   translucent; depth comes from a hairline, a faint top light and the
+   theme's own accent — never a heavy shadow. */
+
+.bub-thread { gap: var(--bub-space-7, 1.75rem); }
+.bub-message { align-items: flex-start; }
+.bub-message__header { margin-bottom: 0.15rem; }
+.bub-message__name { font-weight: 800; }
+
+.bub-bubble__content {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  transition: background 300ms var(--md-sys-motion-easing-standard),
+    border-color 300ms var(--md-sys-motion-easing-standard),
+    box-shadow 300ms var(--md-sys-motion-easing-standard);
+}
+.bub-bubble[data-align="end"] .bub-bubble__content,
+.bub-msg--me .bub-bubble__content {
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--clear-tint) 88%, var(--clear-panel)),
+    color-mix(in oklab, var(--clear-tint-strong) 42%, var(--clear-panel)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px color-mix(in oklab, var(--clear-ink) 8%, transparent);
+}
+.bub-bubble[data-variant="ghost"] .bub-bubble__content {
+  border: 0;
+  border-left: 2px solid color-mix(in oklab, var(--app-accent, var(--clear-state)) 62%, transparent);
+  border-radius: 0 var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0;
+  padding: 0.15rem 0 0.15rem 0.95rem;
+}
+.bub-bubble[data-variant="tinted"] .bub-bubble__content { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.bub-bubble[data-variant="secondary"] .bub-bubble__content { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24); }
+
+.bub-typing {
+  gap: 0.5rem;
+  min-height: 1.8rem;
+  align-items: flex-end;
+}
+.bub-typing span {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-width: 1px;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5), 0 2px 8px -5px color-mix(in oklab, var(--app-accent, var(--clear-state)) 60%, transparent);
+  animation-duration: 1.45s;
+}
+.bub-typing span:nth-child(2) { width: 0.76rem; height: 0.76rem; animation-delay: 0.14s; }
+.bub-typing span:nth-child(3) { width: 0.9rem; height: 0.9rem; animation-delay: 0.28s; }
+
+.bub-composer {
+  border: 1px solid var(--bub-edge);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 46%),
+    color-mix(in oklab, var(--clear-panel) 78%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), 0 12px 34px -30px rgb(9 26 16 / 0.45);
+  backdrop-filter: blur(22px) saturate(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(1.06);
+}
+.bub-composer:focus-within {
+  border-color: color-mix(in oklab, var(--app-accent, var(--clear-state)) 74%, var(--clear-ink));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), 0 0 0 3px color-mix(in oklab, var(--app-accent, var(--clear-state)) 15%, transparent);
+}
+.bub-composer input { min-height: 2.85rem; }
+.bub-composer .bub-btn--go {
+  background: linear-gradient(160deg,
+    color-mix(in oklab, var(--app-accent, var(--clear-state)) 86%, white),
+    var(--app-accent, var(--clear-state)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38), 0 6px 18px -12px color-mix(in oklab, var(--app-accent, var(--clear-state)) 65%, transparent);
+}
+.bub-composer .bub-btn--go:not(:disabled):hover { filter: saturate(1.06) brightness(1.02); }
+
+.bub-source,
+.bub-citation {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+.bub-source__quote { border-left: 2px solid color-mix(in oklab, var(--app-accent, var(--clear-state)) 56%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bub-root *, .bub-btn, .bub-typing span, .bub-fx, .bub-ripple, .bub-composer {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -8,6 +8,7 @@
  *
  */
 export { cx } from "./cx";
+export { BubbleFx } from "./BubbleFx";
 export {
   Bubble,
   BubbleContent,

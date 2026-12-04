@@ -9,15 +9,17 @@
     preparing for. */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useStored } from "@yazhi/workspace";
-import type { Bi, WsLang } from "@yazhi/workspace/types";
+import type { Bi, LinkLike, WsLang } from "@yazhi/workspace/types";
 import { GURU_META, type GuruView } from "../meta";
+import { WORKSPACES } from "../../meta";
 import type { Tier } from "../samples";
-import { pick } from "@yazhi/workspace";
+import { pick, ShellFrame } from "@yazhi/workspace";
+import { firstGrapheme } from "@yazhi/bubble/text";
 import { SHELL } from "./copy";
-import { AppIcon, Seg } from "./kit";
-import { Icon } from "@yazhi/workspace";
+import { Seg } from "./kit";
+import { MissionMenu } from "@/components/mission/Mission";
 import { Home } from "./screens/Home";
 import { Ask } from "./screens/Ask";
 import { Books } from "./screens/Books";
@@ -101,6 +103,12 @@ const TITLES: Record<string, Bi> = {
 
 const byId = new Map(GURU_META.views.map((v) => [v.id, v]));
 
+const RouteLink: LinkLike = ({ href, className, children, ...rest }) => (
+  <Link href={href} className={className} {...rest}>
+    {children}
+  </Link>
+);
+
 export function GuruApp({
   view = "home",
   params = {},
@@ -125,6 +133,17 @@ export function GuruApp({
 
   const safeLang: "ta" | "en" = lang === "en" ? "en" : "ta";
   const t = useCallback((b: Bi | string) => pick(b, safeLang), [safeLang]);
+
+  // Keep the document language honest for screen readers, the Tamil font
+  // stack and `:lang()` line-height after the person switches language.
+  useEffect(() => {
+    const apply = () => {
+      document.documentElement.lang = safeLang;
+    };
+    apply();
+    const id = window.setTimeout(apply, 0);
+    return () => window.clearTimeout(id);
+  }, [safeLang]);
 
   const href = useCallback(
     (target: string, query?: Record<string, string>) => {
@@ -208,81 +227,76 @@ export function GuruApp({
   const title = TITLES[view] ? t(TITLES[view]) : t(current.label);
   const secondary = byId.get(SECONDARY)!;
 
+  const appTray = {
+    label: t({ ta: "பணியிடங்கள்", en: "Workspaces", te: "వర్క్‌స్పేస్‌లు" }),
+    items: WORKSPACES.map((w) => ({
+      id: w.id,
+      label: safeLang === "en" ? w.name : w.taName,
+      href: w.base,
+      glyph: firstGrapheme(w.taName),
+      accent: `var(--accent-${w.id}, var(--accent))`,
+      current: w.id === GURU_META.id,
+    })),
+  };
+
+  const nav = NAV.map((item) => {
+    const meta = byId.get(item.id)!;
+    return { id: item.id, label: t(meta.label), href: href(item.id), icon: item.icon, current: navCurrent === item.id };
+  });
+
   return (
     <Ctx.Provider value={ctx}>
-      <div className="guru bub-root" data-look={look} lang={safeLang} style={{ "--read-scale": scale } as React.CSSProperties}>
-        <a className="g-skip" href="#guru-main">
-          {t(SHELL.skip)}
-        </a>
-        <div className={embedded ? "g-embedded" : "g-shell"}>
-          {!embedded && (
-          <aside className="g-rail">
-            <div className="g-brand">
-              <AppIcon />
-            </div>
-            <nav aria-label={t(GURU_META.name)}>
-              <ul className="g-nav">
-                {NAV.map((item) => {
-                  const meta = byId.get(item.id)!;
-                  return (
-                    <li key={item.id}>
-                      <Link href={href(item.id)} aria-current={navCurrent === item.id ? "page" : undefined}>
-                        <Icon name={item.icon} size={20} />
-                        <span>{t(meta.label)}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-            <div className="g-rail__foot">
-              <ul className="g-nav">
-                <li>
-                  <Link href={href(SECONDARY)} aria-current={navCurrent === SECONDARY ? "page" : undefined}>
-                    <Icon name="sliders" size={20} />
-                    <span>{t(secondary.label)}</span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </aside>
-          )}
-
-          <main className="g-main" id="guru-main">
-            {!embedded && (
-            <header className="g-head">
-              <div className="g-head__text">
-                <p className="g-kicker">{t(SHELL.app)}</p>
-                <h1 className="g-title">{title}</h1>
-                <p className="g-sub">{t(current.purpose)}</p>
-              </div>
-              <div className="g-tools">
-                <Seg
-                  label={t(SHELL.language)}
-                  value={safeLang}
-                  onChange={(v) => setLang(v)}
-                  options={LANGS.map((l) => ({
-                    value: l,
-                    label: l === "ta" ? SHELL.languageTa.ta : SHELL.languageEn.en,
-                    lang: l,
-                  }))}
-                />
-              </div>
-            </header>
-            )}
-
-            {view === "home" && <Home />}
-            {view === "ask" && <Ask initial={params.q} />}
-            {view === "books" && <Books book={params.book} chapter={params.chapter} page={params.page} />}
-            {view === "practice" && <Practice topic={params.topic} />}
-            {view === "glossary" && <Glossary />}
-            {view === "settings" && <Settings />}
-            {!["home", "ask", "books", "practice", "glossary", "settings"].includes(view) && (
-              <div className="g-empty">{t({ ta: "இந்தப் பக்கம் இல்லை.", en: "This page does not exist." })}</div>
-            )}
-          </main>
-        </div>
-      </div>
+      <ShellFrame
+        id="guru"
+        lang={safeLang}
+        look={look}
+        appName={safeLang === "en" ? GURU_META.name : GURU_META.taName}
+        tagline={t(GURU_META.tagline)}
+        navLabel={`${safeLang === "en" ? GURU_META.name : GURU_META.taName} · ${t(SHELL.views)}`}
+        nav={nav}
+        appTray={appTray}
+        settings={{ id: "settings", label: t(secondary.label), href: href(SECONDARY), icon: "sliders", current: navCurrent === SECONDARY }}
+        title={title}
+        purpose={t(current.purpose)}
+        skip={t(SHELL.skip)}
+        embedded={embedded}
+        Link={RouteLink}
+        tools={
+          <>
+            <Seg
+              label={t(SHELL.language)}
+              value={safeLang}
+              onChange={(v) => setLang(v)}
+              options={LANGS.map((l) => ({
+                value: l,
+                label: t(l === "ta" ? SHELL.languageTa : SHELL.languageEn),
+                lang: l,
+              }))}
+            />
+            <Seg
+              label={t(SHELL.theme)}
+              value={look}
+              onChange={(v) => setLook(v as "day" | "night")}
+              options={[
+                { value: "day", label: t(SHELL.day) },
+                { value: "night", label: t(SHELL.night) },
+              ]}
+            />
+            <MissionMenu size={34} />
+          </>
+        }
+        style={{ "--read-scale": scale } as React.CSSProperties}
+      >
+        {view === "home" && <Home />}
+        {view === "ask" && <Ask initial={params.q} />}
+        {view === "books" && <Books book={params.book} chapter={params.chapter} page={params.page} />}
+        {view === "practice" && <Practice topic={params.topic} />}
+        {view === "glossary" && <Glossary />}
+        {view === "settings" && <Settings />}
+        {!["home", "ask", "books", "practice", "glossary", "settings"].includes(view) && (
+          <div className="g-empty">{t({ ta: "இந்தப் பக்கம் இல்லை.", en: "This page does not exist." })}</div>
+        )}
+      </ShellFrame>
     </Ctx.Provider>
   );
 }
