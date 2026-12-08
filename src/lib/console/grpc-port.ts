@@ -10,11 +10,12 @@ import { fromJSON } from "@grpc/proto-loader";
 import * as protobuf from "protobufjs";
 import type {
   CallOptions, ConsoleAccess, ConsoleCorpusRecord, ConsoleDomainQuality, ConsoleHealth,
-  ConsoleModels, ConsolePipeline, ConsolePort, ConsoleQuality, ConsoleRecordQuery,
-  ConsoleRecordsPage,
+  ConsoleIssuableDomains, ConsoleModels, ConsolePipeline, ConsolePort, ConsoleQuality,
+  ConsoleRecordQuery, ConsoleRecordsPage,
 } from "./contract";
 import { ConsoleError, toConsoleError } from "./error";
 import { toAccess, toDomainQuality, toModels, toPipeline, toQuality, toRecord, toRecords } from "./insight";
+import { toIssuable } from "./keys";
 import { toHealth } from "./normalize";
 
 const SYSTEM_PROTO = `
@@ -81,6 +82,20 @@ message AuditStats { int32 total = 1; map<string, int32> by_domain = 2; map<stri
 message AccessInsight { bool database_present = 1; KeyStats keys = 2; SessionStats sessions = 3; AuditStats audit = 4; string note = 5; }
 `;
 
+const KEYS_PROTO = `
+syntax = "proto3";
+package yazhi.v1;
+service YazhiApiKeys {
+  rpc ListIssuableDomains(ListIssuableDomainsRequest) returns (ListIssuableDomainsResponse);
+}
+message ListIssuableDomainsRequest {}
+message IssuableDomain { string domain = 1; repeated string roles = 2; }
+message UnavailableDomain { string domain = 1; string reason = 2; }
+message ListIssuableDomainsResponse {
+  repeated IssuableDomain domains = 1; repeated UnavailableDomain unavailable_domains = 2;
+}
+`;
+
 const DEFAULT_TIMEOUT_MS = 8000;
 type Unary = (
   request: object,
@@ -100,7 +115,7 @@ function load(proto: string, service: string): Ctor {
   const root = protobuf.parse(proto, { keepCase: true }).root;
   const def = fromJSON(root.toJSON(), { keepCase: true, longs: String, enums: String, defaults: true });
   const pkg = grpc.loadPackageDefinition(def) as unknown as { yazhi: { v1?: Record<string, Ctor>; insight?: { v1: Record<string, Ctor> } } };
-  const ctor = service === "YazhiSystem" ? pkg.yazhi.v1![service] : pkg.yazhi.insight!.v1[service];
+  const ctor = service === "YazhiInsight" ? pkg.yazhi.insight!.v1[service] : pkg.yazhi.v1![service];
   cached.set(key, ctor);
   return ctor;
 }
@@ -168,6 +183,9 @@ export function grpcPort(): ConsolePort {
     },
     async getRecord(domain: string, recordId: string, apiKey: string, opts: CallOptions = {}): Promise<ConsoleCorpusRecord> {
       return toRecord(await invoke(INSIGHT_PROTO, "YazhiInsight", "GetRecord", { domain, record_id: recordId }, apiKey, opts));
+    },
+    async issuableDomains(apiKey: string, opts: CallOptions = {}): Promise<ConsoleIssuableDomains> {
+      return toIssuable(await invoke(KEYS_PROTO, "YazhiApiKeys", "ListIssuableDomains", {}, apiKey, opts));
     },
   };
 }

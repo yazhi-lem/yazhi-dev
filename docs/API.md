@@ -206,6 +206,14 @@ record with its full `text`. All three require admin mode; unknown domain/record
 not_found`. Attributes whose name contains `hash` are redacted; `provenance.sha256` is a content
 checksum and stays visible. Text is cut by grapheme (`Intl.Segmenter`), never by code unit.
 
+### Console API-key catalog
+
+`GET /api/console/keys/issuable` returns `{ domains: [{ domain, roles[] }], unavailableDomains:
+[{ domain, reason }] }` from `YazhiApiKeys/ListIssuableDomains`. Admin mode is required; anonymous
+is `401 unauthenticated` and an unelevated operator is `403 not_elevated`. The catalog carries no
+key material, hashes or Bearer tokens. Listing, creating and deactivating keys (A#5b) wait on the
+yazhi-api `DescribeCaller` + `apikeys_handler` domain scoping landing on `main`.
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the
