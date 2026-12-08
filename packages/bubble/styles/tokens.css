@@ -88,4 +88,22 @@
   --radius-pill: 999px;
 
   --max-w: 72rem;
+
+  /* Console layout — dimensions only. Colours stay Bubble tokens; no
+     Stitch hex, glass blur/shadows, data-thinai or yz- Clear classes. */
+  --bubble-radius-sm: 0.75rem;
+  --bubble-radius-md: 1.25rem;
+  --bubble-radius-lg: 1.75rem;
+  --console-max-w: 90rem;
+  --console-rail: 16.25rem;
+  --console-rail-collapsed: 4.5rem;
+  --console-header: 4rem;
+  --console-gap: 1.5rem;
+  --console-gap-sm: 1rem;
+  --console-pad: 1.5rem;
+  --console-pad-sm: 1rem;
+  --console-tap: 2.75rem;
+  --console-radius-panel: var(--bubble-radius-lg);
+  --console-radius-card: var(--radius-card);
+  --console-radius-cell: var(--bubble-radius-sm);
 }

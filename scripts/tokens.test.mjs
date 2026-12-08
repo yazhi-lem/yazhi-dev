@@ -123,3 +123,61 @@ test("Tailwind theme exposes the neutral names", () => {
     assert.ok(theme.has(`--color-accent-${accent}`), `@theme missing --color-accent-${accent}`);
   }
 });
+
+const CONSOLE = {
+  "--console-max-w": "90rem",
+  "--console-rail": "16.25rem",
+  "--console-rail-collapsed": "4.5rem",
+  "--console-header": "4rem",
+  "--console-gap": "1.5rem",
+  "--console-gap-sm": "1rem",
+  "--console-pad": "1.5rem",
+  "--console-pad-sm": "1rem",
+  "--console-tap": "2.75rem",
+};
+
+test("console layout tokens exist with the shell dimensions", () => {
+  for (const [name, value] of Object.entries(CONSOLE)) {
+    assert.equal(rootTokens.get(name), value, `:root ${name}`);
+  }
+});
+
+test("console radii map to Bubble radii, never Tailwind's --radius-*", () => {
+  assert.equal(rootTokens.get("--bubble-radius-sm"), "0.75rem");
+  assert.equal(rootTokens.get("--bubble-radius-md"), "1.25rem");
+  assert.equal(rootTokens.get("--bubble-radius-lg"), "1.75rem");
+  assert.equal(rootTokens.get("--console-radius-panel"), "var(--bubble-radius-lg)");
+  assert.equal(rootTokens.get("--console-radius-card"), "var(--radius-card)");
+  assert.equal(rootTokens.get("--console-radius-cell"), "var(--bubble-radius-sm)");
+});
+
+test("console tokens carry no colour or glass effect", () => {
+  const names = [
+    ...Object.keys(CONSOLE),
+    "--bubble-radius-sm", "--bubble-radius-md", "--bubble-radius-lg",
+    "--console-radius-panel", "--console-radius-card", "--console-radius-cell",
+  ];
+  for (const name of names) {
+    const value = rootTokens.get(name) ?? "";
+    assert.doesNotMatch(value, /#[0-9a-fA-F]{3,8}/, `${name} must not carry a hex colour`);
+    assert.doesNotMatch(value, /blur|shadow|gradient/i, `${name} must not carry a glass effect`);
+  }
+});
+
+test("Tailwind exposes the console layout names", () => {
+  const names = [
+    "--container-console",
+    "--spacing-console-rail", "--spacing-console-rail-collapsed",
+    "--spacing-console-header", "--spacing-console-gap", "--spacing-console-gap-sm",
+    "--spacing-console-pad", "--spacing-console-pad-sm", "--spacing-console-tap",
+    "--radius-console-panel", "--radius-console-card", "--radius-console-cell",
+  ];
+  for (const name of names) assert.ok(theme.has(name), `@theme missing ${name}`);
+});
+
+test("existing site tokens are untouched", () => {
+  assert.equal(rootTokens.get("--max-w"), "72rem");
+  assert.equal(rootTokens.get("--radius-card"), "1rem");
+  assert.equal(rootTokens.has("--radius-sm"), false, "do not override Tailwind --radius-sm");
+  assert.equal(rootTokens.has("--radius-lg"), false, "do not override Tailwind --radius-lg");
+});

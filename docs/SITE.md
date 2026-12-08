@@ -46,6 +46,10 @@ gallery and the 3D zones (`src/lib/content.ts`, `src/three/materials/zones.ts`).
   bubbles, ratio 1.00 : 0.74 : 0.56), solid Cobalt/Cream, and Playfair Display titles.
 - **Type:** Playfair Display (titles, with Noto Serif Tamil), Nunito + Baloo Thambi 2 (rounded body, Latin + Tamil), plus a local display font, all
   loaded in `src/app/layout.tsx`. Sizes are fluid with `clamp()`. **Never letter-space Tamil.**
+- **Console layout:** `--console-*` tokens in `tokens.css` fix the Console's 1440 px max width, 260/72 px
+  rail, 64 px header, 24/16 px gaps and padding, 44 px target, and 28/16/12 px radii. They map to
+  `--bubble-radius-*` and `--radius-card`; colours stay Bubble tokens. No Stitch hex, glass blur/shadows,
+  `data-thinai` or `yz-` Clear classes.
 - **Accessibility:** zone colours are checked for contrast against their backgrounds (accent on dark ≈ 10:1); focus
   states are visible; motion respects user settings.
 - **Copy rule:** narrative lines must not overstate the models. The July copy ("22+ scripts uniting around one

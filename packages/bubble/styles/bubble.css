@@ -40,6 +40,19 @@
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  /* Console layout — dimensions only, mapped to the console tokens. */
+  --container-console: var(--console-max-w);
+  --spacing-console-rail: var(--console-rail);
+  --spacing-console-rail-collapsed: var(--console-rail-collapsed);
+  --spacing-console-header: var(--console-header);
+  --spacing-console-gap: var(--console-gap);
+  --spacing-console-gap-sm: var(--console-gap-sm);
+  --spacing-console-pad: var(--console-pad);
+  --spacing-console-pad-sm: var(--console-pad-sm);
+  --spacing-console-tap: var(--console-tap);
+  --radius-console-panel: var(--console-radius-panel);
+  --radius-console-card: var(--console-radius-card);
+  --radius-console-cell: var(--console-radius-cell);
 }
 
 /* ============================================================
