@@ -1,16 +1,22 @@
-import { NextRequest, NextResponse } from "next/server";
-import { ConsoleError, errorBody } from "@/lib/console/error";
+import { NextRequest } from "next/server";
+import { ConsoleError } from "@/lib/console/error";
+import { fail, ok } from "@/lib/console/respond";
 import {
   INACTIVE, dropElevation, elevate, requireCsrf, requireSameOrigin, toSessionError,
 } from "@/lib/console/session";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const failure = (err: unknown): NextResponse => {
+
+const failure = (err: unknown) => {
   const error = toSessionError(err);
   console.error("[console] elevate failed:", error.code);
-  return NextResponse.json({ ok: false, error: errorBody(error) }, { status: error.status });
+  return fail(error);
 };
-/** POST { reason } → enter admin mode. The token stays server-side. */
+
+/** POST { reason } → enter admin mode. The token stays server-side, sealed in
+    the admin cookie; yazhi-api's audit trail does not see the elevation (see
+    docs/CONSOLE.md §Known behaviour). */
 export async function POST(req: NextRequest) {
   try {
     requireSameOrigin(req);
@@ -20,18 +26,19 @@ export async function POST(req: NextRequest) {
     if (reason.length < 1 || reason.length > 200) {
       throw new ConsoleError(400, "invalid_argument", "Give a reason of 200 characters or fewer.");
     }
-    return NextResponse.json({ ok: true, adminMode: await elevate(reason) });
+    return ok({ adminMode: await elevate(reason) });
   } catch (err) {
     return failure(err);
   }
 }
+
 /** DELETE → leave admin mode and forget the token. */
 export async function DELETE(req: NextRequest) {
   try {
     requireSameOrigin(req);
     requireCsrf(req);
     await dropElevation();
-    return NextResponse.json({ ok: true, adminMode: INACTIVE });
+    return ok({ adminMode: INACTIVE });
   } catch (err) {
     return failure(err);
   }

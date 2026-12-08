@@ -122,7 +122,16 @@ cp -al ../yazhi-dev/node_modules node_modules
 - `GET /api/console/health` calls `YazhiSystem.GetHealth` without a key. Current
   yazhi-api lists that service under `OPERATOR_SERVICES`, so against a server
   that enforces it the route answers `401 missing_token`. Against a source
-  checkout that still exempts `YazhiSystem`, it answers `200`.
+  checkout that still exempts `YazhiSystem`, it answers `200`. The public
+  response is narrowed to `status/version/uptimeSeconds/components`; resource
+  pressure lives on `/api/console/monitoring`.
 - Operator sign-in validates the key with `yazhi.iam.v1.YazhiIam/ListDomains`.
   An older inline proto used `yazhi.v1`; if sign-in answers
   `502 "Circle request failed."`, that is the stale package.
+- `ListDomains` proves a **valid operator key**, not `platform.admin` — the real
+  check is `DescribeCaller`, which is not on yazhi-api `main` yet.
+- Elevation is enforced by Next.js only. yazhi-api audits the operator bearer,
+  not the admin token, so admin mode does not appear in its audit trail.
+- Console cookies are sealed with AES-256-GCM under `YAZHI_CONSOLE_SECRET`;
+  production refuses to seal without one. Password sign-in is rate limited
+  per `(ip, email)` in-process, so N replicas allow N×5 failures a minute.

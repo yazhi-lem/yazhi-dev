@@ -77,6 +77,27 @@ test("toRecord keeps full text, redacts hash attributes and previews by grapheme
   assert.equal(record.provenance.sha256, "a".repeat(64));
 });
 
+test("redaction matches a whole hash segment only, and keeps other values", () => {
+  const record = toRecord({
+    domain: "legal", record_id: "a", text: "x",
+    attributes: { key_hash: "secret", hash: "secret", hashtag: "#sangam", act_id: "a", year: 2024, flagged: true },
+  });
+  assert.equal(record.attributes.key_hash, "•••redacted•••");
+  assert.equal(record.attributes.hash, "•••redacted•••");
+  assert.equal(record.attributes.hashtag, "#sangam");
+  assert.equal(record.attributes.act_id, "a");
+  assert.equal(record.attributes.year, "2024");
+  assert.equal(record.attributes.flagged, "true");
+});
+
+test("the preview is always re-cut from text, never an upstream code-unit cut", () => {
+  const text = "கு".repeat(400);
+  // A broken upstream preview: 240 code units is 120 aksharas, mid-cluster.
+  const record = toRecord({ domain: "legal", record_id: "a", text, preview: text.slice(0, 240) });
+  assert.equal(record.preview, "கு".repeat(240));
+  assert.equal(record.preview.includes("\u0BCD\u0BCD"), false);
+});
+
 test("graphemePreview never splits a Tamil cluster", () => {
   assert.equal(graphemePreview("கு", 1), "கு");
   assert.equal(graphemePreview("கா", 1), "கா");

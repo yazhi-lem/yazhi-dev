@@ -115,7 +115,8 @@ function load(proto: string, service: string): Ctor {
   const root = protobuf.parse(proto, { keepCase: true }).root;
   const def = fromJSON(root.toJSON(), { keepCase: true, longs: String, enums: String, defaults: true });
   const pkg = grpc.loadPackageDefinition(def) as unknown as { yazhi: { v1?: Record<string, Ctor>; insight?: { v1: Record<string, Ctor> } } };
-  const ctor = service === "YazhiInsight" ? pkg.yazhi.insight!.v1[service] : pkg.yazhi.v1![service];
+  const ctor = service === "YazhiInsight" ? pkg.yazhi.insight?.v1?.[service] : pkg.yazhi.v1?.[service];
+  if (!ctor) throw new ConsoleError(502, "internal", `unknown gRPC service ${service}`);
   cached.set(key, ctor);
   return ctor;
 }
@@ -124,6 +125,37 @@ function target(): string {
   const value = process.env.YAZHI_GRPC_TARGET?.trim();
   if (!value) throw new ConsoleError(503, "not_configured", "yazhi-api is not configured for this Console.");
   return value;
+}
+
+/** Channels live just long enough to serve a burst. A dashboard polls health
+    and `/overview` fires three RPCs at once; opening a TCP+TLS channel per call
+    was the cost this pool removes. Each entry closes itself 30s after its last
+    in-flight call, so an idle Console holds nothing. */
+const CHANNEL_IDLE_MS = 30_000;
+interface Pooled { client: Client; inflight: number; timer: ReturnType<typeof setTimeout> | null }
+const pool = new Map<string, Pooled>();
+
+function pooled(target: string, proto: string, service: string): Pooled {
+  const id = `${target}|${service}`;
+  const hit = pool.get(id);
+  if (hit) return hit;
+  const credentials = process.env.YAZHI_GRPC_TLS === "1" ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
+  const entry: Pooled = { client: new (load(proto, service))(target, credentials), inflight: 0, timer: null };
+  pool.set(id, entry);
+  return entry;
+}
+
+function release(id: string, entry: Pooled): void {
+  entry.inflight -= 1;
+  if (entry.inflight > 0) return;
+  if (entry.timer) clearTimeout(entry.timer);
+  entry.timer = setTimeout(() => {
+    if (entry.inflight > 0) return;
+    entry.client.close();
+    if (pool.get(id) === entry) pool.delete(id);
+  }, CHANNEL_IDLE_MS);
+  // A pending idle close must never hold the process open.
+  (entry.timer as unknown as { unref?: () => void }).unref?.();
 }
 
 function callUnary(client: Client, method: string, request: object, apiKey: string | undefined, opts: CallOptions): Promise<unknown> {
@@ -143,12 +175,18 @@ function callUnary(client: Client, method: string, request: object, apiKey: stri
 }
 
 async function invoke(proto: string, service: string, method: string, request: object, apiKey: string | undefined, opts: CallOptions): Promise<unknown> {
-  const credentials = process.env.YAZHI_GRPC_TLS === "1" ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
-  const client = new (load(proto, service))(target(), credentials);
+  const host = target();
+  const entry = pooled(host, proto, service);
+  const id = `${host}|${service}`;
+  if (entry.timer) {
+    clearTimeout(entry.timer);
+    entry.timer = null;
+  }
+  entry.inflight += 1;
   try {
-    return await callUnary(client, method, request, apiKey, opts);
+    return await callUnary(entry.client, method, request, apiKey, opts);
   } finally {
-    client.close();
+    release(id, entry);
   }
 }
 

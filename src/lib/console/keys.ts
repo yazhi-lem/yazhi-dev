@@ -23,6 +23,11 @@ const unavailable = (raw: unknown): ConsoleUnavailableDomain => {
 
 export function toIssuable(raw: unknown): ConsoleIssuableDomains {
   if (!rec(raw)) throw new ConsoleError(502, "internal", "yazhi-api returned no issuable domains.");
+  // An empty catalog and a broken response look identical downstream. Require
+  // at least one of the two fields: "nothing issuable" must be said, not implied.
+  if (!("domains" in raw) && !("unavailable_domains" in raw)) {
+    throw new ConsoleError(502, "internal", "yazhi-api returned no issuable domains.");
+  }
   return {
     domains: list(raw.domains, issuer),
     unavailableDomains: list(raw.unavailable_domains, unavailable),

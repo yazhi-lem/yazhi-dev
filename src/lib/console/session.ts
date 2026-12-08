@@ -17,7 +17,7 @@ import {
 export type ConsoleCaller =
   | { kind: "operator"; capabilities: ["platform.admin"]; account: null; adminMode: AdminModeStatus }
   | { kind: "tenant"; capabilities: ["tenant.member"]; account: CircleAccount; adminMode: null };
-export const INACTIVE: AdminModeStatus = { active: false, expiresAt: "", reason: "" };
+export const INACTIVE: AdminModeStatus = Object.freeze({ active: false, expiresAt: "", reason: "" });
 const notConfigured = () =>
   new ConsoleError(503, "not_configured", "yazhi-api is not configured for this Console.");
 const operatorKey = async () =>

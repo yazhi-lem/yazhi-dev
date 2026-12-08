@@ -1,7 +1,7 @@
 /** Pure wire -> contract normalisation, tested without a channel. Fails shut:
     a missing nested block is a 502, never a half-filled DTO. */
 
-import type { ConsoleHealth } from "./contract";
+import type { ConsoleHealth, ConsolePublicHealth } from "./contract";
 import { ConsoleError } from "./error";
 
 const rec = (v: unknown): v is Record<string, unknown> =>
@@ -41,5 +41,16 @@ export function toHealth(raw: unknown): ConsoleHealth {
       orchestrator: str(c.orchestrator),
       auth: str(c.auth),
     })),
+  };
+}
+
+/** Narrow the operator DTO to what an anonymous caller may see. `sovereignty`
+    and `resources` stay on `/api/console/monitoring`, behind an operator key. */
+export function toPublicHealth(health: ConsoleHealth): ConsolePublicHealth {
+  return {
+    status: health.status,
+    version: health.version,
+    uptimeSeconds: health.uptimeSeconds,
+    components: health.components,
   };
 }

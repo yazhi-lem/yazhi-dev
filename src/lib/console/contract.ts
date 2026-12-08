@@ -31,6 +31,14 @@ export interface ConsoleResources {
   gpuAvailable: boolean;
   memoryUsedMb: number;
 }
+/** What the public health route may say. No host, no resource pressure:
+    polling `/health` must not let anyone size up the box. */
+export interface ConsolePublicHealth {
+  status: "ok" | "degraded";
+  version: string;
+  uptimeSeconds: number;
+  components: ConsoleComponents;
+}
 export interface ConsoleComponents {
   rag: string;
   memory: string;

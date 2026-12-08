@@ -165,8 +165,15 @@ The Console's first read, behind its own server-only `ConsolePort` over gRPC
 (`yazhi.v1.YazhiSystem/GetHealth`). Public and secret-free: with no gRPC
 target it answers `503 { "ok": false, "error": { "code": "not_configured" } }`
 and never a target, key or stack trace; with one it returns
-`200 { "ok": true, "health": { … } }` in the camelCase contract. A JSON port
-can implement the same `ConsolePort` later without touching the route.
+`200 { "ok": true, "health": { status, version, uptimeSeconds, components } }`.
+Only that subset is public: `sovereignty` (external calls, residency) and
+`resources` (GPU, memory pressure) are on `GET /api/console/monitoring`, behind
+an operator key, so polling `/health` cannot size up the box. A JSON port can
+implement the same `ConsolePort` later without touching the route.
+
+**Auth note.** yazhi-api `main` lists `YazhiSystem` in `OPERATOR_SERVICES`, so a
+server that enforces that answers this keyless call with `401 missing_token`;
+a checkout that still exempts `YazhiSystem` answers `200`.
 
 ```sh
 curl -s localhost:3000/api/console/health | jq
@@ -176,13 +183,21 @@ curl -s localhost:3000/api/console/health | jq
 
 `GET /api/console/session` reports the caller and a CSRF token. `POST` signs in
 with `{ "kind": "key", "apiKey": "…" }` or `{ "kind": "password", "email": "…", "password": "…" }`;
-`DELETE` signs out. Operator keys live in a signed `yz_console_key` cookie;
-password sessions reuse the Circle `yz_circle_*` cookies. Elevation is
-`POST /api/console/session/elevate { "reason": "…" }` → a 15-minute
+`DELETE` signs out. Operator keys live in `yz_console_key`; password sessions
+reuse the Circle `yz_circle_*` cookies. Both console cookies are **sealed**,
+not merely signed: AES-256-GCM under `YAZHI_CONSOLE_SECRET` (`v2.<iv>.<ct>.<tag>`),
+so a browser extension, XSS payload or cookie sync cannot read the API key or
+the admin token; a legacy `v1.` signed-only cookie is still accepted so a deploy
+does not sign everyone out. `YAZHI_CONSOLE_SECRET` is **required in production**
+— with none, sealing throws instead of falling back to a random per-process key.
+Elevation is `POST /api/console/session/elevate { "reason": "…" }` → a 15-minute
 `yz_console_admin` cookie; `DELETE` leaves it. Every state-changing call needs
 same-origin and `x-yazhi-csrf` matching `yz_console_csrf`. Responses never carry
-a key, a session token or an admin token. `DescribeCaller` is not on `main`
-yet, so capabilities are `platform.admin` (operator) or `tenant.member` (Circle).
+a key, a session token or an admin token. Password sign-in is rate limited per
+`(ip, email)`: five failures in a minute answer `429 rate_limited` with the wait
+in the hint (per-process, so N replicas allow up to N×5). `DescribeCaller` is not
+on `main` yet, so capabilities are `platform.admin` (operator) or `tenant.member`
+(Circle).
 
 ### Console reads
 
@@ -190,10 +205,20 @@ yet, so capabilities are `platform.admin` (operator) or `tenant.member` (Circle)
 `YazhiInsight/{GetQualityOverview, GetPipelineHealth, GetAccessInsight}`.
 `GET /api/console/insight/{quality|pipeline|access}` returns one of the three;
 an unknown view is `400 invalid_argument`. `GET /api/console/monitoring` returns
-`{ health, models }` from `YazhiSystem/{GetHealth, ListModels}`. Every route
-needs an operator session: anonymous is `401 unauthenticated`, and the insight
-roll-ups also need admin mode (`403 not_elevated`) until `DescribeCaller` lands.
-No request body carries a key; the server sends the bearer to yazhi-api only.
+`{ health, models }` from `YazhiSystem/{GetHealth, ListModels}`; monitoring's
+`health` is the full snapshot including `sovereignty` and `resources`. Every
+route needs an operator session: anonymous is `401 unauthenticated`, and the
+insight roll-ups also need admin mode (`403 not_elevated`) until
+`DescribeCaller` lands. No request body carries a key; the server sends the
+bearer to yazhi-api only. Every `/api/console/*` response, success or failure,
+is `Cache-Control: no-store` — these bodies carry key catalogs, corpus text and
+cross-tenant roll-ups.
+
+**Known gaps.** Elevation is enforced by Next.js only: yazhi-api sees the
+operator bearer, not the admin token, so its audit trail does not record admin
+mode. `verifyOperatorKey` proves the key with `YazhiIam/ListDomains`; that says
+"valid operator key", not "`platform.admin`" — `DescribeCaller` is the real
+answer and is tracked as follow-up.
 
 ### Console domains and corpus
 
@@ -203,15 +228,19 @@ returns a page of `CorpusRecord` previews plus facets; `domain` is required, `qu
 characters or fewer, `provenance` is `ok｜stub｜invalid_sha`, facets come in pairs, and
 `pageSize` is 1–500 (default 50). `GET /api/console/corpus/[domain]/[...recordId]` returns one
 record with its full `text`. All three require admin mode; unknown domain/record is `404
-not_found`. Attributes whose name contains `hash` are redacted; `provenance.sha256` is a content
-checksum and stays visible. Text is cut by grapheme (`Intl.Segmenter`), never by code unit.
+not_found`. An attribute is redacted only when `hash` is a whole name segment (`key_hash`,
+`hash`); `hashtag` and other values stay, non-strings are stringified rather than blanked.
+`provenance.sha256` is a content checksum and stays visible. The preview is **always** re-cut
+from `text` by grapheme (`Intl.Segmenter("ta")`), never by code unit — an upstream preview is
+ignored even when present, because it can split an akshara.
 
 ### Console API-key catalog
 
 `GET /api/console/keys/issuable` returns `{ domains: [{ domain, roles[] }], unavailableDomains:
 [{ domain, reason }] }` from `YazhiApiKeys/ListIssuableDomains`. Admin mode is required; anonymous
 is `401 unauthenticated` and an unelevated operator is `403 not_elevated`. The catalog carries no
-key material, hashes or Bearer tokens. Listing, creating and deactivating keys (A#5b) wait on the
+key material, hashes or Bearer tokens. A response with neither `domains` nor `unavailable_domains`
+is `502` (broken upstream), not an empty catalog — "nothing issuable" must be said, not implied. Listing, creating and deactivating keys (A#5b) wait on the
 yazhi-api `DescribeCaller` + `apikeys_handler` domain scoping landing on `main`.
 
 ### `GET /api/agents`

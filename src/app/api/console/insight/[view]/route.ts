@@ -1,19 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { getConsolePort } from "@/lib/console";
-import { ConsoleError, errorBody } from "@/lib/console/error";
+import { ConsoleError } from "@/lib/console/error";
 import { requireAdminMode, requireOperatorKey, toSessionError } from "@/lib/console/session";
+import { fail, ok } from "@/lib/console/respond";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const VIEWS = ["quality", "pipeline", "access"] as const;
 type View = (typeof VIEWS)[number];
-
-const failure = (err: unknown): NextResponse => {
-  const error = toSessionError(err);
-  console.error("[console] insight failed:", error.code);
-  return NextResponse.json({ ok: false, error: errorBody(error) }, { status: error.status });
-};
 
 /** GET /api/console/insight/{quality|pipeline|access}. */
 export async function GET(_req: NextRequest, ctx: RouteContext<"/api/console/insight/[view]">) {
@@ -31,8 +26,10 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/console/ins
         : view === "pipeline"
           ? await port.pipelineHealth(key)
           : await port.accessInsight(key);
-    return NextResponse.json({ ok: true, view, data });
+    return ok({ view, data });
   } catch (err) {
-    return failure(err);
+    const error = toSessionError(err);
+    console.error("[console] insight failed:", error.code);
+    return fail(error);
   }
 }

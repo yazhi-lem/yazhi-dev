@@ -14,10 +14,19 @@ test("toIssuable maps issuable domains and unavailable reasons", () => {
   assert.deepEqual(catalog.unavailableDomains[0], { domain: "core", reason: "CHECK constraint" });
 });
 
-test("toIssuable defaults missing arrays", () => {
-  const catalog = toIssuable({});
+test("toIssuable defaults missing arrays when the shape is present", () => {
+  const catalog = toIssuable({ domains: [] });
   assert.deepEqual(catalog.domains, []);
   assert.deepEqual(catalog.unavailableDomains, []);
+});
+
+test("toIssuable fails closed on an empty object, unlike a broken but shaped response", () => {
+  assert.throws(
+    () => toIssuable({}),
+    (err) => err instanceof ConsoleError && err.status === 502 && err.code === "internal"
+  );
+  const catalog = toIssuable({ unavailable_domains: [{ domain: "core", reason: "x" }] });
+  assert.deepEqual(catalog.domains, []);
 });
 
 test("toIssuable fails closed on a missing top-level object", () => {

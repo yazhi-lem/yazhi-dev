@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ConsoleError, errorBody, toConsoleError } from "./error.ts";
-import { toHealth } from "./normalize.ts";
+import { toHealth, toPublicHealth } from "./normalize.ts";
 
 const RAW = {
   status: "ok",
@@ -72,4 +72,16 @@ test("errorBody carries the contract and marks 429/503 retryable", () => {
   assert.deepEqual(errorBody(error), { code: "not_configured", message: "yazhi-api is not configured." });
   assert.equal(error.retryable, true);
   assert.equal(new ConsoleError(403, "forbidden", "no").retryable, false);
+});
+
+test("toPublicHealth drops resource pressure and sovereignty", () => {
+  const pub = toPublicHealth(toHealth(RAW));
+  assert.deepEqual(pub, {
+    status: "ok",
+    version: "0.3.0",
+    uptimeSeconds: 1234,
+    components: { rag: "ready", memory: "ready", orchestrator: "not_implemented", auth: "ready" },
+  });
+  assert.equal("resources" in pub, false);
+  assert.equal("sovereignty" in pub, false);
 });

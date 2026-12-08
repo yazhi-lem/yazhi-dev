@@ -104,10 +104,15 @@ const provenance = (raw: unknown): ConsoleProvenance => {
   return { sourceUrl: str(r.source_url), fetchedOn: str(r.fetched_on), sha256: str(r.sha256), isStub: bool(r.is_stub), shaValid: bool(r.sha_valid) };
 };
 const REDACTED = "•••redacted•••";
+/** `key_hash` is a credential; `hashtag` and `sha256` are not. Match a whole
+    `hash` segment only, and keep non-string values readable instead of "" . */
+const HASH_KEY = /(^|[_-])hash([_-]|$)/i;
 export function redactAttributes(raw: unknown): Record<string, string> {
   if (!rec(raw)) return {};
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(raw)) out[k] = /hash/i.test(k) ? REDACTED : str(v);
+  for (const [k, v] of Object.entries(raw)) {
+    out[k] = HASH_KEY.test(k) ? REDACTED : typeof v === "string" ? v : String(v);
+  }
   return out;
 }
 const segmenter = new Intl.Segmenter("ta", { granularity: "grapheme" });
@@ -123,7 +128,10 @@ export const graphemePreview = (text: string, max: number): string => {
 export function toRecord(raw: unknown): ConsoleCorpusRecord {
   const r = top(raw, "corpus record");
   const text = str(r.text);
-  return { domain: str(r.domain), recordId: str(r.record_id), parentId: str(r.parent_id), title: str(r.title), subtitle: str(r.subtitle), language: str(r.language), text, preview: str(r.preview) || graphemePreview(text, 240), textLength: num(r.text_length), provenance: provenance(r.provenance), attributes: redactAttributes(r.attributes) };
+  // The preview is always re-cut from `text`: an upstream preview is cut by
+  // code unit, which can split an akshara, so trusting it defeats the point.
+  const preview = text ? graphemePreview(text, 240) : str(r.preview);
+  return { domain: str(r.domain), recordId: str(r.record_id), parentId: str(r.parent_id), title: str(r.title), subtitle: str(r.subtitle), language: str(r.language), text, preview, textLength: num(r.text_length), provenance: provenance(r.provenance), attributes: redactAttributes(r.attributes) };
 }
 export function toRecords(raw: unknown): ConsoleRecordsPage {
   const r = top(raw, "corpus records");
