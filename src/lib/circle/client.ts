@@ -81,7 +81,7 @@ message CreateCircleAccountResponse {
 
 const IAM_PROTO = `
 syntax = "proto3";
-package yazhi.v1;
+package yazhi.iam.v1;
 
 service YazhiIam {
   rpc ListDomains(ListDomainsRequest) returns (ListDomainsResponse);
@@ -188,15 +188,15 @@ function getClients(): Clients {
   };
   const iamRoot = protobuf.parse(IAM_PROTO, { keepCase: true }).root;
   const iam = grpc.loadPackageDefinition(fromJSON(iamRoot.toJSON(), opts)) as unknown as {
-    yazhi: { v1: Record<string, grpc.ServiceClientConstructor> };
+    yazhi: { iam: { v1: Record<string, grpc.ServiceClientConstructor> } };
   };
   const v1 = pkg.yazhi.circle.v1;
   const creds = USE_TLS ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
   clients = {
     auth: new v1.YazhiCircle(TARGET, creds) as Clients["auth"],
     provisioning: new v1.YazhiCircleProvisioning(TARGET, creds) as Clients["provisioning"],
-    iam: new iam.yazhi.v1.YazhiIam(TARGET, creds) as Clients["iam"],
-    iamAdmin: new iam.yazhi.v1.YazhiIamAdmin(TARGET, creds) as Clients["iamAdmin"],
+    iam: new iam.yazhi.iam.v1.YazhiIam(TARGET, creds) as Clients["iam"],
+    iamAdmin: new iam.yazhi.iam.v1.YazhiIamAdmin(TARGET, creds) as Clients["iamAdmin"],
   };
   return clients;
 }
