@@ -11,12 +11,15 @@ Bubble is one system with three modes for every Yazhi surface: Bubble for the si
 - 17 component cards, each with a README; 22 screen cards from sign in to system health across all seven themes, at desktop and 390px, with offline, empty, new-secret and revoke states.
 - Sections: Console mode, Console screens, this changelog.
 
+- **Glass look** (`data-look="glass"`) in `console.css`: the same Console frosted, with lit-sphere bubbles, a glass Mission droplet, gold action, serif titles and mono labels, in the five pastels and a warm Night; High contrast stays flat.
+- Fixed: the dialog scrim turned light grey at Night; it is now a dark wash in every theme.
+
 **Changed**
 - Services take their landscape in every mode: Avai Kurinji, Guru Mullai, Nyaya Marutham, Kural Paalai, Adhan Neithal.
 - The README describes three modes.
 
 **From the Stitch export, not kept**
-- Dark liquid glass and gold as the action colour: tried on 8 Dec, then replaced by Thiṇai's look on request.
+- Dark liquid glass as the only look: replaced by Thiṇai's flat look on 8 Dec, then brought back on 9 Dec as the optional Glass look.
 - The indigo light style and its Plus Jakarta Sans / Inter type on four screens.
 - Uppercase tracked mono labels: labels are sentence case.
 - "YAZH" as a speech service: Yazh is the children's product and stays out of public screens until counsel sign-off; speech belongs to Kural.

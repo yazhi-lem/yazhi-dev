@@ -236,7 +236,7 @@ ul.yc-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direct
 .yc-pop__item:hover { background: var(--tn-tint); }
 .yc-pop__item[aria-checked="true"] { background: var(--tn-tint-strong); }
 .yc-pop__item[aria-checked="true"]::after { content: "✓"; margin-left: auto; font-weight: 800; }
-.yc-scrim { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--tn-space-4); background: color-mix(in oklab, var(--tn-ink) 45%, transparent); }
+.yc-scrim { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--tn-space-4); background: rgba(10, 12, 14, .5); }
 .yc-root .yz-confirm { width: min(42rem, 100%); max-width: none; }
 
 /* Ask Yazhi: bottom right of every page */
@@ -296,4 +296,140 @@ ul.yc-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direct
 }
 @media (prefers-reduced-motion: reduce) {
   .yc-root *, .yc-root *::before, .yc-root *::after { animation: none !important; transition: none !important; }
+}
+
+/* ==================== Console · Glass look (v1, Dec 2026) ====================
+   The same Console markup, frosted. Add data-look="glass" to the root:
+     class="yz-root yc-root" data-theme="light" data-tn="mullai" data-look="glass"
+   Panels become translucent glass over the theme's aura; bubbles become lit
+   spheres; Mission Control becomes a glass droplet; titles go serif; labels go
+   mono. The one action is gold (Mission's gold), stop stays red. Works in the
+   five pastel themes and Night (warm, gold-lit). High contrast ignores the
+   look and stays flat: glass and contrast pull against each other. */
+
+.yc-root[data-look="glass"]:not([data-tn="contrast"]) {
+  --gl-aura: var(--tn-tint-strong);
+  --gl-aura-2: color-mix(in oklab, var(--tn-mission) 18%, transparent);
+  --gl-a: rgba(255, 255, 255, .78);
+  --gl-b: rgba(255, 255, 255, .56);
+  --gl-cell: rgba(255, 255, 255, .62);
+  --gl-cell-hover: rgba(255, 255, 255, .92);
+  --gl-well: rgba(17, 19, 23, .04);
+  --gl-hair: rgba(17, 19, 23, .08);
+  --gl-hair-2: rgba(17, 19, 23, .2);
+  --gl-bevel: rgba(255, 255, 255, .95);
+  --gl-lift: 0 10px 28px -14px rgba(17, 24, 39, .14);
+  --gl-pop: 0 24px 48px -12px rgba(17, 24, 39, .22);
+  --gl-rim: color-mix(in oklab, var(--cn-tone) 30%, transparent);
+  --gl-active: color-mix(in oklab, var(--tn-tint-strong) 55%, transparent);
+  --gl-action: var(--tn-mission);
+  --gl-on-action: #fbf8f1;
+  --gl-serif: "Playfair Display", "Noto Serif Tamil", Georgia, serif;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--tn-surface);
+}
+.yc-root[data-look="glass"]:not(body) { overflow: clip; }
+.yc-root[data-look="glass"][data-theme="dark"] {
+  --tn-surface: #0d0b09;
+  --gl-aura: rgba(211, 179, 106, .16);
+  --gl-aura-2: rgba(196, 154, 56, .08);
+  --gl-a: rgba(255, 244, 222, .055);
+  --gl-b: rgba(255, 244, 222, .02);
+  --gl-cell: rgba(255, 244, 222, .045);
+  --gl-cell-hover: rgba(255, 244, 222, .09);
+  --gl-well: rgba(0, 0, 0, .3);
+  --gl-hair: rgba(255, 244, 222, .08);
+  --gl-hair-2: rgba(255, 244, 222, .18);
+  --gl-bevel: rgba(255, 244, 222, .12);
+  --gl-lift: 0 10px 30px -14px rgba(0, 0, 0, .55);
+  --gl-pop: 0 24px 52px -12px rgba(0, 0, 0, .8);
+  --gl-rim: rgba(211, 179, 106, .32);
+  --gl-active: rgba(211, 179, 106, .14);
+  --gl-on-action: #14110a;
+  --cn-tone: #d3b36a;
+}
+
+/* The aura: two soft fields of the landscape behind the glass */
+.yc-root[data-look="glass"]:not([data-tn="contrast"])::before,
+.yc-root[data-look="glass"]:not([data-tn="contrast"])::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; aspect-ratio: 1;
+}
+.yc-root[data-look="glass"]:not([data-tn="contrast"])::before { top: -18%; left: 8%; width: min(62vw, 880px); background: radial-gradient(circle, var(--gl-aura) 0%, transparent 66%); }
+.yc-root[data-look="glass"]:not([data-tn="contrast"])::after { bottom: 0; right: 4%; width: min(52vw, 740px); background: radial-gradient(circle, var(--gl-aura-2) 0%, transparent 66%); }
+
+/* Glass surfaces */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-panel, .yc-metric, .yz-nav, .yz-confirm, .yz-card, .yz-group, .yc-pop, .yc-sidekick, .yc-choice, .yz-composer) {
+  background: radial-gradient(110% 80% at 15% 0%, color-mix(in oklab, var(--gl-aura) 45%, transparent) 0%, transparent 62%),
+    linear-gradient(155deg, var(--gl-a) 0%, var(--gl-b) 60%, var(--gl-a) 100%);
+  -webkit-backdrop-filter: blur(32px) saturate(140%);
+  backdrop-filter: blur(32px) saturate(140%);
+  box-shadow: inset 0 1px 0 0 var(--gl-bevel), inset 0 0 0 1px var(--gl-hair), var(--gl-lift);
+  border-radius: 18px;
+}
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-hero { background: radial-gradient(120% 120% at 10% 0%, color-mix(in oklab, var(--gl-aura) 70%, transparent) 0%, transparent 70%), linear-gradient(155deg, var(--gl-a), var(--gl-b)); border-radius: 22px; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-nav { border-radius: 22px; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-confirm { box-shadow: inset 0 1px 0 0 var(--gl-bevel), inset 0 0 0 1px var(--gl-rim), var(--gl-pop); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-service, .yc-option, .yc-cell--edge) { background: var(--gl-cell); box-shadow: inset 0 0 0 1px var(--gl-hair); border-radius: 14px; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) a.yc-service:hover, :is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-option:hover { background: var(--gl-cell-hover); box-shadow: inset 0 0 0 1px var(--gl-rim); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-cell, .yc-code, .yc-endpoint, .yz-seg, .yc-tabs, .yz-stepper, .yz-source__quote) { background: var(--gl-well); box-shadow: inset 0 0 0 1px var(--gl-hair); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-table th { background: transparent; border-bottom: 1px solid var(--gl-hair); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-table td, .yc-table__foot, .yc-kv > div, .yc-list > li, .yz-row) { border-color: var(--gl-hair); border-top-width: 1px; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-table tbody tr:hover td { background: var(--gl-cell); }
+
+/* Rail */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-nav__item:hover { background: var(--gl-cell); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-nav__item[aria-current="page"],
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-menu a[aria-current] { background: var(--gl-active); box-shadow: inset 0 0 0 1px var(--gl-rim); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-tray__app[aria-current="true"] { background: var(--gl-active); box-shadow: inset 0 0 0 1px var(--gl-rim); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-ws { background: var(--gl-cell); box-shadow: inset 0 0 0 1px var(--gl-hair); }
+
+/* Type: serif titles, mono labels (Latin only; Tamil keeps its own face and no tracking) */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-hello, .yc-h2, .yz-card__h, .yz-group__h, .yz-nav__brand, .yc-brand) { font-family: var(--gl-serif); font-weight: 700; letter-spacing: -.005em; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-hello) { font-size: 1.875rem; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-hello small { font-family: var(--font-body); letter-spacing: 0; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-eyebrow, .yc-table th, .yc-nav__group, .yc-metric__top .yc-eyebrow) { font-family: var(--font-mono); font-size: .6875rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-hello, .yc-h2) .yc-ta,
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-nav__group:lang(ta) { font-family: var(--gl-serif); letter-spacing: 0; text-transform: none; }
+
+/* Chips: mono, tracked, a hairline in their tone */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-chip { font-family: var(--font-mono); font-size: .6875rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; min-height: 1.5rem; padding: 0 .625rem; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 28%, transparent); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-chip .yc-ta { font-family: var(--font-tamil, var(--font-body)); letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-chip[aria-pressed] { font-family: var(--font-body); font-size: .875rem; letter-spacing: 0; text-transform: none; min-height: 2.25rem; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-draft { background: var(--gl-cell); box-shadow: inset 0 0 0 1px var(--gl-hair-2); }
+
+/* Buttons: no ledge; gold leads, glass follows, red still stops */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn { margin-bottom: 0; font-family: var(--font-body); font-weight: 800; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn--tn-go { background: var(--gl-action); color: var(--gl-on-action); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 16px -8px color-mix(in oklab, var(--gl-action) 70%, transparent); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn--tn-go:hover { filter: brightness(1.08); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn--soft { background: var(--gl-cell); box-shadow: inset 0 0 0 1px var(--gl-hair-2); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn--soft:hover { background: var(--gl-cell-hover); box-shadow: inset 0 0 0 1px var(--gl-rim); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn--tn-stop { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 16px -8px rgba(200, 54, 46, .6); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-btn:active:not([disabled]) { transform: translateY(1px); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-seg__opt[aria-pressed="true"],
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-tabs [role="tab"][aria-selected="true"] { background: var(--gl-cell-hover); box-shadow: inset 0 0 0 1px var(--gl-rim); }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) :is(.yc-input, .yc-select, .yc-textarea, .yc-otp input, .yc-search) { background: var(--gl-well); box-shadow: inset 0 0 0 1px var(--gl-hair-2); }
+
+/* Bubbles become lit spheres; Mission Control becomes the glass droplet */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-bubble {
+  background: radial-gradient(circle at 34% 30%, color-mix(in oklab, var(--app, var(--tn-mullai)) 45%, #fff) 0%, var(--app, var(--tn-mullai)) 48%, color-mix(in oklab, var(--app, var(--tn-mullai)) 70%, #000) 100%);
+  box-shadow: inset 0 -2px 5px rgba(0, 0, 0, .12), inset 0 2px 3px rgba(255, 255, 255, .6), 0 4px 10px -4px rgba(0, 0, 0, .25);
+}
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-mission {
+  position: relative; border-radius: 50%;
+  background: radial-gradient(circle at 72% 78%, color-mix(in oklab, var(--gl-aura) 90%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--tn-panel) 85%, transparent) 46%, color-mix(in oklab, var(--gl-aura) 80%, rgba(255, 255, 255, .3)) 100%);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, .85), inset 0 -3px 8px color-mix(in oklab, var(--gl-aura) 90%, transparent), 0 0 0 1px rgba(255, 255, 255, .7), 0 8px 18px -6px rgba(0, 0, 0, .22);
+}
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-mission > svg > circle { fill: transparent; stroke: transparent; }
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yz-mission::before { content: ""; position: absolute; top: 9%; left: 18%; width: 26%; height: 11%; border-radius: 99px; background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .08)); transform: rotate(-32deg); pointer-events: none; }
+.yc-root[data-look="glass"][data-theme="dark"] .yz-mission { box-shadow: inset 0 2px 4px rgba(255, 255, 255, .35), inset 0 -3px 8px rgba(211, 179, 106, .45), 0 0 0 1px rgba(255, 244, 222, .25), 0 8px 18px -6px rgba(0, 0, 0, .5); }
+
+/* Breath on the welcome droplet only, and never under reduced motion */
+:is(.yc-root[data-look="glass"]:not([data-tn="contrast"])) .yc-hero .yz-mission { animation: gl-breathe 4s ease-in-out infinite; }
+@keyframes gl-breathe { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .yc-root[data-look="glass"] .yz-mission { animation: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  :is(.yc-root[data-look="glass"]) :is(.yc-panel, .yc-metric, .yz-nav, .yz-confirm, .yz-card, .yz-group, .yc-pop, .yc-sidekick, .yc-choice, .yz-composer) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--tn-panel); }
 }

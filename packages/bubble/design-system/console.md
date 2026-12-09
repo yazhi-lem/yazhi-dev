@@ -56,6 +56,19 @@ Load the tokens, then `components/bundle.css` (in the repo: `packages/bubble/sty
 - Tamil is never letter-spaced; Enter never submits while a Tamil input method composes.
 - At 390px: the rail becomes a drawer, metrics go two across, tables scroll inside their panel.
 
+## Two looks: Flat and Glass
+
+The same markup has two looks. **Flat** (the default) is Thiṇai as above. **Glass** (`data-look="glass"` on the root) frosts it:
+
+- Panels, metrics, the rail, dialogs and the sidekick become translucent glass over the landscape's aura (its pastel top left, Mission's gold bottom right). Corners 18px; rail and hero 22px.
+- Bubbles are lit spheres; Mission Control is a glass droplet that breathes on the welcome panel only.
+- Titles in Playfair Display (Tamil in Noto Serif Tamil); labels, table heads and chips in IBM Plex Mono, uppercase, tracked (Latin only).
+- The one action is gold (`tn-mission`); stop stays red; soft buttons are glass. No ledges.
+- Night (`data-theme="dark"`) turns warm and gold-lit. High contrast (`data-tn="contrast"`) ignores the look and stays flat.
+- `prefers-reduced-transparency` swaps glass for solid panels; reduced motion stops the breath.
+
+Offer it in Settings as **Look: Flat · Glass**: Flat for the apps and anything a child uses, Glass for the Console and marketing. Its preview cards live in the Yazhi Thiṇai design system ("Screens · Console glass").
+
 ## Components
 
 Surfaces, Landscapes, Button, Pill, SideNav, TopBar, Tabs, Metric, ServiceCard, Table, Code, Chart, Form, Notice, Dialog, Sidekick, Choice: each has a card under "Console · …" and a README. Everything else is Thiṇai's: AppBubble, SideNav and tray, Notice, ConfirmGate, SettingsControls, Conversation.
