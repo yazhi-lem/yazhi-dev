@@ -40,8 +40,7 @@
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
-  /* Console v3 — names only; every value resolves inside .console-root,
-     so a console utility used outside it inherits rather than leaks. */
+  /* Console v3 — names only; values resolve inside .console-root. */
   --color-console-primary: var(--console-primary);
   --color-console-on-primary: var(--console-on-primary);
   --color-console-primary-container: var(--console-primary-container);
@@ -294,9 +293,7 @@
   .tinai-scope { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ============================================================
-   YAZHI CONSOLE — base (tokens live in tokens.css; light is the default)
-   ============================================================ */
+/* ============ YAZHI CONSOLE — base (tokens in tokens.css) ============ */
 .console-root {
   color-scheme: light;
   background: var(--console-surface);
