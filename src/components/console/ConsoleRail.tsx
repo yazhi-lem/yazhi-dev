@@ -18,6 +18,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { CONSOLE_FOOTER_NAV, CONSOLE_NAV, isActiveHref, type ConsoleNavItem } from "@/lib/console/nav";
 import { useConsoleSession, type ConsoleSessionState } from "@/lib/console/session-client";
+import { ConsoleElevation } from "./ConsoleElevation";
 import { ConsoleIcon } from "./ConsoleIcon";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-primary";
@@ -93,6 +94,9 @@ function Account({ state, onSignOut, onRetry }: {
         </div>
         <button type="button" onClick={onSignOut} className={`shrink-0 rounded-console px-console-sm py-console-xs text-console-label-lg font-semibold text-console-on-surface-variant hover:bg-console-subtle ${FOCUS}`}>Sign out</button>
       </div>
+      {/* Elevation exists only for an operator: a tenant cannot enter it, so no
+          disabled control is drawn for one. */}
+      {caller.kind === "operator" ? <ConsoleElevation adminMode={caller.adminMode} /> : null}
     </div>
   );
 }
