@@ -175,11 +175,14 @@
   --console-radius-full: 9999px;
 
   /* type — Plus Jakarta Sans for Latin, Source Code Pro for keys and
-     telemetry. The font-console-* hooks come from the console layout;
-     until then they fall back to the site stacks. */
-  --console-font-sans: var(--font-console-sans, var(--font-body));
-  --console-font-mono: var(--font-console-mono, var(--font-mono));
-  --console-font-tamil: var(--font-console-tamil, var(--font-body));
+     telemetry. The font-console-latin / -code hooks come from the console
+     layout; until then they fall back to the site stacks. The hook names
+     deliberately differ from the @theme keys (--font-console-*), which map
+     back to these tokens — reusing them would make a cycle. Tamil keeps the
+     site's rounded stack (Baloo Thambi 2) until a console face is chosen. */
+  --console-font-sans: var(--font-console-latin, var(--font-body));
+  --console-font-mono: var(--font-console-code, var(--font-mono));
+  --console-font-tamil: var(--font-body);
   --console-text-display-lg: 2.25rem;
   --console-text-display-lg-sm: 1.75rem;
   --console-text-headline-lg: 1.75rem;
