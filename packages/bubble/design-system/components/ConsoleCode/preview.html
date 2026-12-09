@@ -1,0 +1,13 @@
+<!-- @dsCard group="Console · Data" height=330 width=1200 subtitle="Requests and commands, with Copy" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Console code</title><style>html,body{margin:0}body{min-height:100vh}.duo{display:grid;grid-template-columns:1fr 1fr}.duo>.yc-root{padding:24px;min-width:0}.pane{display:flex;flex-direction:column;gap:20px}</style></head>
+<body class="yz-root yc-root" data-theme="light" data-tn="kurinji">
+<div style="padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px"><figure class="yc-code"><div class="yc-code__bar"><span class="yc-eyebrow">curl</span><button class="yz-btn yz-btn--soft yz-btn--xs" type="button"><svg class="yc-ico yc-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button></div><pre><span class="c-k">curl</span> $YAZHI_API_URL/v1/chat/completions \
+  -H <span class="c-s">"Authorization: Bearer $YAZHI_API_KEY"</span> \
+  -H <span class="c-s">"Content-Type: application/json"</span> \
+  -d <span class="c-s">'{"model": "avai", "stream": true,
+       "messages": [{"role": "user", "content": "சிலப்பதிகாரம் எழுதியவர் யார்?"}]}'</span></pre></figure><figure class="yc-code"><div class="yc-code__bar"><span class="yc-eyebrow">Shell</span><button class="yz-btn yz-btn--soft yz-btn--xs" type="button"><svg class="yc-ico yc-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button></div><pre><span class="c-d"># Run the gRPC daemon (:50051) and the operator console</span>
+<span class="c-k">yz</span> serve
+<span class="c-d"># In another terminal: list its services</span>
+<span class="c-k">grpcurl</span> -plaintext localhost:50051 list</pre></figure></div>
+</body></html>

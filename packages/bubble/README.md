@@ -35,7 +35,7 @@ packages/bubble/
 │   ├── hairline/             Hairline kernel, host and the 9 figures
 │   ├── lib/                  manifest schema, runtime, starters, Yazhi agents, karupporul
 │   └── index.ts
-├── styles/                 tokens.css, bubble.css
+├── styles/                 tokens.css, bubble.css, thinai.css (v1), console.css (v1)
 ├── docs/                   the written system (start with BUBBLE-UI.md)
 └── scripts/                build-themes.mjs, build-pdfs.mjs
 ```

@@ -1,10 +1,13 @@
 Yazhi's Bubble UI: a Tamil-first interface where every app, agent and tool is a bubble, every claim carries its source, and every screen lives in one of the five Sangam tiṇai — Palai, Mullai, Kurinji, Marutham, Neytal. The base is the Sovereign Palette (Ink, Cream, Gold, Cobalt); the landscapes dress it.
 
-## Two modes
+**v1.0 · the complete UI/UX pack (Dec 2026).** One system, three modes, every Yazhi surface: the site, the apps and the console. What changed is in `changelog.md`.
+
+## Three modes
 
 - **Bubble** (everything below) is the default: Ink and Cream grounds, gold for the one action, lit-sphere bubbles, 44px targets. Use it for yazhi.dev, Avai, Open Sangam and the builder surfaces.
 - **Thiṇai mode** is Bubble made plainer for Guru, Nyaya, Kural and the children's products: pastel landscape grounds plus High contrast and Night, a green go / red stop pair instead of gold, flat bubbles always shown with their name, 56–72px targets and text from 18px, all in rem. Its tokens carry the `tn-` prefix and its classes the `yz-` prefix; a screen opts in with `data-theme="light" data-tn="<landscape>"` on its root (Night: `data-theme="dark"`). Its rules are in the Thiṇai mode section and apply only inside such a screen.
-- Shared by both: the mark and its rules, Mission Control's gold-ringed bubble, the tiṇai-to-app mapping, citations and "I don't know", ConfirmGate, draft tags, Nunito and Baloo Thambi 2, and never letter-spacing Tamil.
+- **Console mode** is Thiṇai at console density, for builders and admins: Yazhi Console's keys, credits, playground, gateway, team and audit. Thiṇai's seven themes, rail and service tray, flat named bubbles, green go and red stop and confirm gate, plus dense tables, code, metrics and charts at 48px rows. It adds `cn-` tokens and `yc-` classes on top of Thiṇai's; a screen opts in with `class="yz-root yc-root" data-theme="light" data-tn="kurinji"`. Rules: `console.md`; screens: `console-screens.md`.
+- Shared by all three: the mark and its rules, Mission Control's gold-ringed bubble, the tiṇai-to-app mapping, citations and "I don't know", ConfirmGate, draft tags, Nunito and Baloo Thambi 2, and never letter-spacing Tamil.
 
 ## Content fundamentals
 
@@ -70,6 +73,7 @@ Yazhi's Bubble UI: a Tamil-first interface where every app, agent and tool is a 
 - The bundle stylesheet carries the Tailwind v4 utilities the components use (`bg-night-2/80`, `text-ivory-dim`, `border-palai/50` …), the Bubble classes (`.tinai-scope`, `.hair`, `.hair-lo`, `.tray-ring`, `.mission-wake`) and the Google Fonts import for Playfair Display and Noto Serif Tamil (headings). Nunito, Baloo Thambi 2 (Tamil subset) and IBM Plex Mono are self-hosted from `fonts/`.
 - The component cards are static renditions of the React 19 library in `@yazhi/bubble`; build with the real components and copy their class names exactly.
 - Thiṇai mode's cards (the "Thiṇai" groups) are plain HTML with the `yz-` classes; its icons and app icons are in `assets/Icons/` and `assets/AppIcons/`.
+- Console mode's cards (the "Console" groups) add the `yc-` classes, appended to the same `bundle.css`. In code, load `packages/bubble/styles/thinai.css` then `console.css`; there every Thiṇai size token carries the `tn-` prefix (`--tn-space-4`, `--tn-radius-lg`, `--tn-tap-min`) so it never collides with Tailwind.
 
 ## Not synced
 
@@ -77,5 +81,6 @@ Yazhi's Bubble UI: a Tamil-first interface where every app, agent and tool is a 
 - **Fonts.** Body and Tamil text are Nunito and Baloo Thambi 2, matching `src/app/layout.tsx`. Playfair Display and Noto Serif Tamil (headings) load from Google Fonts in the previews; Nunito, Baloo Thambi 2 (Tamil subset) and IBM Plex Mono are in `fonts/`.
 - **Values not carried.** `--space-section` is `clamp(5rem, 12vh, 9rem)` in code (stored at its 9rem bound); per-tiṇai motion (springs, pace, settle) is described in the sections, not as tokens; the root `--palai` is `#c25b3c` while Bubble's dark value is `#d6704f` (this system uses Bubble's).
 - **Logos and written docs** live outside this package (`../../../brand-kit/logos/`, `../docs/`, `../themes/*/PERSONA.md`) and are not duplicated here.
-- **Thiṇai mode is not in code yet.** Its tokens, `yz-` classes, icons and screens come from the Yazhi Thiṇai design system, not from `@yazhi/bubble`; the React library does not implement them yet.
+- **Thiṇai and Console are stylesheets, not React yet.** `styles/thinai.css` and `styles/console.css` carry every `yz-` and `yc-` class; the React components and the console routes are not built. Rounded titles fall back to the body stack until a Latin Baloo Thambi 2 face is loaded.
+- **Thiṇai mode, before v1, was design-only.** Its tokens, `yz-` classes, icons and screens come from the Yazhi Thiṇai design system, not from `@yazhi/bubble`; the React library does not implement them yet.
 - **Not brought in.** The design PDFs, theme sheets, karupporul data, Yazhi's agent definitions and the brand-kit PDF stay in the repo (`packages/bubble/design/`, `brand-kit/`, `src/lib/`).
