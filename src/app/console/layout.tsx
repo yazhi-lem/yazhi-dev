@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
+import { CircleProvider } from "@/components/circle/CircleProvider";
 import { ConsoleShell } from "@/components/console/ConsoleShell";
 
 /** `/console` mounts its own design system: the `.console-root` scope from
@@ -13,7 +14,10 @@ import { ConsoleShell } from "@/components/console/ConsoleShell";
 
     Tamil is not loaded here: `--console-font-tamil` falls back to the site's
     rounded Baloo Thambi 2 stack, the face the specification names for Tamil
-    body text. A console Tamil face would be one line in `tokens.css`. */
+    body text. A console Tamil face would be one line in `tokens.css`.
+
+    `CircleProvider` is the session the rail's account chip and the page's
+    gate read — one `/api/circle/session` call per page tree, not one each. */
 
 const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -37,8 +41,10 @@ export const metadata: Metadata = {
 
 export default function ConsoleLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>
-      <ConsoleShell>{children}</ConsoleShell>
-    </div>
+    <CircleProvider>
+      <div className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>
+        <ConsoleShell>{children}</ConsoleShell>
+      </div>
+    </CircleProvider>
   );
 }

@@ -58,3 +58,54 @@ test("labels are sentence case and eyebrows are uppercase", () => {
   }
   assert.equal(CONSOLE_FOOTER_NAV.length, 2, "footer keeps two links");
 });
+
+/* --- M1-S2b: the drawer, the header and the signed-out states ------------- */
+
+const read = (path) => readFileSync(join(root, path), "utf8");
+/** Comments name the things this file refuses to ship ("no ₹", "no search");
+ *  only code may be scanned for them. */
+const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const drawer = code(read("src/components/console/ConsoleMobileNav.tsx"));
+const signedOut = code(read("src/components/console/ConsoleSignedOut.tsx"));
+const consoleSources = [
+  "ConsoleShell", "ConsoleRail", "ConsoleHeader", "ConsoleMobileNav", "ConsoleSignedOut",
+].map((name) => code(read(`src/components/console/${name}.tsx`)))
+  .concat(code(read("src/app/console/page.tsx")));
+
+test("the shell stays a server component", () => {
+  const shell = code(read("src/components/console/ConsoleShell.tsx"));
+  assert.doesNotMatch(shell, /^"use client"/m, "ConsoleShell must not become client");
+  assert.doesNotMatch(shell, /useState|useEffect|useCircleSession/, "drawer state belongs to ConsoleMobileNav");
+});
+
+test("the drawer is a labelled modal with a working trigger", () => {
+  const attrs = ["aria-expanded={open}", 'aria-controls={open ? "console-drawer" : undefined}',
+    'role="dialog"', 'aria-modal="true"', 'aria-label="Console navigation"'];
+  for (const attr of attrs) {
+    assert.ok(drawer.includes(attr), `drawer is missing ${attr}`);
+  }
+  assert.match(drawer, /event\.key === "Escape"/, "Escape must close the drawer");
+  assert.match(drawer, /event\.key !== "Tab"/, "the drawer must trap Tab");
+  assert.match(drawer, /style\.overflow = "hidden"/, "the drawer must lock body scroll");
+  assert.match(drawer, /trigger\.current\?\.focus\(\)/, "focus must return to the trigger");
+  assert.match(drawer, /motion-reduce:transition-none/, "the drawer must respect reduced motion");
+});
+
+test("the session is read once and never refetched by a component", () => {
+  for (const source of consoleSources) {
+    assert.doesNotMatch(source, /\bfetch\(/, "only useCircle() may call /api/circle/session");
+  }
+});
+
+test("the signed-out refusals are distinct", () => {
+  const states = ["Checking your session", "This deployment has no API connected", "You are signed out", "Session unavailable"];
+  for (const copy of states) assert.ok(signedOut.includes(copy), `missing the "${copy}" state`);
+  assert.match(signedOut, /state\.configured/, "the unconfigured deployment must not read as signed out");
+  assert.doesNotMatch(signedOut, /<form|signIn\(|onboarding/, "no inline sign-in form and no onboarding link yet");
+});
+
+test("no sample identity, and no deferred control, ships in the console", () => {
+  const all = consoleSources.join("\n");
+  const banned = ["Aarav", "Meera", "Rohan", "example.com", "₹", "50051", "Search", "⌘K", "தமிழ்", "Ask Yazhi"];
+  for (const leak of banned) assert.equal(all.includes(leak), false, `console sources must not contain ${leak}`);
+});

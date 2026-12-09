@@ -73,8 +73,19 @@ export const CONSOLE_FOOTER_NAV: readonly ConsoleNavItem[] = [
   { id: "health", label: "System health", href: "/console/health", icon: "server", ready: false },
 ];
 
-/** Every item, for tests and for the drawer's single render loop. */
+/** Every item, for tests and for the rail and drawer's single render loop. */
 export const CONSOLE_NAV_ITEMS: readonly ConsoleNavItem[] = [
   ...CONSOLE_NAV.flatMap((section) => section.items),
   ...CONSOLE_FOOTER_NAV,
 ];
+
+/** `/console` is a prefix of every other item, so it matches itself only. */
+export function isActiveHref(pathname: string, href: string): boolean {
+  if (href === "/console") return pathname === "/console" || pathname === "/console/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The current page's label, for the header breadcrumb. */
+export function labelForPath(pathname: string): string {
+  return CONSOLE_NAV_ITEMS.find((item) => isActiveHref(pathname, item.href))?.label ?? "Console";
+}
