@@ -124,12 +124,10 @@ test("Tailwind theme exposes the neutral names", () => {
   }
 });
 
-/* Console v3 tokens (yazhi_console_design_system.md): its own layer
-   inside .console-root, while :root and .bubble-root keep the site's
-   Sovereign Palette and Bubble pairs. */
+/* Console v3 tokens (yazhi_console_design_system.md): its own layer inside
+   .console-root; :root and .bubble-root keep the site's own tokens. */
 
-/** Whitespace-separated name/value pairs: a scannable table, not one
- *  assertion per line. */
+/** Whitespace-separated name/value pairs: a table, not an assertion each. */
 function pairs(text) {
   const words = text.trim().split(/\s+/);
   const map = new Map();
@@ -142,15 +140,14 @@ const CONSOLE_COLORS = pairs(`
   --console-on-primary-container #3323cc --console-secondary #7161d9 --console-on-secondary #ffffff
   --console-secondary-container #f4eeff --console-on-secondary-container #4430aa --console-tertiary #0d9488
   --console-on-tertiary #1d1d1d --console-tertiary-container #e6f7f5 --console-on-tertiary-container #005049
-  --console-blue #2563eb --console-on-blue #ffffff --console-blue-container #eef0ff
-  --console-on-blue-container #003ea8 --console-gold #c49a38 --console-on-gold #1e1600
-  --console-gold-container #ffefd4 --console-on-gold-container #5b4300 --console-success #16a34a
-  --console-on-success #272727 --console-success-container #dcfce7 --console-on-success-container #005320
-  --console-warning #f59e0b --console-on-warning #1e1600 --console-warning-container #ffefde
-  --console-on-warning-container #653e00 --console-error #dc2626 --console-on-error #ffffff
-  --console-error-container #ffedea --console-on-error-container #93000b --console-surface #f7f8fc
-  --console-on-surface #202938 --console-card #ffffff --console-on-card #202938
-  --console-subtle #f1f3f9 --console-on-subtle #4b5563 --console-banner #f4f2ff
+  --console-blue #2563eb --console-on-blue #ffffff --console-blue-container #eef0ff --console-gold #c49a38
+  --console-on-blue-container #003ea8 --console-on-gold #1e1600 --console-gold-container #ffefd4
+  --console-on-gold-container #5b4300 --console-success #16a34a --console-on-success #272727
+  --console-success-container #dcfce7 --console-on-success-container #005320 --console-warning #f59e0b
+  --console-on-warning #1e1600 --console-warning-container #ffefde --console-on-warning-container #653e00
+  --console-error #dc2626 --console-on-error #ffffff --console-error-container #ffedea --console-surface #f7f8fc
+  --console-on-error-container #93000b --console-on-surface #202938 --console-card #ffffff
+  --console-on-card #202938 --console-subtle #f1f3f9 --console-on-subtle #4b5563 --console-banner #f4f2ff
   --console-on-banner #202938 --console-on-surface-variant #6b7280 --console-outline #d1d5db
   --console-outline-variant #e5e7eb --console-banner-border #e2dfff
 `);
@@ -268,4 +265,15 @@ test("reduced motion zeroes the console durations", () => {
     "--console-motion-exit", "--console-motion-breathe"]) {
     assert.equal(reduced.get(name), "0ms", `${name} under reduced motion`);
   }
+});
+
+test("a console token and its Tailwind name cannot form a cycle", () => {
+  const refs = (value) => [...value.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]);
+  const cycles = [];
+  for (const [name, value] of consoleTokens) {
+    for (const ref of refs(value)) {
+      if (refs(theme.get(ref) ?? "").includes(name)) cycles.push(`${name} -> ${ref}`);
+    }
+  }
+  assert.deepEqual(cycles, [], "a token must not reference a name that maps back to it");
 });
