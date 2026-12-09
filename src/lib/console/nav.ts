@@ -70,7 +70,7 @@ export const CONSOLE_NAV: readonly ConsoleNavSection[] = [
 
 export const CONSOLE_FOOTER_NAV: readonly ConsoleNavItem[] = [
   { id: "docs", label: "Documentation", href: "/console/docs", icon: "glossary", ready: false },
-  { id: "health", label: "System health", href: "/console/health", icon: "server", ready: false },
+  { id: "health", label: "System health", href: "/console/health", icon: "server", ready: true },
 ];
 
 /** Every item, for tests and for the rail and drawer's single render loop. */
