@@ -48,11 +48,10 @@ gallery and the 3D zones (`src/lib/content.ts`, `src/three/materials/zones.ts`).
   loaded in `src/app/layout.tsx`. Sizes are fluid with `clamp()`. **Never letter-space Tamil.**
 - **Console tokens:** the `/console` shell owns a v3 layer scoped to `.console-root`
   (`packages/bubble/styles/tokens.css`, source `yazhi_console_design_system.md`): a 1280 px canvas, 256/72 px
-  rail, 64 px header, 24/16 px gaps and 32/20 px page padding on a 4 px unit, 44 px targets, the
-  6/8/12/16/20/full corner scale, and Plus Jakarta Sans + Source Code Pro with Baloo Thambi 2 /
-  Noto Serif Tamil for Tamil (`--console-leading-tamil` 1.75, never letter-spaced). Light is the
-  console default; dark waits for its own tokens. Nothing leaks into `:root` or `.bubble-root`, so the
-  site palette and Bubble pairs stay untouched; no glass blur, `data-thinai` or `yz-` Clear class.
+  rail, 64 px header, 24/16 px gaps and 32/20 px page padding on a 4 px unit, 44 px targets, and the
+  6/8/12/16/20/full corner scale. Plus Jakarta Sans + Source Code Pro for Latin, Baloo Thambi 2 for
+  Tamil (`--console-leading-tamil` 1.75, never letter-spaced). Light is the default; dark waits for
+  its tokens. Nothing leaks into `:root` or `.bubble-root`; no glass, `data-thinai` or `yz-` class.
 - **Accessibility:** zone colours are checked for contrast against their backgrounds (accent on dark ≈ 10:1); focus
   states are visible; motion respects user settings.
 - **Copy rule:** narrative lines must not overstate the models. The July copy ("22+ scripts uniting around one

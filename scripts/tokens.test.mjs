@@ -136,45 +136,37 @@ function pairs(text) {
 }
 
 const CONSOLE_COLORS = pairs(`
-  --console-primary #4f46e5 --console-on-primary #ffffff --console-primary-container #eef2ff
-  --console-on-primary-container #3323cc --console-secondary #7161d9 --console-on-secondary #ffffff
-  --console-secondary-container #f4eeff --console-on-secondary-container #4430aa --console-tertiary #0d9488
-  --console-on-tertiary #1d1d1d --console-tertiary-container #e6f7f5 --console-on-tertiary-container #005049
+  --console-primary #4f46e5 --console-on-primary #ffffff --console-primary-container #eef2ff --console-on-primary-container #3323cc
+  --console-secondary #7161d9 --console-on-secondary #ffffff --console-secondary-container #f4eeff --console-on-secondary-container #4430aa
+  --console-tertiary #0d9488 --console-on-tertiary #1d1d1d --console-tertiary-container #e6f7f5 --console-on-tertiary-container #005049
   --console-blue #2563eb --console-on-blue #ffffff --console-blue-container #eef0ff --console-gold #c49a38
-  --console-on-blue-container #003ea8 --console-on-gold #1e1600 --console-gold-container #ffefd4
-  --console-on-gold-container #5b4300 --console-success #16a34a --console-on-success #272727
-  --console-success-container #dcfce7 --console-on-success-container #005320 --console-warning #f59e0b
-  --console-on-warning #1e1600 --console-warning-container #ffefde --console-on-warning-container #653e00
+  --console-on-blue-container #003ea8 --console-on-gold #1e1600 --console-gold-container #ffefd4 --console-on-gold-container #5b4300
+  --console-success #16a34a --console-on-success #272727 --console-success-container #dcfce7 --console-on-success-container #005320
+  --console-warning #f59e0b --console-on-warning #1e1600 --console-warning-container #ffefde --console-on-warning-container #653e00
   --console-error #dc2626 --console-on-error #ffffff --console-error-container #ffedea --console-surface #f7f8fc
-  --console-on-error-container #93000b --console-on-surface #202938 --console-card #ffffff
-  --console-on-card #202938 --console-subtle #f1f3f9 --console-on-subtle #4b5563 --console-banner #f4f2ff
-  --console-on-banner #202938 --console-on-surface-variant #6b7280 --console-outline #d1d5db
-  --console-outline-variant #e5e7eb --console-banner-border #e2dfff
+  --console-on-error-container #93000b --console-on-surface #202938 --console-card #ffffff --console-on-card #202938
+  --console-subtle #f1f3f9 --console-on-subtle #4b5563 --console-banner #f4f2ff --console-on-banner #202938
+  --console-on-surface-variant #6b7280 --console-outline #d1d5db --console-outline-variant #e5e7eb --console-banner-border #e2dfff
 `);
 
 const CONSOLE_GEOMETRY = pairs(`
-  --console-max-w 80rem --console-rail 16rem --console-rail-collapsed 4.5rem
-  --console-header 4rem --console-page-pad 2rem --console-page-pad-sm 1.25rem
-  --console-gap-xs 0.25rem --console-gap-sm 0.5rem --console-gap-md 1rem
-  --console-gap-lg 1.5rem --console-gap-xl 2rem --console-section 2rem
-  --console-tap 2.75rem --console-radius-sm 0.375rem --console-radius 0.5rem
-  --console-radius-md 0.75rem --console-radius-lg 1rem --console-radius-xl 1.25rem
+  --console-max-w 80rem --console-rail 16rem --console-rail-collapsed 4.5rem --console-header 4rem
+  --console-page-pad 2rem --console-page-pad-sm 1.25rem --console-gap-xs 0.25rem --console-gap-sm 0.5rem
+  --console-gap-md 1rem --console-gap-lg 1.5rem --console-gap-xl 2rem --console-section 2rem
+  --console-tap 2.75rem --console-radius-sm 0.375rem --console-radius 0.5rem --console-radius-md 0.75rem
+  --console-radius-lg 1rem --console-radius-xl 1.25rem
 `);
 
-const consoleTokenBlock = block(
-  tokensCss, /^\.console-root\s*\{/m, ".console-root token block", "--console-primary"
-);
+const consoleTokenBlock = block(tokensCss, /^\.console-root\s*\{/m, "console tokens", "--console-primary");
 const consoleTokens = declarations(consoleTokenBlock);
 const consoleBase = block(bubbleCss, /^\.console-root\s*\{/m, ".console-root base rule");
-const consoleTamil = block(
-  bubbleCss, /^\.console-root \[lang="ta"\]\s*\{/m, ".console-root [lang=ta] rule"
-);
+const consoleTamil = block(bubbleCss, /^\.console-root \[lang="ta"\]\s*\{/m, "console Tamil rule");
 
 /** Comments state the rules ("no glass", "never tracked"): strip them. */
 const declarationsOnly = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** The Tailwind name a console token must be reachable through. Motion,
- *  easing and lift carry no Tailwind namespace, so they return null. */
+/** The Tailwind name a console token must be reachable through (motion,
+ *  easing and lift carry no namespace, so they return null). */
 function tailwindName(name) {
   const rest = name.slice("--console-".length);
   if (CONSOLE_COLORS.has(name)) return `--color-console-${rest}`;
@@ -202,9 +194,10 @@ test("console geometry follows the spec in rem, with a 44px target", () => {
     assert.equal(consoleTokens.get(name), value, `.console-root ${name}`);
     assert.doesNotMatch(value, /\d+px/, `${name} must be in rem, not px`);
   }
-  assert.equal(consoleTokens.get("--console-radius-full"), "9999px");
-  assert.equal(consoleTokens.get("--console-text-body-md"), "0.875rem");
-  assert.equal(consoleTokens.get("--console-leading-tamil"), "1.75");
+  for (const [name, value] of pairs(`
+    --console-radius-full 9999px --console-text-body-md 0.875rem --console-leading-tamil 1.75`)) {
+    assert.equal(consoleTokens.get(name), value, `.console-root ${name}`);
+  }
 });
 
 test("console tokens are scoped to .console-root, not :root or .bubble-root", () => {

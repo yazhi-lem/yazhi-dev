@@ -91,13 +91,10 @@
 }
 
 /* ============================================================
-   YAZHI CONSOLE — v3 token layer
-   Source of truth: yazhi_console_design_system.md. These live inside
-   .console-root, never :root, so the Sovereign Palette above and the
-   Bubble light/dark pairs in bubble.css stay untouched. The console is
-   light by default per the spec; a dark console waits for its tokens.
-   No glass (tonal surfaces and 1px hairlines only), corners on the spec
-   scale, and Tamil on --console-leading-tamil, never letter-spaced.
+   YAZHI CONSOLE — v3 token layer (yazhi_console_design_system.md).
+   Scoped to .console-root, never :root, so the Sovereign Palette above
+   and the Bubble light/dark pairs stay untouched. Light by default; no
+   glass; and Tamil on --console-leading-tamil, never letter-spaced.
    ============================================================ */
 .console-root {
   /* brand — indigo for actions and active nav; violet/teal/gold/blue for services */
@@ -174,12 +171,9 @@
   --console-radius-xl: 1.25rem;
   --console-radius-full: 9999px;
 
-  /* type — Plus Jakarta Sans for Latin, Source Code Pro for keys and
-     telemetry. The font-console-latin / -code hooks come from the console
-     layout; until then they fall back to the site stacks. The hook names
-     deliberately differ from the @theme keys (--font-console-*), which map
-     back to these tokens — reusing them would make a cycle. Tamil keeps the
-     site's rounded stack (Baloo Thambi 2) until a console face is chosen. */
+  /* type — Plus Jakarta Sans for Latin, Source Code Pro for keys. The hook
+     names differ from the @theme keys (--font-console-*) because those map
+     back here; a shared name is a cycle. Tamil keeps Baloo Thambi 2. */
   --console-font-sans: var(--font-console-latin, var(--font-body));
   --console-font-mono: var(--font-console-code, var(--font-mono));
   --console-font-tamil: var(--font-body);
