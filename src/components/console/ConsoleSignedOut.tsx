@@ -1,20 +1,21 @@
 "use client";
-/** The console's session gate: it renders its children once the Circle
-    session resolves to an account, and otherwise says exactly which state the
-    session is in.
+/** The console's session gate: it renders its children once a console session
+    resolves to a caller, and otherwise says exactly which state the session is
+    in.
 
     A page cannot know this on the server — the session lives in httpOnly
-    cookies only `/api/circle/session` may refresh — so the gate is client-side
-    and reads the one `CircleProvider` the layout mounts, not a second fetch.
+    cookies only `/api/console/session` may read or rotate — so the gate is
+    client-side and reads the one `ConsoleSessionProvider` the layout mounts,
+    not a second fetch.
 
     The refusals are deliberately distinct: "not signed in", "this deployment
     has no yazhi-api configured" and "the session call failed" are different
     problems, and one friendly notice for all three is how a backend failure
-    gets hidden. No sign-in form and no onboarding link yet — console sign-in
-    arrives with the auth slice. */
+    gets hidden. Signed out now has a destination — `/console/login`. */
 
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { useCircleSession } from "@/components/circle/CircleProvider";
+import { useConsoleSession } from "@/lib/console/session-client";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-primary";
 
@@ -35,7 +36,8 @@ function Panel({ eyebrow, title, children, action }: {
 }
 
 export function ConsoleSignedOut({ children }: { children?: ReactNode }) {
-  const { state, reload } = useCircleSession();
+  const { state, reload } = useConsoleSession();
+
   if (state.status === "signed-in") return <>{children}</>;
 
   if (state.status === "loading") {
@@ -68,9 +70,16 @@ export function ConsoleSignedOut({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <Panel eyebrow="SIGNED OUT" title="You are signed out">
-      Console sign-in arrives with the auth slice. Until then this frame is the whole console: the rail,
-      the header and this state, with no data behind them.
+    <Panel
+      eyebrow="SIGNED OUT"
+      title="You are signed out"
+      action={
+        <Link href="/console/login" className={`mt-console-xs w-fit rounded-console bg-console-primary px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-primary ${FOCUS}`}>
+          Sign in
+        </Link>
+      }
+    >
+      Sign in with your workspace account or an operator platform key to reach this page.
     </Panel>
   );
 }
