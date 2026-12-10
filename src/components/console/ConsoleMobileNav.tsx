@@ -74,7 +74,7 @@ export function ConsoleMobileNav() {
         aria-expanded={open}
         aria-controls={open ? "console-drawer" : undefined}
         onClick={() => (open ? close() : setOpenedAt(pathname))}
-        className={`inline-flex min-h-console-tap items-center rounded-console px-console-sm text-console-body-sm font-semibold text-console-on-surface-variant hover:bg-console-subtle lg:hidden ${FOCUS}`}
+        className={`inline-flex min-h-console-tap items-center rounded-console px-console-sm text-console-body-sm font-semibold text-console-on-surface-variant hover:bg-console-surface lg:hidden ${FOCUS}`}
       >
         Menu
       </button>
@@ -92,7 +92,7 @@ export function ConsoleMobileNav() {
           >
             <div className="flex min-h-console-header items-center justify-between gap-console-sm border-b border-console-outline-variant px-console-md">
               <span className="text-console-title-md font-semibold text-console-on-surface">Navigation</span>
-              <button type="button" onClick={close} className={`min-h-console-tap rounded-console px-console-sm text-console-body-sm font-semibold text-console-on-surface-variant hover:bg-console-subtle ${FOCUS}`}>
+              <button type="button" onClick={close} className={`min-h-console-tap rounded-console px-console-sm text-console-body-sm font-semibold text-console-on-surface-variant hover:bg-console-surface ${FOCUS}`}>
                 Close
               </button>
             </div>

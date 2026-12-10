@@ -23,7 +23,7 @@ export function ConsoleHeader() {
       <div className="flex items-center gap-console-sm lg:hidden">
         <LogoMark size={20} tone="currentColor" className="text-console-primary" />
         <span className="text-console-title-md font-semibold text-console-on-surface">Yazhi</span>
-        <span className="rounded-console-full bg-console-subtle px-console-sm py-console-xs font-console-mono text-console-label-sm text-console-on-surface-variant">CONSOLE</span>
+        <span className="rounded-console-full bg-console-subtle px-console-sm py-console-xs font-console-mono text-console-label-sm text-console-on-subtle">CONSOLE</span>
       </div>
 
       <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-console-sm text-console-body-sm lg:flex">

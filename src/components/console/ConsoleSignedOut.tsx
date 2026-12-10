@@ -50,7 +50,7 @@ export function ConsoleSignedOut({ children }: { children?: ReactNode }) {
         eyebrow="SESSION"
         title="Session unavailable"
         action={
-          <button type="button" onClick={() => void reload()} className={`mt-console-xs w-fit rounded-console bg-console-primary px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-primary ${FOCUS}`}>
+          <button type="button" onClick={() => void reload()} className={`mt-console-xs w-fit min-h-console-tap rounded-console bg-console-primary px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-primary ${FOCUS}`}>
             Try again
           </button>
         }
@@ -74,7 +74,7 @@ export function ConsoleSignedOut({ children }: { children?: ReactNode }) {
       eyebrow="SIGNED OUT"
       title="You are signed out"
       action={
-        <Link href="/console/login" className={`mt-console-xs w-fit rounded-console bg-console-primary px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-primary ${FOCUS}`}>
+        <Link href="/console/login" className={`mt-console-xs w-fit min-h-console-tap rounded-console bg-console-primary px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-primary ${FOCUS}`}>
           Sign in
         </Link>
       }

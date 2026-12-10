@@ -40,10 +40,10 @@ function RailItem({ item, active }: { item: ConsoleNavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-console-tap items-center gap-console-sm rounded-console px-console-sm text-console-body-sm transition-colors duration-150 ease-out ${FOCUS} ${
+      className={`flex min-h-console-tap items-center gap-console-sm rounded-console px-console-sm text-console-body-sm transition-colors duration-150 ease-out motion-reduce:transition-none ${FOCUS} ${
         active
           ? "bg-console-primary-container font-semibold text-console-on-primary-container"
-          : "text-console-on-surface-variant hover:bg-console-subtle hover:text-console-on-surface"
+          : "text-console-on-surface-variant hover:bg-console-surface hover:text-console-on-surface"
       }`}
     >
       {icon}
@@ -92,7 +92,7 @@ function Account({ state, onSignOut, onRetry }: {
           <p className={`truncate ${lead}`}>{caller.kind === "operator" ? "Platform operator" : caller.account.fullName}</p>
           <p className={`truncate ${sub}`}>{caller.kind === "operator" ? "Signed in with a platform key" : caller.account.email}</p>
         </div>
-        <button type="button" onClick={onSignOut} className={`shrink-0 rounded-console px-console-sm py-console-xs text-console-label-lg font-semibold text-console-on-surface-variant hover:bg-console-subtle ${FOCUS}`}>Sign out</button>
+        <button type="button" onClick={onSignOut} className={`shrink-0 min-h-console-tap rounded-console px-console-sm text-console-label-lg font-semibold text-console-on-surface-variant hover:bg-console-surface ${FOCUS}`}>Sign out</button>
       </div>
       {/* Elevation exists only for an operator: a tenant cannot enter it, so no
           disabled control is drawn for one. */}
@@ -151,7 +151,7 @@ export function ConsoleRail() {
       <div className="flex min-h-console-header items-center gap-console-sm border-b border-console-outline-variant px-console-md">
         <LogoMark size={22} tone="currentColor" className="text-console-primary" />
         <span className="text-console-title-lg font-semibold tracking-tight text-console-on-surface">Yazhi</span>
-        <span className="rounded-console-full bg-console-subtle px-console-sm py-console-xs font-console-mono text-console-label-sm text-console-on-surface-variant">
+        <span className="rounded-console-full bg-console-subtle px-console-sm py-console-xs font-console-mono text-console-label-sm text-console-on-subtle">
           CONSOLE
         </span>
       </div>

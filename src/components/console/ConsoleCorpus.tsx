@@ -105,7 +105,7 @@ export function ConsoleCorpus() {
                       first();
                     }}
                     className={`min-h-console-tap rounded-console px-console-md text-console-body-sm font-semibold ${FOCUS} ${
-                      item.id === domain ? "bg-console-primary-container text-console-on-primary-container" : "text-console-on-surface-variant hover:bg-console-subtle"}`}
+                      item.id === domain ? "bg-console-primary-container text-console-on-primary-container" : "text-console-on-surface-variant hover:bg-console-surface"}`}
                   >
                     {item.label}
                   </button>
@@ -135,7 +135,7 @@ export function ConsoleCorpus() {
                   <ul className="flex flex-col">
                     {page.data.rows.map((row) => (
                       <li key={row.id}>
-                        <Link href={recordHref(domain ?? "", row.id)} className={`flex min-h-console-tap flex-col gap-console-xs rounded-console px-console-sm py-console-sm hover:bg-console-subtle ${FOCUS}`}>
+                        <Link href={recordHref(domain ?? "", row.id)} className={`flex min-h-console-tap flex-col gap-console-xs rounded-console px-console-sm py-console-sm hover:bg-console-surface ${FOCUS}`}>
                         <p {...tamilProps(row.language)} className="truncate text-console-body-sm font-semibold text-console-on-surface">{row.title}</p>
                         <p className="text-console-label-md text-console-on-surface-variant">
                           {row.language} · <span className="tabular-nums">{intl.count(row.textLength)}</span> · {PROVENANCE[row.provenance]} ·{" "}
@@ -154,7 +154,7 @@ export function ConsoleCorpus() {
                       </button>
                     ) : null}
                     {token ? (
-                      <button type="button" onClick={first} className={`w-fit min-h-console-tap rounded-console px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-surface-variant hover:bg-console-subtle ${FOCUS}`}>
+                      <button type="button" onClick={first} className={`w-fit min-h-console-tap rounded-console px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-surface-variant hover:bg-console-surface ${FOCUS}`}>
                         {COPY.first}
                       </button>
                     ) : null}
