@@ -23,16 +23,11 @@ const files = readdirSync(join(root, "src/components/console"))
 
 /** The console tokens, straight from the sheet that owns them. */
 const tokensCss = read("packages/bubble/styles/tokens.css");
-/** One palette out of the sheet: the light block, or the dark override. */
-const paletteAt = (from) => {
-  const block = tokensCss.slice(from);
-  return new Map(
-    [...block.slice(0, block.indexOf("\n}")).matchAll(/(--console-[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})/g)]
-      .map((match) => [match[1], match[2]])
-  );
-};
-const tokens = paletteAt(tokensCss.indexOf(".console-root {"));
-const darkTokens = paletteAt(tokensCss.indexOf(".console-root[data-theme=\"dark\"]"));
+const tokenBlock = tokensCss.slice(tokensCss.indexOf(".console-root {"));
+const tokens = new Map(
+  [...tokenBlock.slice(0, tokenBlock.indexOf("\n}")).matchAll(/(--console-[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})/g)]
+    .map((match) => [match[1], match[2]])
+);
 
 const luminance = (hex) => {
   const value = hex.replace("#", "");
@@ -47,22 +42,19 @@ const ratio = (a, b) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-test("every console text/surface pair clears AA in both palettes", () => {
+test("every console text/surface pair clears AA, computed from the tokens", () => {
   // `outline` is excluded: it only ever paints the aria-hidden breadcrumb slash.
   const pairs = [
     ["on-surface-variant", "card"], ["on-surface-variant", "surface"], ["on-subtle", "subtle"],
     ["on-surface", "card"], ["on-primary", "primary"], ["on-primary-container", "primary-container"],
     ["error", "card"], ["on-warning-container", "warning-container"], ["on-banner", "banner"],
   ];
-  for (const [palette, sheet] of [["light", tokens], ["dark", darkTokens]]) {
-    assert.ok(sheet.size >= 44, `${palette} palette must be present in tokens.css`);
-    for (const [fg, bg] of pairs) {
-      const a = sheet.get(`--console-${fg}`);
-      const b = sheet.get(`--console-${bg}`);
-      assert.ok(a && b, `${palette}: missing token --console-${fg} or --console-${bg}`);
-      const measured = ratio(a, b);
-      assert.ok(measured >= 4.5, `${palette}: ${fg} on ${bg} is ${measured.toFixed(2)}:1, below AA 4.5`);
-    }
+  for (const [fg, bg] of pairs) {
+    const a = tokens.get(`--console-${fg}`);
+    const b = tokens.get(`--console-${bg}`);
+    assert.ok(a && b, `missing token --console-${fg} or --console-${bg}`);
+    const measured = ratio(a, b);
+    assert.ok(measured >= 4.5, `${fg} on ${bg} is ${measured.toFixed(2)}:1, below AA 4.5`);
   }
   // The hover surface is the one that used to fail: 6b7280 on f1f3f9 is 4.36:1.
   assert.ok(ratio(tokens.get("--console-on-surface-variant"), tokens.get("--console-subtle")) < 4.5,

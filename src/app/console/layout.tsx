@@ -44,9 +44,7 @@ export const metadata: Metadata = {
 export default function ConsoleLayout({ children }: { children: ReactNode }) {
   return (
     <ConsoleSessionProvider>
-      {/* data-theme is the console's own palette switch — light by default per the v3
-          specification. M4-S2 adds the toggle that flips this attribute and persists it. */}
-      <div data-theme="light" className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>{children}</div>
+      <div className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>{children}</div>
     </ConsoleSessionProvider>
   );
 }
