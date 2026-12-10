@@ -150,7 +150,7 @@ const CONSOLE_COLORS = pairs(`
 `);
 
 const CONSOLE_GEOMETRY = pairs(`
-  --console-max-w 80rem --console-rail 16rem --console-rail-collapsed 4.5rem --console-header 4rem
+  --console-max-w 90rem --console-rail 16rem --console-rail-collapsed 4.5rem --console-header 4rem
   --console-page-pad 2rem --console-page-pad-sm 1.25rem --console-gap-xs 0.25rem --console-gap-sm 0.5rem
   --console-gap-md 1rem --console-gap-lg 1.5rem --console-gap-xl 2rem --console-section 2rem
   --console-tap 2.75rem --console-radius-sm 0.375rem --console-radius 0.5rem --console-radius-md 0.75rem
@@ -269,4 +269,27 @@ test("a console token and its Tailwind name cannot form a cycle", () => {
     }
   }
   assert.deepEqual(cycles, [], "a token must not reference a name that maps back to it");
+});
+
+const consoleDarkBlock = block(
+  tokensCss, /^\.console-root\[data-theme="dark"\]\s*\{/m, "console dark palette"
+);
+const consoleDark = declarations(consoleDarkBlock);
+
+test("the dark palette mirrors every light colour token", () => {
+  const lightColours = [...consoleTokens.entries()]
+    .filter(([, value]) => /^#[0-9a-f]{6}$/.test(value))
+    .map(([name]) => name);
+  assert.equal(lightColours.length, 44, "44 colour tokens in the light palette");
+  assert.deepEqual(
+    [...consoleDark.keys()].filter((name) => !lightColours.includes(name)),
+    [],
+    "the dark block defines no token the light palette lacks"
+  );
+  for (const name of lightColours) {
+    assert.match(consoleDark.get(name) ?? "", /^#[0-9a-f]{6}$/, `dark ${name} must be a lowercase hex`);
+  }
+  assert.match(consoleDarkBlock, /color-scheme:\s*dark;/, "dark sets its own colour scheme");
+  assert.doesNotMatch(consoleDarkBlock, /blur|gradient|glass/i, "dark stays flat: no glass, no gradient");
+  assert.equal(rootTokens.has("--console-primary"), false, "the dark palette never reaches :root");
 });
