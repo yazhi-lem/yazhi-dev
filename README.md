@@ -76,6 +76,7 @@ A Next.js 16 (App Router) site with React 19, Tailwind CSS 4, and three.js throu
 | `/onboarding` | Join flow, including `?track=developer` for builders |
 | `/profile/[id]`, `/profile/edit` | Community profiles |
 | `/chat` | AI chat workspace (see below) |
+| `/console` | Yazhi Console frame: token layer, rail and shell (M1-S2a; no data yet) |
 
 ### Repository structure
 

@@ -3,8 +3,21 @@
     edge-to-edge gap equal (~6 units in this 100x100 viewBox), never
     touching. Solid fill, no gradient — the site is dark-ground
     throughout, so per the brand's color-pairing rule the mark uses its
-    reversed (cream) form via --ivory rather than Cobalt. */
-export function LogoMark({ size = 36, className = "" }: { size?: number; className?: string }) {
+    reversed (cream) form via --ivory rather than Cobalt.
+
+    `tone="currentColor"` fills from the surrounding text colour instead,
+    for light surfaces the brand pairs with Cobalt or ink — the console's
+    white cards among them, where cream would vanish. */
+export function LogoMark({
+  size = 36,
+  className = "",
+  tone = "ivory",
+}: {
+  size?: number;
+  className?: string;
+  tone?: "ivory" | "currentColor";
+}) {
+  const fill = tone === "currentColor" ? "currentColor" : "var(--ivory)";
   return (
     <svg
       width={size}
@@ -14,9 +27,9 @@ export function LogoMark({ size = 36, className = "" }: { size?: number; classNa
       aria-label="Yazhi"
       className={className}
     >
-      <circle cx="30.8" cy="30.6" r="12.3" fill="var(--ivory)" />
-      <circle cx="65.2" cy="26.9" r="16.3" fill="var(--ivory)" />
-      <circle cx="47.2" cy="67.4" r="22" fill="var(--ivory)" />
+      <circle cx="30.8" cy="30.6" r="12.3" fill={fill} />
+      <circle cx="65.2" cy="26.9" r="16.3" fill={fill} />
+      <circle cx="47.2" cy="67.4" r="22" fill={fill} />
     </svg>
   );
 }
