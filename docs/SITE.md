@@ -52,6 +52,13 @@ gallery and the 3D zones (`src/lib/content.ts`, `src/three/materials/zones.ts`).
   6/8/12/16/20/full corner scale. Plus Jakarta Sans + Source Code Pro for Latin, Baloo Thambi 2 for
   Tamil (`--console-leading-tamil` 1.75, never letter-spaced). Light is the default; dark waits for
   its tokens. Nothing leaks into `:root` or `.bubble-root`; no glass, `data-thinai` or `yz-` class.
+- **Console locale:** the console formats numbers, percentages and dates through `useConsoleIntl()`
+  (`src/lib/console/intl.ts`), keyed to the site locale — `ta` → `ta-IN`, `en` → `en-IN`, `hi` → `hi-IN`
+  — so Indian digit grouping holds and a Tamil visitor is not served host-locale dates. Tamil content
+  (record titles, bodies, attribute values) is marked with `tamilProps()` so the console's
+  `[lang="ta"]` rule supplies Baloo Thambi 2 at 1.75 leading and no letter-spacing. Console UI copy
+  stays English: reviewed Tamil lands later with `Bi` and the catalogue, and the i18n test forbids
+  Tamil code points in a component until then.
 - **Accessibility:** zone colours are checked for contrast against their backgrounds (accent on dark ≈ 10:1); focus
   states are visible; motion respects user settings.
 - **Copy rule:** narrative lines must not overstate the models. The July copy ("22+ scripts uniting around one

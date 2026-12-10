@@ -24,14 +24,6 @@ export const REFUSALS: Record<string, string> = {
   upstream_unavailable: "yazhi-api did not answer.",
 };
 
-const WHEN = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-/** A contract timestamp as local time, or nothing when it will not parse. */
-export function when(iso: string): string {
-  const at = new Date(iso);
-  return Number.isNaN(at.getTime()) ? "" : WHEN.format(at);
-}
-
 export function uptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);

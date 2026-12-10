@@ -14,12 +14,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Card, FOCUS, Figure, StatePanel, UI, when } from "@/components/console/console-ui";
+import { Card, FOCUS, Figure, StatePanel, UI } from "@/components/console/console-ui";
 import { useCorpus } from "@/lib/console/corpus";
+import { tamilProps, useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
-
-const COUNT = new Intl.NumberFormat();
-const DECIMAL = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
 const COPY = {
   eyebrow: "CORPUS",
@@ -55,6 +53,7 @@ export function ConsoleCorpus() {
   const [picked, setPicked] = useState("");
   const domain = picked || domains[0]?.id || null;
   const { summary, page, token, reload, first, next } = useCorpus(domain);
+  const intl = useConsoleIntl();
 
   const header = (
     <header className="flex flex-col gap-console-sm">
@@ -120,11 +119,11 @@ export function ConsoleCorpus() {
           <Card title={COPY.summary}>
             {summary.status === "ready" ? (
               <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-                <Figure label={COPY.score} value={DECIMAL.format(summary.data.score)} />
-                <Figure label={COPY.coverage} value={`${COUNT.format(summary.data.coveragePct)}%`} />
-                <Figure label={COPY.count} value={COUNT.format(summary.data.records)} />
-                <Figure label={COPY.validated} value={`${COUNT.format(summary.data.validatedParents)} / ${COUNT.format(summary.data.totalParents)}`} />
-                <Figure label={COPY.findings} value={COUNT.format(summary.data.findings)} />
+                <Figure label={COPY.score} value={intl.decimal(summary.data.score)} />
+                <Figure label={COPY.coverage} value={`${intl.count(summary.data.coveragePct)}%`} />
+                <Figure label={COPY.count} value={intl.count(summary.data.records)} />
+                <Figure label={COPY.validated} value={`${intl.count(summary.data.validatedParents)} / ${intl.count(summary.data.totalParents)}`} />
+                <Figure label={COPY.findings} value={intl.count(summary.data.findings)} />
               </dl>
             ) : <StatePanel state={summary} onRetry={reload} />}
           </Card>
@@ -137,18 +136,18 @@ export function ConsoleCorpus() {
                     {page.data.rows.map((row) => (
                       <li key={row.id}>
                         <Link href={recordHref(domain ?? "", row.id)} className={`flex min-h-console-tap flex-col gap-console-xs rounded-console px-console-sm py-console-sm hover:bg-console-subtle ${FOCUS}`}>
-                        <p className="truncate text-console-body-sm font-semibold text-console-on-surface">{row.title}</p>
+                        <p {...tamilProps(row.language)} className="truncate text-console-body-sm font-semibold text-console-on-surface">{row.title}</p>
                         <p className="text-console-label-md text-console-on-surface-variant">
-                          {row.language} · <span className="tabular-nums">{COUNT.format(row.textLength)}</span> · {PROVENANCE[row.provenance]} ·{" "}
-                          <span className="tabular-nums">{when(row.fetchedOn)}</span>
+                          {row.language} · <span className="tabular-nums">{intl.count(row.textLength)}</span> · {PROVENANCE[row.provenance]} ·{" "}
+                          <span className="tabular-nums">{intl.when(row.fetchedOn)}</span>
                         </p>
-                        <p lang={row.language === "ta" ? "ta" : undefined} className="line-clamp-2 text-console-body-sm text-console-on-surface-variant">{row.preview}</p>
+                        <p {...tamilProps(row.language)} className="line-clamp-2 text-console-body-sm text-console-on-surface-variant">{row.preview}</p>
                         </Link>
                       </li>
                     ))}
                   </ul>
                   <div className="flex flex-wrap items-center gap-console-sm">
-                    <p className="text-console-label-md text-console-on-surface-variant"><span className="tabular-nums">{COUNT.format(page.data.totalSize)}</span> {COPY.total}</p>
+                    <p className="text-console-label-md text-console-on-surface-variant"><span className="tabular-nums">{intl.count(page.data.totalSize)}</span> {COPY.total}</p>
                     {page.data.nextToken ? (
                       <button type="button" onClick={() => next(page.data.nextToken)} className={`w-fit min-h-console-tap rounded-console border border-console-outline px-console-md py-console-sm text-console-body-sm font-semibold text-console-on-surface ${FOCUS}`}>
                         {COPY.next}

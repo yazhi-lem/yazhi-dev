@@ -38,7 +38,7 @@ test("the preview is the server's, never a client slice", () => {
   assert.match(list, /\{row\.preview\}/, "rendered as served");
   assert.doesNotMatch(list, /\.text\.(slice|substring|substr)/, "no code-unit slicing");
   assert.doesNotMatch(hook, /\.text\b/, "the full text is not even mapped");
-  assert.match(list, /lang=\{row\.language === "ta" \? "ta" : undefined\}/, "Tamil rows carry their language");
+  assert.match(list, /tamilProps\(row\.language\)/, "Tamil rows carry their language");
 });
 
 test("pagination is bounded and token-driven", () => {
@@ -59,7 +59,7 @@ test("no table, and the list is stacked blocks", () => {
 test("domains and figures come from the read, not from literals", () => {
   assert.doesNotMatch(list, /"legal"|"education"|"language"/, "no hardcoded domain");
   assert.match(list, /insight\.data\.quality\.domains/, "the picker reads the quality view");
-  assert.match(list, /value=\{DECIMAL\.format\(summary\.data\.score\)\}/, "figures formatted from data");
+  assert.match(list, /value=\{intl\.decimal\(summary\.data\.score\)\}/, "figures formatted from data");
   assert.match(list, /aria-pressed=\{item\.id === domain\}/, "the picker is a pressed-button group");
 });
 

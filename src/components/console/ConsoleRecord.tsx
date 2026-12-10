@@ -16,10 +16,9 @@
     spinner that never resolves. */
 
 import Link from "next/link";
-import { Card, FOCUS, Figure, StatePanel, UI, when } from "@/components/console/console-ui";
+import { Card, FOCUS, Figure, StatePanel, UI } from "@/components/console/console-ui";
+import { tamilProps, useConsoleIntl } from "@/lib/console/intl";
 import { useRecord } from "@/lib/console/record";
-
-const COUNT = new Intl.NumberFormat();
 
 const COPY = {
   eyebrow: "RECORD",
@@ -45,6 +44,7 @@ const PROVENANCE = { ok: "ok", stub: "stub", invalid: "invalid" } as const;
 
 export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: string }) {
   const { elevated, record, reload } = useRecord(domain, recordId);
+  const intl = useConsoleIntl();
   const missing = !recordId;
   const state = missing
     ? ({ status: "error", code: "not_found", message: COPY.missing } as const)
@@ -58,8 +58,8 @@ export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: 
       </Link>
       <div className="flex flex-col gap-console-xs">
         <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
-        <h1 className="text-console-headline-md font-bold text-console-on-surface">{detail ? detail.title : COPY.record}</h1>
-        {detail?.subtitle ? <p className="max-w-prose text-console-body-md text-console-on-surface-variant">{detail.subtitle}</p> : null}
+        <h1 {...tamilProps(detail?.language ?? "")} className="text-console-headline-md font-bold text-console-on-surface">{detail ? detail.title : COPY.record}</h1>
+        {detail?.subtitle ? <p {...tamilProps(detail.language)} className="max-w-prose text-console-body-md text-console-on-surface-variant">{detail.subtitle}</p> : null}
       </div>
     </header>
   );
@@ -87,9 +87,9 @@ export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: 
           <Card title={COPY.record}>
             <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
               <Figure label={COPY.language} value={detail.language} />
-              <Figure label={COPY.length} value={COUNT.format(detail.textLength)} />
+              <Figure label={COPY.length} value={intl.count(detail.textLength)} />
               <Figure label={COPY.status} value={PROVENANCE[detail.status]} />
-              <Figure label={COPY.fetched} value={when(detail.fetchedOn) || COPY.notReported} />
+              <Figure label={COPY.fetched} value={intl.when(detail.fetchedOn) || COPY.notReported} />
             </dl>
           </Card>
 
@@ -112,7 +112,7 @@ export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: 
                 {detail.attributes.map((attribute) => (
                   <div key={attribute.key} className="flex flex-col gap-console-xs border-t border-console-outline-variant py-console-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-console-sm">
                     <dt className="truncate font-console-mono text-console-label-md text-console-on-surface-variant">{attribute.key}</dt>
-                    <dd className="break-words text-console-body-sm text-console-on-surface">{attribute.value}</dd>
+                    <dd {...tamilProps(detail.language)} className="break-words text-console-body-sm text-console-on-surface">{attribute.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -123,7 +123,7 @@ export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: 
 
           <Card title={COPY.text}>
             {detail.text ? (
-              <p lang={detail.language === "ta" ? "ta" : undefined} className="whitespace-pre-wrap break-words text-console-body-md text-console-on-surface">
+              <p {...tamilProps(detail.language)} className="whitespace-pre-wrap break-words text-console-body-md text-console-on-surface">
                 {detail.text}
               </p>
             ) : (

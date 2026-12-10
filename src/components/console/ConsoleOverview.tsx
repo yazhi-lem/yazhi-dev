@@ -15,12 +15,9 @@
     Copy sits in one map so a Tamil pass is mechanical, numbers and dates go
     through Intl, metrics are tabular, and nothing is letter-spaced. */
 
-import { Card, Figure, FOCUS, Row, StatePanel, UI, when, uptime } from "@/components/console/console-ui";
+import { Card, Figure, FOCUS, Row, StatePanel, UI, uptime } from "@/components/console/console-ui";
+import { useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
-
-const COUNT = new Intl.NumberFormat();
-const DECIMAL = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const PERCENT = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 });
 
 const COPY = {
   eyebrow: "OVERVIEW",
@@ -45,6 +42,7 @@ const COPY = {
 
 export function ConsoleOverview() {
   const { operator, monitoring, insight, reload } = useConsoleReads();
+  const intl = useConsoleIntl();
   const header = (
     <header className="flex flex-col gap-console-xs">
       <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
@@ -77,9 +75,9 @@ export function ConsoleOverview() {
             <Figure label={COPY.status} value={health.status} />
             <Figure label={COPY.version} value={health.version} />
             <Figure label={COPY.uptime} value={uptime(health.uptimeSeconds)} />
-            <Figure label={COPY.gpu} value={`${COUNT.format(health.gpuPct)}%`} />
-            <Figure label={COPY.memory} value={`${COUNT.format(health.memoryUsedMb)} MB`} />
-            <Figure label={COPY.externalCalls} value={COUNT.format(health.externalCalls)} />
+            <Figure label={COPY.gpu} value={`${intl.count(health.gpuPct)}%`} />
+            <Figure label={COPY.memory} value={`${intl.count(health.memoryUsedMb)} MB`} />
+            <Figure label={COPY.externalCalls} value={intl.count(health.externalCalls)} />
             <Figure label={COPY.residency} value={health.dataResidency} />
             <Figure label={COPY.inference} value={health.inferenceLocal ? COPY.local : COPY.remote} />
           </dl>
@@ -97,28 +95,28 @@ export function ConsoleOverview() {
         ) : quality && pipeline && access ? (
           <div className="flex flex-col gap-console-lg">
             <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-              <Figure label={COPY.qualityScore} value={DECIMAL.format(quality.score)} />
-              <Figure label={COPY.records} value={COUNT.format(quality.totalRecords)} />
-              <Figure label={COPY.errors} value={COUNT.format(quality.totalErrors)} />
-              <Figure label={COPY.warnings} value={COUNT.format(quality.totalWarnings)} />
+              <Figure label={COPY.qualityScore} value={intl.decimal(quality.score)} />
+              <Figure label={COPY.records} value={intl.count(quality.totalRecords)} />
+              <Figure label={COPY.errors} value={intl.count(quality.totalErrors)} />
+              <Figure label={COPY.warnings} value={intl.count(quality.totalWarnings)} />
             </dl>
             {quality.domains.length > 0 ? (
               <dl className="flex flex-col">
                 {quality.domains.map((domain) => (
-                  <Row key={domain.label} label={domain.label} value={`${DECIMAL.format(domain.score)} · ${COUNT.format(domain.coveragePct)}% · ${COUNT.format(domain.records)}`} />
+                  <Row key={domain.label} label={domain.label} value={`${intl.decimal(domain.score)} · ${intl.count(domain.coveragePct)}% · ${intl.count(domain.records)}`} />
                 ))}
               </dl>
             ) : null}
             <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-              <Figure label={COPY.failures} value={COUNT.format(pipeline.totalFailures)} />
-              <Figure label={COPY.unparsed} value={COUNT.format(pipeline.unparsedLines)} />
-              <Figure label={COPY.stuck} value={COUNT.format(pipeline.stuck)} />
-              <Figure label={COPY.keysActive} value={`${COUNT.format(access.keys.active)} / ${COUNT.format(access.keys.total)}`} />
-              <Figure label={COPY.sessionsLive} value={`${COUNT.format(access.sessions.live)} / ${COUNT.format(access.sessions.total)}`} />
-              <Figure label={COPY.auditEvents} value={COUNT.format(access.audit.total)} />
-              <Figure label={COPY.auditErrors} value={PERCENT.format(access.audit.errorRate)} />
+              <Figure label={COPY.failures} value={intl.count(pipeline.totalFailures)} />
+              <Figure label={COPY.unparsed} value={intl.count(pipeline.unparsedLines)} />
+              <Figure label={COPY.stuck} value={intl.count(pipeline.stuck)} />
+              <Figure label={COPY.keysActive} value={`${intl.count(access.keys.active)} / ${intl.count(access.keys.total)}`} />
+              <Figure label={COPY.sessionsLive} value={`${intl.count(access.sessions.live)} / ${intl.count(access.sessions.total)}`} />
+              <Figure label={COPY.auditEvents} value={intl.count(access.audit.total)} />
+              <Figure label={COPY.auditErrors} value={intl.percent(access.audit.errorRate)} />
             </dl>
-            <p className="text-console-label-md text-console-on-surface-variant">{when(quality.generatedAt)} · {access.note}</p>
+            <p className="text-console-label-md text-console-on-surface-variant">{intl.when(quality.generatedAt)} · {access.note}</p>
           </div>
         ) : <StatePanel state={insight} onRetry={reload} />}
       </Card>

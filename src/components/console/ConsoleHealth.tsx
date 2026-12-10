@@ -12,10 +12,9 @@
     Every value comes from a mapped field. Nothing is defaulted to a plausible
     percentage or an invented version. */
 
-import { Card, Figure, FOCUS, Row, StatePanel, when, uptime } from "@/components/console/console-ui";
+import { Card, Figure, FOCUS, Row, StatePanel, uptime } from "@/components/console/console-ui";
+import { useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
-
-const COUNT = new Intl.NumberFormat();
 
 const COPY = {
   eyebrow: "SYSTEM",
@@ -45,6 +44,7 @@ const COPY = {
 
 export function ConsoleHealth() {
   const { operator, monitoring, reload } = useConsoleReads();
+  const intl = useConsoleIntl();
   const header = (
     <header className="flex flex-col gap-console-sm">
       <div className="flex flex-col gap-console-xs">
@@ -83,8 +83,8 @@ export function ConsoleHealth() {
             <Figure label={COPY.status} value={health.status} />
             <Figure label={COPY.version} value={health.version} />
             <Figure label={COPY.uptime} value={uptime(health.uptimeSeconds)} />
-            <Figure label={COPY.memory} value={`${COUNT.format(health.memoryUsedMb)} MB`} />
-            <Figure label={COPY.gpu} value={`${COUNT.format(health.gpuPct)}% · ${health.gpuAvailable ? COPY.available : COPY.unavailable}`} />
+            <Figure label={COPY.memory} value={`${intl.count(health.memoryUsedMb)} MB`} />
+            <Figure label={COPY.gpu} value={`${intl.count(health.gpuPct)}% · ${health.gpuAvailable ? COPY.available : COPY.unavailable}`} />
           </dl>
         ) : <StatePanel state={monitoring} onRetry={reload} />}
       </Card>
@@ -92,10 +92,10 @@ export function ConsoleHealth() {
       <Card title={COPY.sovereignty}>
         {health ? (
           <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-            <Figure label={COPY.externalCalls} value={COUNT.format(health.externalCalls)} />
+            <Figure label={COPY.externalCalls} value={intl.count(health.externalCalls)} />
             <Figure label={COPY.inference} value={health.inferenceLocal ? COPY.local : COPY.remote} />
             <Figure label={COPY.residency} value={health.dataResidency} />
-            <Figure label={COPY.lastAudit} value={when(health.lastAuditTs) || COPY.notReported} />
+            <Figure label={COPY.lastAudit} value={intl.when(health.lastAuditTs) || COPY.notReported} />
           </dl>
         ) : <StatePanel state={monitoring} onRetry={reload} />}
       </Card>
