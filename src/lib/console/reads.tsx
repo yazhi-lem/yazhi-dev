@@ -18,7 +18,8 @@ export type ReadState<T> =
 
 export interface ConsoleHealthView {
   status: string; version: string; uptimeSeconds: number; externalCalls: number;
-  inferenceLocal: boolean; dataResidency: string; gpuPct: number; gpuAvailable: boolean; memoryUsedMb: number;
+  inferenceLocal: boolean; dataResidency: string; lastAuditTs: string;
+  gpuPct: number; gpuAvailable: boolean; memoryUsedMb: number;
   components: { label: string; state: string }[];
 }
 export interface ConsoleQualityView {
@@ -34,7 +35,8 @@ export interface ConsoleAccessView {
   audit: { total: number; errorRate: number };
   note: string;
 }
-export interface ConsoleMonitoringView { health: ConsoleHealthView }
+export interface ConsoleModelsView { note: string; workers: { name: string; model: string }[] }
+export interface ConsoleMonitoringView { health: ConsoleHealthView; models: ConsoleModelsView }
 export interface ConsoleOverviewView { quality: ConsoleQualityView; pipeline: ConsolePipelineView; access: ConsoleAccessView }
 
 type Wire = Record<string, unknown>;
@@ -50,9 +52,18 @@ const toHealth = (raw: unknown): ConsoleHealthView => {
   return {
     status: str(health.status), version: str(health.version), uptimeSeconds: num(health.uptimeSeconds),
     externalCalls: num(sovereignty.externalCalls), inferenceLocal: bool(sovereignty.inferenceLocal),
-    dataResidency: str(sovereignty.dataResidency), gpuPct: num(resources.gpuPct),
+    dataResidency: str(sovereignty.dataResidency), lastAuditTs: str(sovereignty.lastAuditTs),
+    gpuPct: num(resources.gpuPct),
     gpuAvailable: bool(resources.gpuAvailable), memoryUsedMb: num(resources.memoryUsedMb),
     components: Object.entries(obj(health.components)).map(([label, state]) => ({ label, state: str(state) })),
+  };
+};
+
+const toModels = (raw: unknown): ConsoleModelsView => {
+  const models = obj(raw);
+  return {
+    note: str(models.note),
+    workers: Object.entries(obj(models.workers)).map(([name, model]) => ({ name, model: str(model) })),
   };
 };
 
@@ -117,9 +128,10 @@ export function useConsoleReads() {
 
   useEffect(() => {
     if (!operator) return;
-    void (async () => setMonitoring(
-      await read("/api/console/monitoring", (body) => ({ health: toHealth(obj(body.monitoring).health) }))
-    ))();
+    void (async () => setMonitoring(await read("/api/console/monitoring", (body) => {
+      const found = obj(body.monitoring);
+      return { health: toHealth(found.health), models: toModels(found.models) };
+    })))();
   }, [operator, attempt]);
 
   useEffect(() => {
