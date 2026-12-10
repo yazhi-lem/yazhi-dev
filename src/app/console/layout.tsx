@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
-import { CircleProvider } from "@/components/circle/CircleProvider";
-import { ConsoleShell } from "@/components/console/ConsoleShell";
+import { ConsoleSessionProvider } from "@/lib/console/session-client";
 
 /** `/console` mounts its own design system: the `.console-root` scope from
     `packages/bubble/styles/tokens.css`, plus the two faces that layer asks
@@ -16,8 +15,11 @@ import { ConsoleShell } from "@/components/console/ConsoleShell";
     rounded Baloo Thambi 2 stack, the face the specification names for Tamil
     body text. A console Tamil face would be one line in `tokens.css`.
 
-    `CircleProvider` is the session the rail's account chip and the page's
-    gate read — one `/api/circle/session` call per page tree, not one each. */
+    `ConsoleSessionProvider` is the console's own session (`/api/console/*`,
+    which knows operator keys, CSRF and admin mode). The site keeps `useCircle`
+    for everything outside `/console`; the console no longer borrows it. The
+    shell itself is mounted by the `(shell)` group below, so `/console/login`
+    can render without a rail. */
 
 const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -41,10 +43,8 @@ export const metadata: Metadata = {
 
 export default function ConsoleLayout({ children }: { children: ReactNode }) {
   return (
-    <CircleProvider>
-      <div className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>
-        <ConsoleShell>{children}</ConsoleShell>
-      </div>
-    </CircleProvider>
+    <ConsoleSessionProvider>
+      <div className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>{children}</div>
+    </ConsoleSessionProvider>
   );
 }

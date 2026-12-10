@@ -1,20 +1,23 @@
 "use client";
-/** The console rail: brand, the three navigation groups, the footer links and
-    the account chip. `ConsoleNavBody` is exported because the mobile drawer
-    renders the same body — one navigation, two containers.
+/** The console rail: brand, the three navigation groups, the footer links, the
+    account chip and — for an operator — admin mode. `ConsoleNavBody` is
+    exported because the mobile drawer renders the same body: one navigation,
+    two containers.
 
     An item with no page yet is text, not a link: it keeps its label and icon
-    and says "Soon", so nothing here can 404. Search, the language toggle and
-    the workspace switcher are deliberately absent until the slices that wire
-    them (M1-S3 / M3-S1); the account carries no workspace name yet, only a
-    company id, so the chip shows the person and not an invented workspace. */
+    and says "Soon", so nothing here can 404. Search and the language toggle
+    stay absent until the slices that wire them (M1-S4 / M3-S1).
+
+    Signing out is one round trip: `DELETE /api/console/session` (CSRF header
+    included by the session client) and then the sign-in route with the
+    `signedOut` flag, so the screen that says "you have been signed out" is the
+    one that can sign you back in. */
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LogoMark } from "@/components/ui/LogoMark";
-import { useCircleSession } from "@/components/circle/CircleProvider";
-import type { CircleState } from "@/lib/circle/useCircle";
 import { CONSOLE_FOOTER_NAV, CONSOLE_NAV, isActiveHref, type ConsoleNavItem } from "@/lib/console/nav";
+import { useConsoleSession, type ConsoleSessionState } from "@/lib/console/session-client";
 import { ConsoleIcon } from "./ConsoleIcon";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-primary";
@@ -49,45 +52,47 @@ function RailItem({ item, active }: { item: ConsoleNavItem; active: boolean }) {
 }
 
 /** Who is signed in, or why nobody is. Never a placeholder name. */
-function Account({
-  state,
-  signOut,
-  reload,
-}: {
-  state: CircleState;
-  signOut: () => Promise<void>;
-  reload: () => Promise<void>;
+function Account({ state, onSignOut, onRetry }: {
+  state: ConsoleSessionState;
+  onSignOut: () => void;
+  onRetry: () => void;
 }) {
-  if (state.status === "loading") {
-    return <p className="px-console-sm py-console-sm text-console-body-sm text-console-on-surface-variant">Checking session…</p>;
-  }
+  const note = "flex flex-col gap-console-xs px-console-sm py-console-sm";
+  const lead = "text-console-body-sm font-semibold text-console-on-surface";
+  const sub = "text-console-label-md text-console-on-surface-variant";
+
+  if (state.status === "loading") return <p className={`${note} ${sub}`}>Checking session…</p>;
 
   if (state.status === "error") {
     return (
-      <div className="flex flex-col gap-console-xs px-console-sm py-console-sm">
-        <p className="text-console-body-sm font-semibold text-console-on-surface">Session unavailable</p>
-        <p className="text-console-label-md text-console-on-surface-variant">{state.message}</p>
-        <button type="button" onClick={() => void reload()} className={`flex min-h-console-tap items-center rounded-console px-console-sm text-console-body-sm font-semibold text-console-primary ${FOCUS}`}>Retry</button>
+      <div className={note}>
+        <p className={lead}>Session unavailable</p>
+        <p className={sub}>{state.message}</p>
+        <button type="button" onClick={onRetry} className={`flex min-h-console-tap items-center rounded-console text-console-body-sm font-semibold text-console-primary ${FOCUS}`}>Retry</button>
       </div>
     );
   }
 
   if (state.status === "signed-out") {
     return (
-      <div className="flex flex-col gap-console-xs px-console-sm py-console-sm">
-        <p className="text-console-body-sm font-semibold text-console-on-surface">Not signed in</p>
-        <p className="text-console-label-md text-console-on-surface-variant">Console sign-in arrives with the auth slice.</p>
+      <div className={note}>
+        <p className={lead}>Not signed in</p>
+        <p className={sub}>{state.configured ? "Sign in to reach your workspace." : "No yazhi-api is configured for this build."}</p>
+        <Link href="/console/login" className={`flex min-h-console-tap items-center rounded-console text-console-body-sm font-semibold text-console-primary ${FOCUS}`}>Sign in</Link>
       </div>
     );
   }
 
+  const { caller } = state;
   return (
-    <div className="mt-console-sm flex items-center justify-between gap-console-sm border-t border-console-outline-variant px-console-sm pt-console-sm">
-      <div className="min-w-0">
-        <p className="truncate text-console-body-sm font-semibold text-console-on-surface">{state.account.fullName}</p>
-        <p className="truncate text-console-label-md text-console-on-surface-variant">{state.account.email}</p>
+    <div className="mt-console-sm flex flex-col gap-console-sm border-t border-console-outline-variant px-console-sm pt-console-sm">
+      <div className="flex items-center justify-between gap-console-sm">
+        <div className="min-w-0">
+          <p className={`truncate ${lead}`}>{caller.kind === "operator" ? "Platform operator" : caller.account.fullName}</p>
+          <p className={`truncate ${sub}`}>{caller.kind === "operator" ? "Signed in with a platform key" : caller.account.email}</p>
+        </div>
+        <button type="button" onClick={onSignOut} className={`shrink-0 rounded-console px-console-sm py-console-xs text-console-label-lg font-semibold text-console-on-surface-variant hover:bg-console-subtle ${FOCUS}`}>Sign out</button>
       </div>
-      <button type="button" onClick={() => void signOut()} className={`shrink-0 rounded-console px-console-sm py-console-xs text-console-label-lg font-semibold text-console-on-surface-variant hover:bg-console-subtle ${FOCUS}`}>Sign out</button>
     </div>
   );
 }
@@ -96,7 +101,16 @@ function Account({
     containers so the rail and the drawer cannot drift apart. */
 export function ConsoleNavBody() {
   const pathname = usePathname();
-  const { state, signOut, reload } = useCircleSession();
+  const router = useRouter();
+  const { state, signOut, reload } = useConsoleSession();
+
+  async function leave() {
+    try {
+      await signOut();
+    } finally {
+      router.push("/console/login?signedOut=1");
+    }
+  }
 
   return (
     <>
@@ -121,7 +135,7 @@ export function ConsoleNavBody() {
         {CONSOLE_FOOTER_NAV.map((item) => (
           <RailItem key={item.id} item={item} active={isActiveHref(pathname, item.href)} />
         ))}
-        <Account state={state} signOut={signOut} reload={reload} />
+        <Account state={state} onSignOut={() => void leave()} onRetry={() => void reload()} />
       </div>
     </>
   );

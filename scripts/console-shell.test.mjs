@@ -10,7 +10,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONSOLE_FOOTER_NAV, CONSOLE_NAV, CONSOLE_NAV_ITEMS } from "../src/lib/console/nav.ts";
@@ -18,13 +18,27 @@ import { CONSOLE_FOOTER_NAV, CONSOLE_NAV, CONSOLE_NAV_ITEMS } from "../src/lib/c
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const iconSource = readFileSync(join(root, "src/components/console/ConsoleIcon.tsx"), "utf8");
 
-/** `/console` → src/app/console/page.tsx, `/console/keys` → …/keys/page.tsx */
+/** Every `page.tsx` under the console route, with groups like `(shell)` removed
+ *  so a route group moving the shell cannot silently break this check. */
+const CONSOLE_PAGES = (function walk(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? walk(join(dir, entry.name))
+      : entry.name === "page.tsx" ? [join(dir, entry.name)] : []
+  );
+})(join(root, "src/app/console"));
+
 function pageFile(href) {
-  return join(root, "src/app", href.replace(/^\//, ""), "page.tsx");
+  const slug = href.replace(/^\/console\/?/, "").replace(/\/$/, "");
+  return CONSOLE_PAGES.find((page) => {
+    const route = page.slice(join(root, "src/app/console").length).replace(/\/page\.tsx$/, "")
+      .split("/").filter((seg) => seg && !seg.startsWith("(")).join("/");
+    return route === slug;
+  });
 }
 
 test("a ready rail item always has a page", () => {
-  const dead = CONSOLE_NAV_ITEMS.filter((item) => item.ready && !existsSync(pageFile(item.href)));
+  const dead = CONSOLE_NAV_ITEMS.filter((item) => item.ready && !pageFile(item.href));
   assert.deepEqual(dead.map((item) => item.href), [], "ready items must resolve to a page.tsx");
 });
 
@@ -70,7 +84,7 @@ const signedOut = code(read("src/components/console/ConsoleSignedOut.tsx"));
 const consoleSources = [
   "ConsoleShell", "ConsoleRail", "ConsoleHeader", "ConsoleMobileNav", "ConsoleSignedOut",
 ].map((name) => code(read(`src/components/console/${name}.tsx`)))
-  .concat(code(read("src/app/console/page.tsx")));
+  .concat(code(read("src/app/console/(shell)/page.tsx")));
 
 test("the shell stays a server component", () => {
   const shell = code(read("src/components/console/ConsoleShell.tsx"));
