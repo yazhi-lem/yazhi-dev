@@ -19,15 +19,15 @@
     this file is the built-in half of the tray, so the host works with the
     registry down, empty or offline. */
 
-import { effectiveSystemPrompt, PAGE_TEMPLATES, STARTER_BUBBLES, type BubbleManifest, type ThinaiKey } from "@yazhi/bubble";
+import { effectiveSystemPrompt, STARTER_BUBBLES, type BubbleManifest, type ThinaiKey } from "@yazhi/bubble";
 import { WORKSPACES } from "@yazhi/apps/meta";
 
-export type AppBubbleKind = "agent" | "workspace" | "template" | "demo";
+export type AppBubbleKind = "agent" | "workspace" | "demo";
 
 /** How a selection behaves: `link` changes the route (`/app?ws=guru`), `run`
     stays on the canvas with a live composer, `none` is a screen with no
     agent behind it (a page template's sample preview). */
-export type AppBubbleAction = "link" | "run" | "none";
+export type AppBubbleAction = "link" | "run";
 
 export interface SeedTurn {
   role: "user" | "assistant";
@@ -42,7 +42,7 @@ export interface AppBubble {
   name: string;
   /** Tamil display name — a draft until a native speaker reviews it */
   taName?: string;
-  /** accent as a CSS colour (a token `var(--mullai)` or `#rrggbb`) */
+  /** accent as a CSS colour (`#rrggbb`; resolves inside any Bubble root) */
   accent: string;
   /** how much room the bubble asks for in the tray */
   size: "s" | "m" | "l";
@@ -65,8 +65,6 @@ export interface AppBubble {
   starters?: string[];
   /** `agent` only: the system prompt, shown behind a disclosure */
   promptPreview?: string;
-  /** `template` only: the library's template slug */
-  template?: string;
   /** `demo` only: the workspace whose real screen runs the demo */
   workspace?: string;
   /** `demo` only: the workspace view that holds the demo */
@@ -78,27 +76,6 @@ const TINAI_BY_WORKSPACE: Record<string, ThinaiKey> = {
   nyaya: "marutham",
   kural: "palai",
   kadai: "neytal",
-};
-
-const TINAI_BY_TEMPLATE: Record<string, ThinaiKey> = {
-  avai: "kurinji",
-  nyaya: "marutham",
-  kural: "palai",
-  guru: "mullai",
-  kadai: "neytal",
-  "open-sangam": "neytal",
-  "yazh-parent": "neytal",
-};
-
-/** Tamil display names for the page templates (drafts, as in the library). */
-const TEMPLATE_TA: Record<string, string> = {
-  avai: "அவை",
-  nyaya: "நியாயம்",
-  kural: "குறள் மேசை",
-  guru: "குரு",
-  kadai: "கடை",
-  "open-sangam": "திறந்த சங்கம்",
-  "yazh-parent": "யாழ் — பெற்றோருக்கு",
 };
 
 /** Starter questions per agent bubble, from its own prompt — the builder's
@@ -169,25 +146,6 @@ function fromWorkspace(meta: (typeof WORKSPACES)[number]): AppBubble {
   };
 }
 
-function fromTemplate(t: (typeof PAGE_TEMPLATES)[number]): AppBubble {
-  return {
-    slug: `tpl.${t.slug}`,
-    kind: "template",
-    name: t.app.name,
-    taName: TEMPLATE_TA[t.slug] ?? t.app.taName,
-    accent: t.app.accent,
-    // yazh-parent is the narrowest screen in the library; Avai gets the most
-    // room because it is the first surface a person meets
-    size: t.slug === "yazh-parent" ? "s" : t.slug === "avai" ? "l" : "m",
-    tinai: TINAI_BY_TEMPLATE[t.slug] ?? "kurinji",
-    languages: ["ta", "en"],
-    summary: t.summary,
-    // a template is a preview of a page, not an agent: no composer of its own
-    action: "none",
-    template: t.slug,
-  };
-}
-
 /** Live demos: real, working screens — not previews of a page shape.
 
     A demo bubble stays inside the host (`?ws=<workspace>&view=<view>`), so the
@@ -199,7 +157,7 @@ export const DEMO_BUBBLES: AppBubble[] = [
     kind: "demo",
     name: "Guru — live demo",
     taName: "குரு — நேரடி டெமோ",
-    accent: "var(--mullai)",
+    accent: "#4f9d6b",
     size: "l",
     tinai: "mullai",
     languages: ["ta", "en"],
@@ -222,7 +180,6 @@ export const APP_BUBBLES: AppBubble[] = [
   ...DEMO_BUBBLES,
   ...STARTER_BUBBLES.map(fromAgent),
   ...WORKSPACES.map(fromWorkspace),
-  ...PAGE_TEMPLATES.map(fromTemplate),
 ];
 
 export const APP_BUBBLE_BY_SLUG: Record<string, AppBubble> = Object.fromEntries(APP_BUBBLES.map((b) => [b.slug, b]));
@@ -246,8 +203,6 @@ export function bubbleFor(slug: string | null | undefined): AppBubble {
   if (direct) return direct;
   const byWorkspace = APP_BUBBLES.find((b) => b.kind === "workspace" && workspaceFor(b.slug)?.id === slug);
   if (byWorkspace) return byWorkspace;
-  const byTemplate = APP_BUBBLES.find((b) => b.kind === "template" && b.template === slug);
-  if (byTemplate) return byTemplate;
   return APP_BUBBLE_BY_SLUG[DEFAULT_BUBBLE_SLUG];
 }
 

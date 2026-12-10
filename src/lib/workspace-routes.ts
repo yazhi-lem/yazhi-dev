@@ -14,8 +14,8 @@ export function viewMetadata(id: string) {
     const p = params ? await params : {};
     const v = w.views.find((x) => x.id === p.view) ?? w.views[0];
     return {
-      title: `${v.label.ta} · ${v.label.en} — ${w.taName} ${w.name} · Yazhi`,
-      description: `${w.tagline.en} ${v.purpose.en}`,
+      title: `${v.label.en} — ${w.name} · Yazhi`,
+      description: `${v.purpose.en}`,
     };
   };
 }

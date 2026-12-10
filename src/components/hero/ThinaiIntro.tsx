@@ -61,7 +61,7 @@ export function ThinaiIntro() {
               animate={{ y: [0, 6, 0] }}
               transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
             >
-              <LogoMark size={56} className="mx-auto drop-shadow-[0_0_18px_rgba(120,190,215,0.35)]" />
+              <LogoMark size={56} className="mx-auto" />
               <Bi
                 ta={IDENTITY.nameTa}
                 en={IDENTITY.nameEn}

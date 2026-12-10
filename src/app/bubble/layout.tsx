@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { DevShell } from "@/components/bubble/DevShell";
 
-/** /bubble — the Bubble UI library — shares the shell, one Circle session
-    and Mission Control. */
+/** /bubble is the library page, not a product surface: it brings its own
+    header and its own light/dark tokens (`.bub-root`), so the layout only
+    gets out of the way. */
 export default function BubbleLayout({ children }: { children: ReactNode }) {
-  return <DevShell>{children}</DevShell>;
+  return <>{children}</>;
 }

@@ -1,0 +1,634 @@
+/* ============================================================================
+   The shared application shell — Guru, Nyaya and Kural.
+
+   One layout, three themes. The shell reads the Clear theme tokens
+   (surface, panel, tint, tint-strong, ink, ink-muted) and hands them to the
+   Bubble components through the `--bub-*` names, so a Panel, a Bubble, a
+   Composer and an active nav item all move with the app's theme.
+
+   Round and flat: hairline borders, no drop shadows, no glow. Glass is a
+   translucent panel over a slow, theme-aware light, never a decoration that
+   changes the reading. Hit areas never move; only the drawing does.
+   ========================================================================= */
+
+.app-root {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 2rem);
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--clear-surface);
+  color: var(--clear-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--md-sys-typescale-body-large);
+  line-height: var(--md-sys-typescale-line-body);
+  -webkit-font-smoothing: antialiased;
+
+  /* the Clear theme → the Bubble roles the components already read */
+  --bub-surface: var(--clear-surface);
+  --bub-card: color-mix(in oklab, var(--clear-panel) 84%, transparent);
+  --bub-card-tint: color-mix(in oklab, var(--clear-tint) 78%, transparent);
+  --bub-ink: var(--clear-ink);
+  --bub-muted: var(--clear-ink-muted);
+  --bub-edge: color-mix(in oklab, var(--clear-ink) 14%, transparent);
+  --bub-focus: var(--clear-focus);
+  --bub-shadow: none;
+
+  --md-sys-color-primary: var(--app-accent, var(--clear-state));
+  --md-sys-color-on-primary: var(--clear-panel);
+  --md-sys-color-primary-container: color-mix(in oklab, var(--app-accent, var(--clear-state)) 20%, var(--clear-panel));
+  --md-sys-color-on-primary-container: var(--clear-ink);
+  --md-sys-color-secondary-container: var(--clear-tint);
+  --md-sys-color-on-secondary-container: var(--clear-ink);
+  --md-sys-color-tertiary: var(--clear-state);
+  --md-sys-color-tertiary-container: var(--clear-tint);
+  --md-sys-color-on-tertiary-container: var(--clear-ink);
+  --md-sys-color-surface: var(--clear-surface);
+  --md-sys-color-surface-container-low: var(--clear-tint);
+  --md-sys-color-surface-container: var(--clear-tint);
+  --md-sys-color-surface-container-high: var(--clear-tint);
+  --md-sys-color-surface-container-highest: var(--clear-tint-strong);
+  --md-sys-color-on-surface: var(--clear-ink);
+  --md-sys-color-on-surface-variant: var(--clear-ink-muted);
+  --md-sys-color-outline: color-mix(in oklab, var(--clear-ink) 46%, transparent);
+  --md-sys-color-outline-variant: var(--bub-edge);
+  --md-sys-color-error: var(--clear-stop);
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: var(--clear-stop-soft);
+  --md-sys-color-on-error-container: var(--clear-stop-ink);
+  --md-sys-color-focus-ring: var(--clear-focus);
+
+  transition: background 900ms cubic-bezier(0.32, 0.72, 0, 1),
+    color 900ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 900ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.app-root[data-look="day"] { color-scheme: light !important; }
+.app-root[data-look="night"] { color-scheme: dark !important; }
+.app-root[data-look="night"] { --clear-focus: #93b1ff; }
+.app-root ::selection { background: var(--clear-tint-strong); color: var(--clear-ink); }
+.app-root :focus-visible { outline: 2px solid var(--clear-focus); outline-offset: 3px; border-radius: var(--md-sys-shape-corner-small); }
+.app-root [lang="ta"] { line-height: 1.75; letter-spacing: 0; }
+.app-root [lang="ta"] { font-size: 1.0625em; }
+
+/* ------------------------------------------------------ the slow light */
+.app-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 42rem at 82% -12%, color-mix(in oklab, var(--app-accent, var(--clear-state)) 14%, transparent), transparent 66%),
+    radial-gradient(44rem 34rem at -8% 28%, color-mix(in oklab, var(--clear-tint-strong) 44%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--clear-surface), color-mix(in oklab, var(--clear-surface) 92%, var(--clear-tint)));
+  transition: background 900ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* one soft reflection over the whole shell — glass, never a drop shadow */
+.app-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 32%, transparent 78%, rgb(255 255 255 / 0.05));
+  opacity: 0.55;
+  pointer-events: none;
+}
+.app-ambient__orb {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--clear-ink) 8%, transparent);
+  background: radial-gradient(circle at 34% 30%, color-mix(in oklab, var(--clear-panel) 55%, transparent), transparent 70%);
+  opacity: 0.55;
+  animation: app-drift 22s ease-in-out infinite;
+}
+.app-ambient__orb--a { width: 15rem; height: 15rem; left: 8%; top: 62%; animation-delay: -4s; }
+.app-ambient__orb--b { width: 9rem; height: 9rem; right: 14%; top: 18%; animation-delay: -11s; }
+.app-ambient__orb--c { width: 22rem; height: 22rem; right: -6rem; bottom: -8rem; animation-delay: -16s; }
+
+/* six small bubbles rising through the light — decoration only, never a hit
+   area, never a reading surface */
+.app-ambient__bubble {
+  position: absolute;
+  display: block;
+  bottom: -3rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--app-accent, var(--clear-state)) 22%, transparent);
+  background: radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--clear-panel) 65%, transparent), transparent 70%);
+  opacity: 0;
+  animation: app-bubble-rise 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.app-ambient__bubble--a { width: 1.1rem; height: 1.1rem; left: 18%; animation-delay: -2s; }
+.app-ambient__bubble--b { width: 0.65rem; height: 0.65rem; left: 33%; animation-delay: -6s; animation-duration: 22s; }
+.app-ambient__bubble--c { width: 1.5rem; height: 1.5rem; left: 57%; animation-delay: -11s; animation-duration: 24s; }
+.app-ambient__bubble--d { width: 0.8rem; height: 0.8rem; left: 71%; animation-delay: -4s; animation-duration: 20s; }
+.app-ambient__bubble--e { width: 2rem; height: 2rem; left: 83%; animation-delay: -14s; animation-duration: 27s; }
+.app-ambient__bubble--f { width: 0.55rem; height: 0.55rem; left: 46%; animation-delay: -18s; animation-duration: 19s; }
+@keyframes app-bubble-rise {
+  0% { opacity: 0; transform: translate3d(0, 14vh, 0) scale(0.7); }
+  12% { opacity: 0.55; }
+  82% { opacity: 0.3; }
+  100% { opacity: 0; transform: translate3d(var(--bx, 18px), -88vh, 0) scale(1.05); }
+}
+@keyframes app-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--ox, 8px), var(--oy, -14px), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-ambient__orb, .app-ambient__bubble { animation: none; opacity: 0; }
+  .app-root { transition: none; }
+  .app-ambient { transition: none; }
+  .app-main { animation: none; }
+}
+
+/* ------------------------------------------------------------- the rail */
+.app-rail {
+  position: sticky;
+  top: .75rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bub-space-4);
+  height: calc(100dvh - 1.5rem);
+  min-width: 0;
+  margin: .75rem 0 .75rem .75rem;
+  padding: 1.15rem 1rem 1rem;
+  border: 1px solid var(--bub-edge);
+  border-radius: 1.75rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 22%),
+    color-mix(in oklab, var(--clear-panel) 68%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 1px 2px rgb(9 26 16 / 0.03);
+  backdrop-filter: blur(24px) saturate(1.08);
+  -webkit-backdrop-filter: blur(24px) saturate(1.08);
+  transition: background 900ms cubic-bezier(0.32, 0.72, 0, 1), border-color 900ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 900ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--clear-ink);
+  text-decoration: none;
+}
+/* The official mark: the original asset, its exact cobalt, never recoloured,
+   cropped, filtered or animated. The plate is the brand's Cream ground, the
+   pairing the Brand Identity System gives Cobalt, so the same blue circles
+   read on all seven themes. */
+.app-logo-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 22%;
+  background: #f8f5ef;
+  box-shadow: inset 0 0 0 1px rgb(9 26 16 / 0.08);
+}
+.app-logo {
+  display: block;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  filter: none;
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+.app-brand__word {
+  font-family: var(--font-display), serif;
+  font-weight: 900;
+  font-size: 1.375rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--clear-ink);
+}
+
+.app-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--bub-space-3);
+  min-width: 0;
+  padding: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid var(--bub-edge);
+}
+.app-identity__text { min-width: 0; }
+.app-identity__name { margin: 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; }
+.app-identity__sub { margin: 0.15rem 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--bub-muted); }
+
+.app-nav { min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.app-nav::-webkit-scrollbar { display: none; }
+.app-nav ul { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+.app-nav__item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--clear-ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background 180ms var(--md-sys-motion-easing-standard), color 180ms var(--md-sys-motion-easing-standard);
+}
+.app-nav__active {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 58%),
+    color-mix(in oklab, var(--clear-tint) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-accent, var(--clear-state)) 30%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+  pointer-events: none;
+}
+.app-nav__item svg { flex: none; }
+.app-nav__item:hover { background: color-mix(in oklab, var(--clear-tint) 72%, transparent); color: var(--clear-ink); }
+.app-nav__item[aria-current="page"] {
+  background: transparent;
+  color: var(--clear-ink);
+  font-weight: 800;
+  box-shadow: none;
+}
+.app-nav__item[aria-current="page"] svg { color: var(--app-accent, var(--clear-state)); }
+
+/* the app tray: the other workspaces as flat bubbles, so switching app is
+   one press and carries the app's own theme with it */
+.app-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--bub-edge);
+}
+.app-tray__label {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bub-muted);
+}
+.app-tray ul { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+.app-tray__item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--bub-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-tray__active {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 58%),
+    color-mix(in oklab, var(--clear-tint) 76%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-accent, var(--clear-state)) 24%, transparent);
+  pointer-events: none;
+}
+.app-tray__item:hover { background: color-mix(in oklab, var(--clear-tint) 72%, transparent); color: var(--bub-ink); }
+.app-tray__item[aria-current="page"] { color: var(--bub-ink); font-weight: 800; }
+.app-tray__item[aria-current="page"] .app-tray__dot { box-shadow: inset 0 0 0 2px var(--clear-ink); }
+.app-tray__dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 30%;
+  color: #1b1b1b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgb(9 26 16 / 0.08);
+}
+
+.app-rail__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--bub-edge);
+}
+
+/* the tray is a quieter inner pane, so the shell has three clear tiers:
+   ground, rail, controls */
+.app-tray {
+  border-radius: 1.1rem;
+  background: color-mix(in oklab, var(--clear-tint) 28%, transparent);
+  padding: 0.65rem 0.55rem 0.55rem;
+}
+
+/* ------------------------------------------------------------- the body */
+.app-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 78rem;
+  min-height: 100dvh;
+  padding: 1.25rem clamp(0.85rem, 2vw, 2rem) 2.25rem;
+  box-sizing: border-box;
+}
+
+.app-top {
+  position: sticky;
+  top: .75rem;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0.85rem 1rem 0.9rem;
+  border: 1px solid var(--bub-edge);
+  border-radius: 1.35rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.26), transparent 32%),
+    color-mix(in oklab, var(--clear-surface) 78%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(9 26 16 / 0.03);
+  backdrop-filter: blur(22px) saturate(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(1.06);
+}
+.app-top__text { min-width: 0; flex: 1 1 16rem; }
+.app-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bub-muted);
+}
+.app-title {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: clamp(1.85rem, 3.1vw, 2.35rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.app-title:focus { outline: none; }
+.app-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+.app-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; flex: 1; animation: app-enter 450ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes app-enter { from { opacity: 0; } to { opacity: 1; } }
+.app-purpose {
+  margin: 0;
+  max-width: 48rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--bub-muted);
+}
+.app-split { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: clamp(1rem, 2vw, 1.75rem); align-items: start; min-width: 0; }
+.app-single { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.app-col { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.app-aside { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.app-foot { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--bub-edge); color: var(--bub-muted); font-size: 0.75rem; line-height: 1.6; text-align: center; }
+
+.app-skip {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 60;
+  transform: translateY(-160%);
+  padding: 0.6rem 1rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--app-accent, var(--clear-state));
+  color: var(--clear-panel);
+  font-weight: 700;
+  text-decoration: none;
+}
+.app-skip:focus-visible { transform: none; }
+.app-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --------------------------------------------------------- glass panels */
+.app-root .bub-card,
+.app-root .bub-tile,
+.app-root .bub-option,
+.app-root .bub-notice,
+.app-root .bub-source,
+.app-root .bub-empty,
+.app-root .bub-panel {
+  border: 1px solid var(--bub-edge);
+  background: color-mix(in oklab, var(--clear-panel) 76%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(16px) saturate(1.04);
+  -webkit-backdrop-filter: blur(16px) saturate(1.04);
+  transition: background 300ms var(--md-sys-motion-easing-standard), border-color 300ms var(--md-sys-motion-easing-standard);
+}
+.app-root .bub-card--tint,
+.app-root .bub-notice,
+.app-root .bub-source {
+  background: color-mix(in oklab, var(--clear-tint) 66%, transparent);
+}
+.app-root .bub-card--outline { background: transparent; box-shadow: inset 0 0 0 1px var(--bub-edge); }
+.app-root .bub-tile:hover,
+.app-root .bub-option:hover:not(:disabled) { background: color-mix(in oklab, var(--clear-tint) 74%, transparent); }
+.app-root .bub-tile[aria-checked="true"],
+.app-root .bub-option[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--app-accent, var(--clear-state)); }
+.app-root .bub-source__quote { background: color-mix(in oklab, var(--clear-tint) 54%, transparent); }
+
+/* chat: rounded glass bubbles on the theme's own ground */
+.app-root .bub-bubble__content {
+  border: 1px solid var(--bub-edge);
+  background: color-mix(in oklab, var(--clear-panel) 80%, transparent);
+  color: var(--clear-ink);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.app-root .bub-bubble[data-variant="tinted"] .bub-bubble__content,
+.app-root .bub-bubble[data-variant="secondary"] .bub-bubble__content {
+  background: color-mix(in oklab, var(--clear-tint) 86%, transparent);
+  color: var(--clear-ink);
+}
+.app-root .bub-bubble[data-variant="default"] .bub-bubble__content {
+  background: var(--app-accent, var(--clear-state));
+  color: var(--clear-panel);
+}
+.app-root .bub-bubble[data-variant="ghost"] .bub-bubble__content { border: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.app-root .bub-msg--me .bub-bubble__content,
+.app-root .bub-message[data-align="end"] .bub-bubble__content { background: color-mix(in oklab, var(--clear-tint) 90%, transparent); }
+
+/* the composer sits on the same glass as the page, led by its mark */
+.app-root .bub-composer {
+  border: 1px solid var(--bub-edge);
+  background: color-mix(in oklab, var(--clear-panel) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.05);
+  -webkit-backdrop-filter: blur(20px) saturate(1.05);
+  transition: border-color 200ms var(--md-sys-motion-easing-standard), box-shadow 200ms var(--md-sys-motion-easing-standard);
+}
+.app-root .bub-composer:focus-within {
+  border-color: var(--app-accent, var(--clear-state));
+  box-shadow: inset 0 0 0 1px var(--app-accent, var(--clear-state));
+}
+
+/* go moves forward in the app's accent; stop always stops in red */
+.app-root .bub-btn--go { background: var(--app-accent, var(--clear-go)); color: var(--clear-panel); box-shadow: none; }
+.app-root .bub-btn--go:hover { background: color-mix(in oklab, var(--app-accent, var(--clear-go)) 88%, var(--clear-ink)); }
+.app-root .bub-btn--stop { background: var(--clear-stop-soft); color: var(--clear-stop-ink); }
+.app-root .bub-btn--soft { background: color-mix(in oklab, var(--clear-panel) 52%, transparent); box-shadow: inset 0 0 0 1px var(--bub-edge); }
+.app-root .bub-btn--soft:hover { background: color-mix(in oklab, var(--clear-tint) 66%, transparent); }
+.app-root .bub-seg { background: color-mix(in oklab, var(--clear-tint) 72%, transparent); border: 1px solid var(--bub-edge); }
+.app-root .bub-seg button[aria-pressed="true"],
+.app-root .bub-seg button[aria-selected="true"],
+.app-root .bub-seg button[aria-checked="true"] {
+  background: var(--clear-panel);
+  color: var(--clear-ink);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--app-accent, var(--clear-state)) 46%, transparent), 0 1px 0 light-dark(rgb(9 26 16 / 0.05), rgb(0 0 0 / 0.3));
+}
+.app-root .bub-seg button { min-height: 2.75rem; }
+.app-root .bub-chip { background: color-mix(in oklab, var(--clear-panel) 56%, transparent); }
+.app-root .bub-chip--go { background: var(--clear-go-soft); color: var(--clear-go-ink); }
+.app-root .bub-chip--stop { background: var(--clear-stop-soft); color: var(--clear-stop-ink); }
+.app-root .bub-accent { color: var(--app-accent, var(--clear-state)); }
+.app-root .bub-bg-accent { background: var(--app-accent, var(--clear-state)); color: var(--clear-panel); }
+.app-root .bub-bg-accent-soft { background: color-mix(in oklab, var(--app-accent, var(--clear-state)) 18%, var(--clear-panel)); color: var(--clear-ink); }
+.app-root .bub-bg-3 { background: color-mix(in oklab, var(--clear-tint) 84%, transparent); }
+.app-root .bub-bg-1 { background: color-mix(in oklab, var(--clear-panel) 52%, transparent); }
+.app-root .bub-edge-accent { border-color: var(--app-accent, var(--clear-state)); }
+.app-root .bub-focus-outline:has(:focus-visible) { outline-color: var(--clear-focus); }
+
+/* ------------------------------------------------------------- popovers */
+.app-pop-wrap { position: relative; }
+.app-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 50;
+  display: grid;
+  gap: 0.9rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--bub-edge);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: color-mix(in oklab, var(--clear-panel) 88%, transparent);
+  backdrop-filter: blur(24px) saturate(1.08);
+  -webkit-backdrop-filter: blur(24px) saturate(1.08);
+  box-shadow: 0 24px 60px -34px light-dark(rgb(9 26 16 / 0.5), rgb(0 0 0 / 0.9));
+}
+.app-pop__label { margin: 0 0 0.35rem; font-size: 0.75rem; font-weight: 700; color: var(--bub-muted); }
+
+/* ------------------------------------------------------------- responsive
+   Below 900px the split stacks. Below 720px the rail becomes the top bar,
+   the same words in a row, and the app tray scrolls sideways. */
+@media (max-width: 1200px) {
+  .app-root { grid-template-columns: 15rem minmax(0, 1fr); }
+  .app-split { grid-template-columns: minmax(0, 1fr) 18rem; }
+}
+@media (max-width: 1000px) {
+  .app-split { grid-template-columns: minmax(0, 1fr); }
+  .app-aside { order: 2; }
+}
+@media (max-width: 900px) {
+  .app-rail { padding-inline: 0.75rem; }
+  .app-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .app-root { display: block; padding-bottom: env(safe-area-inset-bottom); }
+  .app-rail {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+    height: auto;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--bub-edge);
+    border-radius: 0;
+    box-shadow: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .app-rail::-webkit-scrollbar { display: none; }
+  .app-logo-plate { width: 2.25rem; height: 2.25rem; }
+  .app-logo { width: 1.75rem; height: 1.75rem; }
+  .app-tray {
+    display: flex;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.15rem;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+  }
+  .app-tray__label { display: none; }
+  .app-tray ul { flex-direction: row; flex-wrap: nowrap; width: max-content; gap: 0.15rem; }
+  .app-tray__item { min-height: 2.5rem; padding: 0.2rem 0.5rem; font-size: 0.8125rem; gap: 0.35rem; }
+  .app-tray__dot { width: 1.5rem; height: 1.5rem; font-size: 0.6875rem; }
+  .app-nav {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .app-nav ul { padding-right: 0.75rem; }
+  .app-tools { gap: 0.4rem; }
+  .app-root .bub-card,
+  .app-root .bub-notice,
+  .app-root .bub-source,
+  .app-root .bub-empty,
+  .app-root .bub-panel { padding: 1rem; border-radius: var(--md-sys-shape-corner-large); }
+  .app-root .bub-composer { flex-wrap: wrap; padding: 0.35rem 0.4rem 0.35rem 0.8rem; }
+  .app-root .bub-composer input { min-width: 0; flex: 1 1 8rem; }
+  .app-root .bub-composer .bub-btn--go { margin-left: auto; }
+  .app-title { font-size: clamp(1.5rem, 7vw, 1.75rem); }
+  .app-brand { flex: none; min-height: 2.5rem; }
+  .app-brand__word { display: none; }
+  .app-identity { display: none; }
+  .app-nav { flex: 1 1 auto; min-width: 0; }
+  .app-nav ul { flex-direction: row; flex-wrap: nowrap; width: max-content; gap: 0.15rem; }
+  .app-nav__item { min-height: 2.75rem; padding: 0.35rem 0.65rem; font-size: 0.875rem; white-space: nowrap; }
+  .app-rail__foot { flex-direction: row; align-items: center; gap: 0.25rem; margin: 0 0 0 auto; padding: 0; border: 0; }
+  .app-body { min-height: auto; padding: 0.75rem 0.65rem 1.5rem; }
+  .app-top { position: static; margin-top: 0; padding: 0.65rem 0.75rem 0.75rem; border-radius: 1rem; }
+  .app-title { font-size: 1.625rem; }
+  .app-purpose { font-size: 0.9375rem; }
+  .app-tools { width: 100%; }
+  .app-tools { width: auto; justify-content: flex-start; }
+  .app-tools .bub-seg { flex: 0 1 auto; }
+  .app-tools .bub-seg button { padding-inline: 0.6rem; }
+  .app-foot { font-size: 0.6875rem; }
+}
+@media (max-width: 420px) {
+  /* words lead: the labels stay, the rail scrolls sideways */
+  .app-nav__item { padding-inline: 0.55rem; font-size: 0.8125rem; }
+}
