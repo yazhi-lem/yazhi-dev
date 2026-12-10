@@ -14,7 +14,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { ConsoleIcon } from "@/components/console/ConsoleIcon";
+import { Card } from "@/components/console/console-ui";
+import { LogoMark } from "@/components/ui/LogoMark";
 import { ConsoleRequestError, failureHint, useConsoleSession } from "@/lib/console/session-client";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-primary";
@@ -56,15 +57,16 @@ export function ConsoleLogin({ signedOut = false }: { signedOut?: boolean }) {
   const shown = error ?? (state.status === "error" ? failureHint(state) : null);
 
   return (
-    <main className="mx-auto flex w-full max-w-prose flex-col gap-console-lg px-console-page py-console-section">
-      <header className="flex flex-col gap-console-sm">
-        <span className="flex items-center gap-console-sm">
-          <ConsoleIcon name="lock" size={18} className="shrink-0 text-console-primary" />
-          <span className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">CONSOLE</span>
-        </span>
-        <h1 className="text-console-headline-lg font-bold text-console-on-surface">Welcome back.</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-console-lg px-console-page py-console-section">
+      <Card>
+        <div className="flex items-center gap-console-sm">
+          <LogoMark size={22} tone="currentColor" className="text-console-primary" />
+          <span className="text-console-title-lg font-semibold tracking-tight text-console-on-surface">Yazhi</span>
+          <span className="rounded-console-full bg-console-subtle px-console-sm py-console-xs font-console-mono text-console-label-sm text-console-on-subtle">CONSOLE</span>
+        </div>
+        <h1 className="text-console-display-lg-sm font-bold text-console-on-surface">Welcome back.</h1>
         <p className="text-console-body-md text-console-on-surface-variant">Sign in to continue to your Yazhi workspace.</p>
-      </header>
+      </Card>
 
       {signedOut ? <p role="status" className={`${ALERT} border border-console-banner-border bg-console-banner text-console-on-banner`}>You have been signed out.</p> : null}
       {unconfigured ? (
@@ -76,7 +78,7 @@ export function ConsoleLogin({ signedOut = false }: { signedOut?: boolean }) {
       <div role="group" aria-label="Sign-in method" className="flex gap-console-xs">
         {(["account", "key"] as const).map((value) => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => { setMode(value); setError(null); }}
-            className={`min-h-console-tap rounded-console px-console-md text-console-body-sm font-semibold ${FOCUS} ${
+            className={`min-h-console-tap rounded-console-full px-console-md text-console-body-sm font-semibold transition-colors duration-150 ease-out motion-reduce:transition-none ${FOCUS} ${
               mode === value ? "bg-console-primary-container text-console-on-primary-container" : "text-console-on-surface-variant hover:bg-console-surface"}`}>
             {value === "account" ? "Workspace account" : "Platform key"}
           </button>
@@ -104,7 +106,7 @@ export function ConsoleLogin({ signedOut = false }: { signedOut?: boolean }) {
 
         {shown ? <p role="alert" className="text-console-body-sm font-semibold text-console-error">{shown}</p> : null}
         <button type="submit" disabled={busy}
-          className={`min-h-console-tap rounded-console bg-console-primary px-console-md text-console-body-sm font-semibold text-console-on-primary disabled:opacity-60 ${FOCUS}`}>
+          className={`min-h-console-tap rounded-console-full bg-console-primary px-console-md text-console-body-sm font-semibold text-console-on-primary disabled:opacity-60 ${FOCUS}`}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>

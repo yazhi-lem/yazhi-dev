@@ -15,7 +15,7 @@
     Copy sits in one map so a Tamil pass is mechanical, numbers and dates go
     through Intl, metrics are tabular, and nothing is letter-spaced. */
 
-import { Card, Figure, FOCUS, Row, StatePanel, UI, uptime } from "@/components/console/console-ui";
+import { Badge, Card, Figure, FOCUS, Row, StatePanel, UI, badgeTone, uptime } from "@/components/console/console-ui";
 import { useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
 
@@ -24,6 +24,8 @@ const COPY = {
   title: "Overview",
   lead: "The sovereign stack, as yazhi-api reports it.",
   health: "Sovereign health",
+  healthLink: "System health",
+  auditLink: "Audit log",
   insight: "Insight",
   status: "Status", version: "Version",
   uptime: "Uptime", gpu: "GPU",
@@ -46,7 +48,7 @@ export function ConsoleOverview() {
   const header = (
     <header className="flex flex-col gap-console-xs">
       <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
-      <h1 className="text-console-headline-lg font-bold text-console-on-surface">{COPY.title}</h1>
+      <h1 className="text-console-display-lg-sm font-bold text-console-on-surface sm:text-console-display-lg">{COPY.title}</h1>
       <p className="max-w-prose text-console-body-md text-console-on-surface-variant">{COPY.lead}</p>
     </header>
   );
@@ -69,10 +71,14 @@ export function ConsoleOverview() {
     <div className="flex flex-col gap-console-lg">
       {header}
 
-      <Card title={COPY.health}>
+      <Card title={COPY.health} action={{ label: COPY.healthLink, href: "/console/health" }}>
         {health ? (
-          <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-            <Figure label={COPY.status} value={health.status} />
+          <>
+          <p className="flex flex-wrap items-center gap-console-sm text-console-label-md text-console-on-surface-variant">
+            {COPY.status}
+            <Badge tone={badgeTone(health.status)}>{health.status}</Badge>
+          </p>
+          <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
             <Figure label={COPY.version} value={health.version} />
             <Figure label={COPY.uptime} value={uptime(health.uptimeSeconds)} />
             <Figure label={COPY.gpu} value={`${intl.count(health.gpuPct)}%`} />
@@ -81,10 +87,11 @@ export function ConsoleOverview() {
             <Figure label={COPY.residency} value={health.dataResidency} />
             <Figure label={COPY.inference} value={health.inferenceLocal ? COPY.local : COPY.remote} />
           </dl>
+          </>
         ) : <StatePanel state={monitoring} onRetry={reload} />}
       </Card>
 
-      <Card title={COPY.insight}>
+      <Card title={COPY.insight} action={{ label: COPY.auditLink, href: "/console/audit" }}>
         {insight.status === "idle" ? (
           <div className="flex flex-col gap-console-sm">
             <p className="text-console-body-sm text-console-on-surface-variant">{COPY.needsElevation}</p>
@@ -94,7 +101,7 @@ export function ConsoleOverview() {
           </div>
         ) : quality && pipeline && access ? (
           <div className="flex flex-col gap-console-lg">
-            <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
               <Figure label={COPY.qualityScore} value={intl.decimal(quality.score)} />
               <Figure label={COPY.records} value={intl.count(quality.totalRecords)} />
               <Figure label={COPY.errors} value={intl.count(quality.totalErrors)} />
@@ -107,7 +114,7 @@ export function ConsoleOverview() {
                 ))}
               </dl>
             ) : null}
-            <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
               <Figure label={COPY.failures} value={intl.count(pipeline.totalFailures)} />
               <Figure label={COPY.unparsed} value={intl.count(pipeline.unparsedLines)} />
               <Figure label={COPY.stuck} value={intl.count(pipeline.stuck)} />
