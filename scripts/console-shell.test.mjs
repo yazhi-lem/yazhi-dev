@@ -83,6 +83,7 @@ const drawer = code(read("src/components/console/ConsoleMobileNav.tsx"));
 const signedOut = code(read("src/components/console/ConsoleSignedOut.tsx"));
 const consoleSources = [
   "ConsoleShell", "ConsoleRail", "ConsoleHeader", "ConsoleMobileNav", "ConsoleSignedOut",
+  "ConsoleLogin",
 ].map((name) => code(read(`src/components/console/${name}.tsx`)))
   .concat(code(read("src/app/console/(shell)/page.tsx")));
 
