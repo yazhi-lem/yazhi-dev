@@ -14,7 +14,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Card, FOCUS, Figure, StatePanel, UI } from "@/components/console/console-ui";
+import { Badge, Card, FOCUS, Figure, StatePanel, UI, badgeTone } from "@/components/console/console-ui";
 import { useCorpus } from "@/lib/console/corpus";
 import { tamilProps, useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
@@ -32,6 +32,7 @@ const COPY = {
   count: "Records",
   validated: "Validated parents",
   findings: "Findings",
+  auditLink: "Audit log",
   total: "records in total",
   next: "Next",
   first: "First page",
@@ -59,7 +60,7 @@ export function ConsoleCorpus() {
     <header className="flex flex-col gap-console-sm">
       <div className="flex flex-col gap-console-xs">
         <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
-        <h1 className="text-console-headline-lg font-bold text-console-on-surface">{COPY.title}</h1>
+        <h1 className="text-console-display-lg-sm font-bold text-console-on-surface sm:text-console-display-lg">{COPY.title}</h1>
         <p className="max-w-prose text-console-body-md text-console-on-surface-variant">{COPY.lead}</p>
       </div>
       {operator ? (
@@ -104,7 +105,7 @@ export function ConsoleCorpus() {
                       setPicked(item.id);
                       first();
                     }}
-                    className={`min-h-console-tap rounded-console px-console-md text-console-body-sm font-semibold ${FOCUS} ${
+                    className={`min-h-console-tap rounded-console-full px-console-md text-console-body-sm font-semibold ${FOCUS} ${
                       item.id === domain ? "bg-console-primary-container text-console-on-primary-container" : "text-console-on-surface-variant hover:bg-console-surface"}`}
                   >
                     {item.label}
@@ -116,9 +117,9 @@ export function ConsoleCorpus() {
             )}
           </Card>
 
-          <Card title={COPY.summary}>
+          <Card title={COPY.summary} action={{ label: COPY.auditLink, href: "/console/audit" }}>
             {summary.status === "ready" ? (
-              <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
                 <Figure label={COPY.score} value={intl.decimal(summary.data.score)} />
                 <Figure label={COPY.coverage} value={`${intl.count(summary.data.coveragePct)}%`} />
                 <Figure label={COPY.count} value={intl.count(summary.data.records)} />
@@ -135,10 +136,11 @@ export function ConsoleCorpus() {
                   <ul className="flex flex-col">
                     {page.data.rows.map((row) => (
                       <li key={row.id}>
-                        <Link href={recordHref(domain ?? "", row.id)} className={`flex min-h-console-tap flex-col gap-console-xs rounded-console px-console-sm py-console-sm hover:bg-console-surface ${FOCUS}`}>
+                        <Link href={recordHref(domain ?? "", row.id)} className={`flex min-h-console-tap flex-col gap-console-xs rounded-console px-console-sm py-console-sm transition-colors duration-150 ease-out hover:bg-console-surface motion-reduce:transition-none ${FOCUS}`}>
                         <p {...tamilProps(row.language)} className="truncate text-console-body-sm font-semibold text-console-on-surface">{row.title}</p>
                         <p className="text-console-label-md text-console-on-surface-variant">
-                          {row.language} · <span className="tabular-nums">{intl.count(row.textLength)}</span> · {PROVENANCE[row.provenance]} ·{" "}
+                          {row.language} · <span className="tabular-nums">{intl.count(row.textLength)}</span> ·{" "}
+                          <Badge tone={badgeTone(row.provenance)}>{PROVENANCE[row.provenance]}</Badge>{" "}
                           <span className="tabular-nums">{intl.when(row.fetchedOn)}</span>
                         </p>
                         <p {...tamilProps(row.language)} className="line-clamp-2 text-console-body-sm text-console-on-surface-variant">{row.preview}</p>
