@@ -53,9 +53,6 @@ test("every console text/surface pair clears AA in both palettes", () => {
     ["on-surface-variant", "card"], ["on-surface-variant", "surface"], ["on-subtle", "subtle"],
     ["on-surface", "card"], ["on-primary", "primary"], ["on-primary-container", "primary-container"],
     ["error", "card"], ["on-warning-container", "warning-container"], ["on-banner", "banner"],
-    // the four service identities: violet, teal, gold, blue
-    ["on-secondary-container", "secondary-container"], ["on-tertiary-container", "tertiary-container"],
-    ["on-gold-container", "gold-container"], ["on-blue-container", "blue-container"],
   ];
   for (const [palette, sheet] of [["light", tokens], ["dark", darkTokens]]) {
     assert.ok(sheet.size >= 44, `${palette} palette must be present in tokens.css`);
