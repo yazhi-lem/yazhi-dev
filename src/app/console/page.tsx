@@ -1,12 +1,15 @@
 /** `/console` — the console landing route.
 
-    This slice ships the frame, so the page says exactly that: the rail and
-    the title are real, and the body states that nothing is connected yet.
-    No request count, ₹ balance, key or gateway fact is drawn until the
-    backend slice that serves it lands — a friendly placeholder in place of
-    a real number is the failure this rule exists to prevent. */
+    The page itself is static: who is signed in is only knowable in the
+    browser, so `ConsoleSignedOut` is the gate. Signed in, the overview says
+    exactly what is connected; signed out, it says that instead. No request
+    count, ₹ balance, key or gateway fact is drawn until the backend slice
+    that serves it lands — a friendly placeholder in place of a real number is
+    the failure this rule exists to prevent. */
 
-export default function ConsolePage() {
+import { ConsoleSignedOut } from "@/components/console/ConsoleSignedOut";
+
+function Overview() {
   return (
     <div className="flex flex-col gap-console-lg">
       <header className="flex flex-col gap-console-xs">
@@ -27,5 +30,13 @@ export default function ConsolePage() {
         </p>
       </section>
     </div>
+  );
+}
+
+export default function ConsolePage() {
+  return (
+    <ConsoleSignedOut>
+      <Overview />
+    </ConsoleSignedOut>
   );
 }
