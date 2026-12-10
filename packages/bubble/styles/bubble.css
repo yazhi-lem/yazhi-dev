@@ -40,6 +40,93 @@
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  /* Console v3 — names only; values resolve inside .console-root. */
+  --color-console-primary: var(--console-primary);
+  --color-console-on-primary: var(--console-on-primary);
+  --color-console-primary-container: var(--console-primary-container);
+  --color-console-on-primary-container: var(--console-on-primary-container);
+  --color-console-secondary: var(--console-secondary);
+  --color-console-on-secondary: var(--console-on-secondary);
+  --color-console-secondary-container: var(--console-secondary-container);
+  --color-console-on-secondary-container: var(--console-on-secondary-container);
+  --color-console-tertiary: var(--console-tertiary);
+  --color-console-on-tertiary: var(--console-on-tertiary);
+  --color-console-tertiary-container: var(--console-tertiary-container);
+  --color-console-on-tertiary-container: var(--console-on-tertiary-container);
+  --color-console-blue: var(--console-blue);
+  --color-console-on-blue: var(--console-on-blue);
+  --color-console-blue-container: var(--console-blue-container);
+  --color-console-on-blue-container: var(--console-on-blue-container);
+  --color-console-gold: var(--console-gold);
+  --color-console-on-gold: var(--console-on-gold);
+  --color-console-gold-container: var(--console-gold-container);
+  --color-console-on-gold-container: var(--console-on-gold-container);
+  --color-console-success: var(--console-success);
+  --color-console-on-success: var(--console-on-success);
+  --color-console-success-container: var(--console-success-container);
+  --color-console-on-success-container: var(--console-on-success-container);
+  --color-console-warning: var(--console-warning);
+  --color-console-on-warning: var(--console-on-warning);
+  --color-console-warning-container: var(--console-warning-container);
+  --color-console-on-warning-container: var(--console-on-warning-container);
+  --color-console-error: var(--console-error);
+  --color-console-on-error: var(--console-on-error);
+  --color-console-error-container: var(--console-error-container);
+  --color-console-on-error-container: var(--console-on-error-container);
+  --color-console-surface: var(--console-surface);
+  --color-console-on-surface: var(--console-on-surface);
+  --color-console-card: var(--console-card);
+  --color-console-on-card: var(--console-on-card);
+  --color-console-subtle: var(--console-subtle);
+  --color-console-on-subtle: var(--console-on-subtle);
+  --color-console-banner: var(--console-banner);
+  --color-console-on-banner: var(--console-on-banner);
+  --color-console-on-surface-variant: var(--console-on-surface-variant);
+  --color-console-outline: var(--console-outline);
+  --color-console-outline-variant: var(--console-outline-variant);
+  --color-console-banner-border: var(--console-banner-border);
+  --container-console: var(--console-max-w);
+  --spacing-console-rail: var(--console-rail);
+  --spacing-console-rail-collapsed: var(--console-rail-collapsed);
+  --spacing-console-header: var(--console-header);
+  --spacing-console-page: var(--console-page-pad);
+  --spacing-console-page-sm: var(--console-page-pad-sm);
+  --spacing-console-xs: var(--console-gap-xs);
+  --spacing-console-sm: var(--console-gap-sm);
+  --spacing-console-md: var(--console-gap-md);
+  --spacing-console-lg: var(--console-gap-lg);
+  --spacing-console-xl: var(--console-gap-xl);
+  --spacing-console-section: var(--console-section);
+  --spacing-console-tap: var(--console-tap);
+  --radius-console-sm: var(--console-radius-sm);
+  --radius-console: var(--console-radius);
+  --radius-console-md: var(--console-radius-md);
+  --radius-console-lg: var(--console-radius-lg);
+  --radius-console-xl: var(--console-radius-xl);
+  --radius-console-full: var(--console-radius-full);
+  --font-console-sans: var(--console-font-sans);
+  --font-console-mono: var(--console-font-mono);
+  --font-console-tamil: var(--console-font-tamil);
+  --text-console-display-lg: var(--console-text-display-lg);
+  --text-console-display-lg-sm: var(--console-text-display-lg-sm);
+  --text-console-headline-lg: var(--console-text-headline-lg);
+  --text-console-headline-md: var(--console-text-headline-md);
+  --text-console-headline-sm: var(--console-text-headline-sm);
+  --text-console-title-lg: var(--console-text-title-lg);
+  --text-console-title-md: var(--console-text-title-md);
+  --text-console-body-lg: var(--console-text-body-lg);
+  --text-console-body-md: var(--console-text-body-md);
+  --text-console-body-sm: var(--console-text-body-sm);
+  --text-console-label-lg: var(--console-text-label-lg);
+  --text-console-label-md: var(--console-text-label-md);
+  --text-console-label-sm: var(--console-text-label-sm);
+  --text-console-mono-md: var(--console-text-mono-md);
+  --text-console-mono-sm: var(--console-text-mono-sm);
+  --leading-console-display: var(--console-leading-display);
+  --leading-console-heading: var(--console-leading-heading);
+  --leading-console-body: var(--console-leading-body);
+  --leading-console-ui: var(--console-leading-ui);
+  --leading-console-tamil: var(--console-leading-tamil);
 }
 
 /* ============================================================
@@ -204,4 +291,33 @@
   .book-reveal [data-reveal] { opacity: 1 !important; transform: none !important; }
   .print-hide { display: none !important; }
   .tinai-scope { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ============ YAZHI CONSOLE — base (tokens in tokens.css) ============ */
+.console-root {
+  color-scheme: light;
+  background: var(--console-surface);
+  color: var(--console-on-surface);
+  font-family: var(--console-font-sans);
+  font-size: var(--console-text-body-md);
+  line-height: var(--console-leading-body);
+}
+
+/* Tamil is native text: its own leading, and never letter-spaced —
+   tracking splits grapheme clusters (கு becomes க + ு). */
+.console-root [lang="ta"] {
+  font-family: var(--console-font-tamil);
+  line-height: var(--console-leading-tamil);
+  letter-spacing: normal;
+}
+
+/* Reduced motion: the console's own durations drop to zero, so every
+   component reading a --console-motion-* token is already stilled. */
+@media (prefers-reduced-motion: reduce) {
+  .console-root {
+    --console-motion-state: 0ms;
+    --console-motion-enter: 0ms;
+    --console-motion-exit: 0ms;
+    --console-motion-breathe: 0ms;
+  }
 }

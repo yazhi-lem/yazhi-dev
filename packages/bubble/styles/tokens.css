@@ -89,3 +89,126 @@
 
   --max-w: 72rem;
 }
+
+/* ============================================================
+   YAZHI CONSOLE — v3 token layer (yazhi_console_design_system.md).
+   Scoped to .console-root, never :root, so the Sovereign Palette above
+   and the Bubble light/dark pairs stay untouched. Light by default; no
+   glass; and Tamil on --console-leading-tamil, never letter-spaced.
+   ============================================================ */
+.console-root {
+  /* brand — indigo for actions and active nav; violet/teal/gold/blue for services */
+  --console-primary: #4f46e5;
+  --console-on-primary: #ffffff;
+  --console-primary-container: #eef2ff;
+  --console-on-primary-container: #3323cc;
+  --console-secondary: #7161d9;
+  --console-on-secondary: #ffffff;
+  --console-secondary-container: #f4eeff;
+  --console-on-secondary-container: #4430aa;
+  --console-tertiary: #0d9488;
+  --console-on-tertiary: #1d1d1d;
+  --console-tertiary-container: #e6f7f5;
+  --console-on-tertiary-container: #005049;
+  --console-blue: #2563eb;
+  --console-on-blue: #ffffff;
+  --console-blue-container: #eef0ff;
+  --console-on-blue-container: #003ea8;
+  --console-gold: #c49a38;
+  --console-on-gold: #1e1600;
+  --console-gold-container: #ffefd4;
+  --console-on-gold-container: #5b4300;
+
+  /* status — always paired with a word or glyph, never colour alone */
+  --console-success: #16a34a;
+  --console-on-success: #272727;
+  --console-success-container: #dcfce7;
+  --console-on-success-container: #005320;
+  --console-warning: #f59e0b;
+  --console-on-warning: #1e1600;
+  --console-warning-container: #ffefde;
+  --console-on-warning-container: #653e00;
+  --console-error: #dc2626;
+  --console-on-error: #ffffff;
+  --console-error-container: #ffedea;
+  --console-on-error-container: #93000b;
+
+  /* surfaces — cool-neutral canvas, pure white cards, 1px hairlines
+     instead of shadow */
+  --console-surface: #f7f8fc;
+  --console-on-surface: #202938;
+  --console-card: #ffffff;
+  --console-on-card: #202938;
+  --console-subtle: #f1f3f9;
+  --console-on-subtle: #4b5563;
+  --console-banner: #f4f2ff;
+  --console-on-banner: #202938;
+  --console-on-surface-variant: #6b7280;
+  --console-outline: #d1d5db;
+  --console-outline-variant: #e5e7eb;
+  --console-banner-border: #e2dfff;
+
+  /* layout — 1280px container, 256px rail, 64px header, 4px base unit */
+  --console-max-w: 80rem;
+  --console-rail: 16rem;
+  --console-rail-collapsed: 4.5rem;
+  --console-header: 4rem;
+  --console-page-pad: 2rem;
+  --console-page-pad-sm: 1.25rem;
+  --console-gap-xs: 0.25rem;
+  --console-gap-sm: 0.5rem;
+  --console-gap-md: 1rem;
+  --console-gap-lg: 1.5rem;
+  --console-gap-xl: 2rem;
+  --console-section: 2rem;
+  --console-tap: 2.75rem;
+
+  /* radii — the spec scale; components pick a step, not a new shape */
+  --console-radius-sm: 0.375rem;
+  --console-radius: 0.5rem;
+  --console-radius-md: 0.75rem;
+  --console-radius-lg: 1rem;
+  --console-radius-xl: 1.25rem;
+  --console-radius-full: 9999px;
+
+  /* type — Plus Jakarta Sans for Latin, Source Code Pro for keys. The hook
+     names differ from the @theme keys (--font-console-*) because those map
+     back here; a shared name is a cycle. Tamil keeps Baloo Thambi 2. */
+  --console-font-sans: var(--font-console-latin, var(--font-body));
+  --console-font-mono: var(--font-console-code, var(--font-mono));
+  --console-font-tamil: var(--font-body);
+  --console-text-display-lg: 2.25rem;
+  --console-text-display-lg-sm: 1.75rem;
+  --console-text-headline-lg: 1.75rem;
+  --console-text-headline-md: 1.375rem;
+  --console-text-headline-sm: 1.125rem;
+  --console-text-title-lg: 1rem;
+  --console-text-title-md: 0.875rem;
+  --console-text-body-lg: 0.9375rem;
+  --console-text-body-md: 0.875rem;
+  --console-text-body-sm: 0.8125rem;
+  --console-text-label-lg: 0.8125rem;
+  --console-text-label-md: 0.75rem;
+  --console-text-label-sm: 0.6875rem;
+  --console-text-mono-md: 0.8125rem;
+  --console-text-mono-sm: 0.75rem;
+  --console-leading-display: 1.22;
+  --console-leading-heading: 1.29;
+  --console-leading-body: 1.6;
+  --console-leading-ui: 1.43;
+  --console-leading-tamil: 1.75;
+
+  /* motion — calm and bounded; reduced motion zeroes these in bubble.css */
+  --console-motion-state: 150ms;
+  --console-motion-enter: 220ms;
+  --console-motion-exit: 150ms;
+  --console-motion-breathe: 4000ms;
+  --console-ease-state: ease-out;
+  --console-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --console-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --console-ease-breathe: ease-in-out;
+
+  /* elevation — a hairline plus a whisper of lift, never a heavy shadow */
+  --console-lift-card: 0 4px 12px rgb(32 41 56 / 0.04);
+  --console-lift-float: 0 10px 28px rgb(32 41 56 / 0.08);
+}
