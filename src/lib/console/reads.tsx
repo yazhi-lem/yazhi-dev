@@ -28,7 +28,7 @@ export interface ConsoleQualityView {
   generatedAt: string; score: number; totalRecords: number;
   totalFindings: number; totalErrors: number; totalWarnings: number;
   domains: {
-    label: string; score: number; coveragePct: number; records: number; hasCorpus: boolean;
+    id: string; label: string; score: number; coveragePct: number; records: number; hasCorpus: boolean;
     findings: ConsoleFindingView[];
   }[];
 }
@@ -94,7 +94,7 @@ const toQuality = (raw: unknown): ConsoleQualityView => {
     totalFindings: num(quality.totalFindings), totalErrors: num(quality.totalErrors),
     totalWarnings: num(quality.totalWarnings),
     domains: list(quality.domains).map((domain) => ({
-      label: str(domain.label) || str(domain.domain), score: num(domain.score),
+      id: str(domain.domain), label: str(domain.label) || str(domain.domain), score: num(domain.score),
       coveragePct: num(domain.coveragePct), records: num(obj(domain.stats).recordCount),
       hasCorpus: bool(domain.hasCorpus), findings: findings(domain.findings),
     })),
@@ -129,7 +129,7 @@ const toAccess = (raw: unknown): ConsoleAccessView => {
 };
 
 /** One coded read. `{ok:false}` becomes that code, never a generic message. */
-async function read<T>(path: string, map: (body: Wire) => T): Promise<ReadState<T>> {
+export async function read<T>(path: string, map: (body: Wire) => T): Promise<ReadState<T>> {
   try {
     const res = await fetch(path, { cache: "no-store" });
     const body = (await res.json().catch(() => null)) as Wire | null;

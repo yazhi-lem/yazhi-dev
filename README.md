@@ -80,6 +80,7 @@ A Next.js 16 (App Router) site with React 19, Tailwind CSS 4, and three.js throu
 | `/console/login` | Console sign-in: workspace account or operator platform key |
 | `/console/health` | Console system health: status, sovereignty, components, models |
 | `/console/audit` | Console audit and insight: recent events, tallies, quality findings, pipeline failures |
+| `/console/corpus` | Console domain corpus: domain quality summary and bounded record pages |
 
 ### Repository structure
 
