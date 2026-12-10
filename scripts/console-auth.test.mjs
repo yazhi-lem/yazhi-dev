@@ -45,7 +45,7 @@ test("the CSRF header goes out on every mutation, and only this file names it", 
   assert.ok((client.match(/\[CSRF_HEADER\]/g) ?? []).length >= 2, "mutations must attach the header");
   assert.match(client, /res\.status === 403/, "403 is inspected, not swallowed");
   assert.match(client, /error\?\.code === "cross_site"/, "only cross_site retries");
-  assert.match(client, /error\.code === "cross_site" \? "Your session changed/, "cross_site has its own words");
+  assert.match(client, /if \(error\.code === "cross_site"\) return "Your session changed/, "cross_site has its own words");
   for (const source of components) assert.doesNotMatch(source, /x-yazhi-csrf/, "no hand-rolled header");
 });
 

@@ -55,14 +55,24 @@ interface ConsoleSession {
   signInPassword: (email: string, password: string) => Promise<void>;
   signInKey: (apiKey: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Enter the 15-minute admin mode. The reason is the record A#2 keeps. */
+  elevate: (reason: string) => Promise<void>;
+  /** Leave it and forget the server-side token. */
+  exitElevation: () => Promise<void>;
 }
 
 const Ctx = createContext<ConsoleSession | null>(null);
 
 /** The message to show. A#2 already sends a human `message` per code, so we
     only add words where the server's would be too generic to act on. */
-export const failureHint = (error: ConsoleFailure): string =>
-  error.code === "cross_site" ? "Your session changed. Try again." : error.message;
+export const failureHint = (error: ConsoleFailure): string => {
+  if (error.code === "cross_site") return "Your session changed. Try again.";
+  // A non-admin operator key verifies but cannot elevate; say so, or the person
+  // reads a generic refusal and tries again.
+  if (error.code === "forbidden") return "This key cannot enter admin mode.";
+  if (error.code === "not_elevated") return "Admin mode has expired. Enter it again.";
+  return error.message;
+};
 
 /** Read a failure body as a coded error, or keep the code we had. */
 function unwrap(body: SessionBody | null, fallback: ConsoleErrorCode = "internal"): SessionBody & { ok: true } {
@@ -119,6 +129,8 @@ export function ConsoleSessionProvider({ children }: { children: ReactNode }) {
     signInPassword: (email, password) => send("/api/console/session", "POST", { kind: "password", email, password }),
     signInKey: (apiKey) => send("/api/console/session", "POST", { kind: "key", apiKey }),
     signOut: () => send("/api/console/session", "DELETE"),
+    elevate: (reason) => send("/api/console/session/elevate", "POST", { reason }),
+    exitElevation: () => send("/api/console/session/elevate", "DELETE"),
   }), [state, read, send]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
