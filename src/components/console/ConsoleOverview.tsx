@@ -15,7 +15,10 @@
     Copy sits in one map so a Tamil pass is mechanical, numbers and dates go
     through Intl, metrics are tabular, and nothing is letter-spaced. */
 
+import Link from "next/link";
 import { Badge, Card, Figure, FOCUS, Row, StatePanel, UI, badgeTone, uptime } from "@/components/console/console-ui";
+import { LogoMark } from "@/components/ui/LogoMark";
+import { CONSOLE_SERVICES, SERVICE_TONES } from "@/lib/console/services";
 import { useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
 
@@ -39,6 +42,10 @@ const COPY = {
   sessionsLive: "Live sessions", auditEvents: "Audit events",
   auditErrors: "Audit error rate",
   needsElevation: "Quality, pipeline and access need admin mode. Enter it from the rail — or from the menu on a narrow screen — then retry.",
+  services: "Yazhi services",
+  browseCorpus: "Browse corpus",
+  systemHealth: "System health",
+  recordsLink: "Records →",
   operatorOnly: "This page is for operator keys. A workspace account cannot read the sovereign stack.",
 } as const;
 
@@ -46,10 +53,19 @@ export function ConsoleOverview() {
   const { operator, monitoring, insight, reload } = useConsoleReads();
   const intl = useConsoleIntl();
   const header = (
-    <header className="flex flex-col gap-console-xs">
-      <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
-      <h1 className="text-console-display-lg-sm font-bold text-console-on-surface sm:text-console-display-lg">{COPY.title}</h1>
-      <p className="max-w-prose text-console-body-md text-console-on-surface-variant">{COPY.lead}</p>
+    <header className="flex flex-col gap-console-md rounded-console-md border border-console-banner-border bg-console-banner p-console-lg sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-console-md">
+        <LogoMark size={36} tone="currentColor" className="hidden shrink-0 text-console-primary sm:block" />
+        <div className="flex flex-col gap-console-xs">
+          <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
+          <h1 className="text-console-display-lg-sm font-bold text-console-on-surface sm:text-console-display-lg">{COPY.title}</h1>
+          <p className="max-w-prose text-console-body-md text-console-on-surface-variant">{COPY.lead}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-console-sm">
+        <Link href="/console/corpus" className={`min-h-console-tap rounded-console-full bg-console-primary px-console-md text-console-body-sm font-semibold text-console-on-primary ${FOCUS}`}>{COPY.browseCorpus}</Link>
+        <Link href="/console/health" className={`min-h-console-tap rounded-console-full border border-console-outline px-console-md text-console-body-sm font-semibold text-console-on-surface hover:bg-console-surface ${FOCUS}`}>{COPY.systemHealth}</Link>
+      </div>
     </header>
   );
 
@@ -127,6 +143,29 @@ export function ConsoleOverview() {
           </div>
         ) : <StatePanel state={insight} onRetry={reload} />}
       </Card>
+
+      <section aria-labelledby="console-services" className="flex flex-col gap-console-md">
+        <h2 id="console-services" className="text-console-title-lg font-bold text-console-on-surface">{COPY.services}</h2>
+        <ul className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
+          {CONSOLE_SERVICES.map((service) => (
+            <li key={service.id} className="min-w-0">
+              <Link href={service.href} className={`flex min-h-console-tap flex-col gap-console-sm rounded-console-md border border-console-outline-variant bg-console-card p-console-md transition-colors duration-150 ease-out hover:bg-console-surface motion-reduce:transition-none ${FOCUS}`}>
+                <div className="flex items-center gap-console-sm">
+                  <span aria-hidden="true" className={`flex size-console-tap shrink-0 items-center justify-center rounded-console-full text-console-title-md font-bold ${SERVICE_TONES[service.accent]}`}>
+                    {service.name.charAt(0)}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-console-title-md font-bold text-console-on-surface">{service.name}</h3>
+                    <p className="truncate text-console-label-md text-console-on-surface-variant">{service.tagline}</p>
+                  </div>
+                </div>
+                <p className="text-console-body-sm text-console-on-surface-variant">{service.description}</p>
+                <p className="mt-auto border-t border-console-outline-variant pt-console-sm text-console-label-lg font-semibold text-console-primary">{COPY.recordsLink}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
