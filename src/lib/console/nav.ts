@@ -62,7 +62,7 @@ export const CONSOLE_NAV: readonly ConsoleNavSection[] = [
     eyebrow: "MANAGE",
     items: [
       { id: "team", label: "Team & access", href: "/console/team", icon: "person", ready: false },
-      { id: "audit", label: "Audit log", href: "/console/audit", icon: "document", ready: false },
+      { id: "audit", label: "Audit log", href: "/console/audit", icon: "document", ready: true },
       { id: "settings", label: "Settings", href: "/console/settings", icon: "settings", ready: false },
     ],
   },
