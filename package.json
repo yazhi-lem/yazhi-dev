@@ -14,7 +14,7 @@
     "gen:locale-switcher": "node scripts/gen-locale-switcher.mjs",
     "api-kernel:test": "node --import ./scripts/api-kernel.hooks.mjs --test scripts/api-kernel.test.mjs",
     "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
-    "test:console": "node --test --experimental-strip-types scripts/console-shell.test.mjs scripts/console-auth.test.mjs scripts/console-elevation.test.mjs scripts/console-overview.test.mjs scripts/console-health.test.mjs scripts/console-audit.test.mjs scripts/console-corpus.test.mjs scripts/console-record.test.mjs",
+    "test:console": "node --test --experimental-strip-types scripts/console-shell.test.mjs scripts/console-auth.test.mjs scripts/console-elevation.test.mjs scripts/console-overview.test.mjs scripts/console-health.test.mjs scripts/console-audit.test.mjs scripts/console-corpus.test.mjs scripts/console-record.test.mjs scripts/console-i18n.test.mjs",
     "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs"
   },
   "dependencies": {

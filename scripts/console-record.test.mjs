@@ -42,7 +42,7 @@ test("the full text is printed, never sliced, and Tamil keeps its leading", () =
   assert.match(detail, /whitespace-pre-wrap break-words/, "wrapping, not truncation");
   assert.match(detail, /\{detail\.text\}/, "the whole string");
   assert.doesNotMatch(detail, /\.text\.(slice|substring|substr)/, "no code-unit slicing");
-  assert.match(detail, /lang=\{detail\.language === "ta" \? "ta" : undefined\}/, "Tamil is marked");
+  assert.match(detail, /tamilProps\(detail\.language\)/, "Tamil is marked");
   assert.equal((detail.match(/tracking-/g) ?? []).length, 1, "only the Latin mono eyebrow is tracked");
   assert.doesNotMatch(detail, /lang=\{detail\.language[^\n]*tracking-/, "never on the record text");
 });

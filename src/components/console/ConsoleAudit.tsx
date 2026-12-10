@@ -15,11 +15,9 @@
     Without admin mode the page says so and points at the elevation control in
     the rail and the drawer — one control, one live region. */
 
-import { Card, Figure, FOCUS, Row, StatePanel, UI, when } from "@/components/console/console-ui";
+import { Card, Figure, FOCUS, Row, StatePanel, UI } from "@/components/console/console-ui";
+import { useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
-
-const COUNT = new Intl.NumberFormat();
-const PERCENT = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 });
 
 const COPY = {
   eyebrow: "AUDIT",
@@ -47,6 +45,7 @@ const COPY = {
 
 export function ConsoleAudit() {
   const { operator, insight, reload } = useConsoleReads();
+  const intl = useConsoleIntl();
   const header = (
     <header className="flex flex-col gap-console-sm">
       <div className="flex flex-col gap-console-xs">
@@ -89,7 +88,7 @@ export function ConsoleAudit() {
                   <li key={event.id} className="flex flex-col gap-console-xs border-t border-console-outline-variant py-console-sm sm:flex-row sm:items-baseline sm:justify-between">
                     <span className="text-console-body-sm font-semibold text-console-on-surface">{event.eventType}</span>
                     <span className="text-console-label-md text-console-on-surface-variant">
-                      {event.domain} · <span className="tabular-nums">{when(event.timestamp)}</span>
+                      {event.domain} · <span className="tabular-nums">{intl.when(event.timestamp)}</span>
                     </span>
                   </li>
                 ))}
@@ -112,14 +111,14 @@ export function ConsoleAudit() {
       {audit ? (
         <Card title={COPY.totals}>
           <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-            <Figure label={COPY.events} value={COUNT.format(audit.total)} />
-            <Figure label={COPY.errorRate} value={PERCENT.format(audit.errorRate)} />
+            <Figure label={COPY.events} value={intl.count(audit.total)} />
+            <Figure label={COPY.errorRate} value={intl.percent(audit.errorRate)} />
           </dl>
           {audit.byDomain.length > 0 ? (
             <>
               <h3 className="text-console-label-lg font-semibold text-console-on-surface-variant">{COPY.byDomain}</h3>
               <dl className="flex flex-col">
-                {audit.byDomain.map((entry) => <Row key={entry.key} label={entry.key} value={COUNT.format(entry.count)} />)}
+                {audit.byDomain.map((entry) => <Row key={entry.key} label={entry.key} value={intl.count(entry.count)} />)}
               </dl>
             </>
           ) : null}
@@ -127,7 +126,7 @@ export function ConsoleAudit() {
             <>
               <h3 className="text-console-label-lg font-semibold text-console-on-surface-variant">{COPY.byEventType}</h3>
               <dl className="flex flex-col">
-                {audit.byEventType.map((entry) => <Row key={entry.key} label={entry.key} value={COUNT.format(entry.count)} />)}
+                {audit.byEventType.map((entry) => <Row key={entry.key} label={entry.key} value={intl.count(entry.count)} />)}
               </dl>
             </>
           ) : null}
@@ -143,7 +142,7 @@ export function ConsoleAudit() {
                   <h3 className="text-console-label-lg font-semibold text-console-on-surface">{domain.label}</h3>
                   <dl className="flex flex-col">
                     {domain.findings.map((finding) => (
-                      <Row key={`${domain.label}-${finding.code}`} label={`${finding.severity} · ${finding.code}`} value={`${finding.title} · ${COUNT.format(finding.count)}`} />
+                      <Row key={`${domain.label}-${finding.code}`} label={`${finding.severity} · ${finding.code}`} value={`${finding.title} · ${intl.count(finding.count)}`} />
                     ))}
                   </dl>
                 </div>
@@ -158,14 +157,14 @@ export function ConsoleAudit() {
       {pipeline ? (
         <Card title={COPY.pipeline}>
           <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
-            <Figure label={COPY.failures} value={COUNT.format(pipeline.totalFailures)} />
-            <Figure label={COPY.unparsed} value={COUNT.format(pipeline.unparsedLines)} />
+            <Figure label={COPY.failures} value={intl.count(pipeline.totalFailures)} />
+            <Figure label={COPY.unparsed} value={intl.count(pipeline.unparsedLines)} />
           </dl>
           {pipeline.byStage.length > 0 ? (
             <>
               <h3 className="text-console-label-lg font-semibold text-console-on-surface-variant">{COPY.byStage}</h3>
               <dl className="flex flex-col">
-                {pipeline.byStage.map((entry) => <Row key={entry.key} label={entry.key} value={COUNT.format(entry.count)} />)}
+                {pipeline.byStage.map((entry) => <Row key={entry.key} label={entry.key} value={intl.count(entry.count)} />)}
               </dl>
             </>
           ) : null}
@@ -173,7 +172,7 @@ export function ConsoleAudit() {
             <>
               <h3 className="text-console-label-lg font-semibold text-console-on-surface-variant">{COPY.byCause}</h3>
               <dl className="flex flex-col">
-                {pipeline.byCause.map((entry) => <Row key={entry.cause} label={entry.cause} value={COUNT.format(entry.count)} />)}
+                {pipeline.byCause.map((entry) => <Row key={entry.cause} label={entry.cause} value={intl.count(entry.count)} />)}
               </dl>
             </>
           ) : null}
