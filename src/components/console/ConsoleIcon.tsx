@@ -21,6 +21,8 @@ const GLYPHS: Record<ConsoleNavIcon, ReactNode> = {
   settings: <><path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></>,
   glossary: <><rect x="3.5" y="6" width="12" height="14" rx="2.5" /><path d="M8 3h10a2.5 2.5 0 0 1 2.5 2.5V16" /><path d="M7 11h5M7 15h3" /></>,
   draft: <><path d="M4 20l4.5-1L19 8.5a2.1 2.1 0 0 0-3-3L5.5 16z" /><path d="M14 7.5l3 3" /><path d="M13 20h7" /></>,
+  back: <><path d="M19.5 12h-14" /><path d="M11 6l-6 6 6 6" /></>,
+  deeper: <><path d="M4 19.5h5v-5h5v-5h6" /><path d="M17 6.5l3 3-3 3" /></>,
   server: <><rect x="4" y="4" width="16" height="7" rx="2" /><rect x="4" y="13" width="16" height="7" rx="2" /><circle cx="8" cy="7.5" r="0.7" fill="currentColor" /><circle cx="8" cy="16.5" r="0.7" fill="currentColor" /><path d="M12 7.5h4.5M12 16.5h4.5" /></>,
 };
 

@@ -21,6 +21,8 @@ export type ConsoleNavIcon =
   | "settings"
   | "glossary"
   | "draft"
+  | "back"
+  | "deeper"
   | "server";
 
 export type ConsoleNavItem = {

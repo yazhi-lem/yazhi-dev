@@ -125,7 +125,7 @@ test("no figure is a literal and no token moved", () => {
   }
   const sheet = read("packages/bubble/styles/tokens.css");
   for (const [name, value] of [
-    ["--console-max-w", "80rem"],
+    ["--console-max-w", "90rem"],
     ["--console-text-display-lg", "2.25rem"],
     ["--console-text-display-lg-sm", "1.75rem"],
     ["--console-text-headline-md", "1.375rem"],

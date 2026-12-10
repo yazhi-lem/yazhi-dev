@@ -41,7 +41,7 @@ function clockTime(expiresAt: string): string {
   return Number.isNaN(at.getTime()) ? "" : at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }
 
-export function ConsoleElevation({ adminMode }: { adminMode: AdminModeStatus }) {
+export function ConsoleElevation({ adminMode, collapsed = false }: { adminMode: AdminModeStatus; collapsed?: boolean }) {
   const { elevate, exitElevation, reload } = useConsoleSession();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -85,6 +85,9 @@ export function ConsoleElevation({ adminMode }: { adminMode: AdminModeStatus }) 
     }
     void run(() => elevate(trimmed));
   }
+
+  // A collapsed rail is 72px wide; the panel cannot render, and an operator can expand it.
+  if (collapsed) return null;
 
   if (adminMode.active) {
     const until = clockTime(adminMode.expiresAt);
