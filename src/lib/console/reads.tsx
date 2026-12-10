@@ -22,17 +22,32 @@ export interface ConsoleHealthView {
   gpuPct: number; gpuAvailable: boolean; memoryUsedMb: number;
   components: { label: string; state: string }[];
 }
+export interface ConsoleFindingView { code: string; severity: string; title: string; count: number }
+export interface ConsoleTallyView { key: string; count: number }
 export interface ConsoleQualityView {
   generatedAt: string; score: number; totalRecords: number;
   totalFindings: number; totalErrors: number; totalWarnings: number;
-  domains: { label: string; score: number; coveragePct: number; records: number; hasCorpus: boolean }[];
+  domains: {
+    label: string; score: number; coveragePct: number; records: number; hasCorpus: boolean;
+    findings: ConsoleFindingView[];
+  }[];
 }
-export interface ConsolePipelineView { totalFailures: number; unparsedLines: number; stuck: number }
+export interface ConsolePipelineView {
+  totalFailures: number; unparsedLines: number; stuck: number;
+  byStage: ConsoleTallyView[];
+  byCause: { cause: string; count: number }[];
+}
+
+export interface ConsoleEventView { id: string; domain: string; eventType: string; timestamp: string }
 export interface ConsoleAccessView {
   databasePresent: boolean;
   keys: { total: number; active: number; inactive: number };
   sessions: { total: number; live: number; expired: number };
-  audit: { total: number; errorRate: number };
+  audit: {
+    total: number; errorRate: number;
+    byDomain: ConsoleTallyView[]; byEventType: ConsoleTallyView[];
+    recent: ConsoleEventView[];
+  };
   note: string;
 }
 export interface ConsoleModelsView { note: string; workers: { name: string; model: string }[] }
@@ -46,6 +61,11 @@ const list = (value: unknown): Wire[] =>
 const num = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 const str = (value: unknown): string => (typeof value === "string" ? value : "");
 const bool = (value: unknown): boolean => value === true;
+const tally = (value: unknown): ConsoleTallyView[] =>
+  Object.entries(obj(value)).map(([key, count]) => ({ key, count: num(count) }));
+const findings = (value: unknown): ConsoleFindingView[] => list(value).map((finding) => ({
+  code: str(finding.code), severity: str(finding.severity), title: str(finding.title), count: num(finding.count),
+}));
 
 const toHealth = (raw: unknown): ConsoleHealthView => {
   const health = obj(raw), sovereignty = obj(health.sovereignty), resources = obj(health.resources);
@@ -76,7 +96,7 @@ const toQuality = (raw: unknown): ConsoleQualityView => {
     domains: list(quality.domains).map((domain) => ({
       label: str(domain.label) || str(domain.domain), score: num(domain.score),
       coveragePct: num(domain.coveragePct), records: num(obj(domain.stats).recordCount),
-      hasCorpus: bool(domain.hasCorpus),
+      hasCorpus: bool(domain.hasCorpus), findings: findings(domain.findings),
     })),
   };
 };
@@ -86,6 +106,8 @@ const toPipeline = (raw: unknown): ConsolePipelineView => {
   return {
     totalFailures: num(pipeline.totalFailures), unparsedLines: num(pipeline.unparsedLines),
     stuck: Array.isArray(pipeline.stuckItems) ? pipeline.stuckItems.length : 0,
+    byStage: list(pipeline.failuresByStage).map((entry) => ({ key: str(entry.stage), count: num(entry.count) })),
+    byCause: list(pipeline.failuresByCause).map((entry) => ({ cause: str(entry.cause), count: num(entry.count) })),
   };
 };
 
@@ -95,7 +117,13 @@ const toAccess = (raw: unknown): ConsoleAccessView => {
     databasePresent: bool(access.databasePresent),
     keys: { total: num(keys.total), active: num(keys.active), inactive: num(keys.inactive) },
     sessions: { total: num(sessions.total), live: num(sessions.live), expired: num(sessions.expired) },
-    audit: { total: num(audit.total), errorRate: num(audit.errorRate) },
+    audit: {
+      total: num(audit.total), errorRate: num(audit.errorRate),
+      byDomain: tally(audit.byDomain), byEventType: tally(audit.byEventType),
+      recent: list(audit.recent).map((event) => ({
+        id: str(event.id), domain: str(event.domain), eventType: str(event.eventType), timestamp: str(event.timestamp),
+      })),
+    },
     note: str(access.note),
   };
 };
