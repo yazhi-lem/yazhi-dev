@@ -19,6 +19,7 @@ export const REFUSALS: Record<string, string> = {
   not_elevated: "Admin mode has expired. Enter it from the rail, then retry.",
   forbidden: "This page is for operator keys. A workspace account cannot read it.",
   unauthenticated: "Your session ended before the read.",
+  not_found: "That record is not here. It may have been removed, or the address is off.",
   not_configured: "This deployment has no yazhi-api connected.",
   upstream_unavailable: "yazhi-api did not answer.",
 };
