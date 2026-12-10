@@ -37,7 +37,7 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`assets/`](assets/README.md) | Screenshots and illustrations used by the docs (not served by the site) |
 | [`i18n/`](i18n/README.md) | The generated catalogue skeleton and the Hindi review workflow |
 | [`../brand-kit/`](../brand-kit/README.md) | Canonical brand kit: logos, specimen and the Brand Identity System PDF |
-| [`../packages/bubble/design-system/`](../packages/bubble/design-system/README.md) | The Bubble design system: tokens, components, fonts |
+| [`../packages/bubble/`](../packages/bubble/README.md) | The Bubble UI: M3 tokens and the `bub-` component set, plus the data a bubble is made of |
 
 Retired or unreviewed evidence lives in [`../archives/`](../archives/), including
 the machine-draft Hindi review. Superseded `factory/` planning docs were removed

@@ -2,7 +2,7 @@
     and the /api/chat route handler. Plain data only (no React), so it
     is safe to import from server and client code alike. */
 
-import type { ThinaiKey } from "../tinai/keys";
+import type { ThinaiKey } from "./tinai-keys";
 
 export type Provider = "adhan" | "gemini" | "openai";
 

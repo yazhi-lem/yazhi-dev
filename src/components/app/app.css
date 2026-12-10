@@ -1,0 +1,16 @@
+/* The tray's bubbles: one round tile per app, in its own accent, with the
+   app's first grapheme. */
+.app-tray-bubble {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #1b1b1b;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgb(9 26 16 / 0.2);
+  transition: transform 120ms, box-shadow 120ms;
+}
+[aria-checked="true"] > .app-tray-bubble {
+  box-shadow: 0 0 0 3px var(--md-sys-color-primary), 0 2px 8px rgb(9 26 16 / 0.25);
+}
+.app-tray-bubble:hover { transform: translateY(-1px); }

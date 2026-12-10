@@ -1,5 +1,5 @@
 "use client";
-import type { Product } from "@yazhi/bubble/samples";
+import type { Product } from "./types";
 import { useShared } from "@yazhi/workspace";
 import type { Bi } from "@yazhi/workspace/types";
 

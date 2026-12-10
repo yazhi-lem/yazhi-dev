@@ -1,4 +1,4 @@
-import type { ThinaiKey } from "../tinai/keys";
+import type { ThinaiKey } from "./tinai-keys";
 
 /** Sangam objects: the karupporul (கருப்பொருள்) of the five tinai.
 
