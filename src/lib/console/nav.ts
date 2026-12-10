@@ -20,6 +20,7 @@ export type ConsoleNavIcon =
   | "document"
   | "settings"
   | "glossary"
+  | "draft"
   | "server";
 
 export type ConsoleNavItem = {
@@ -45,6 +46,7 @@ export const CONSOLE_NAV: readonly ConsoleNavSection[] = [
     items: [
       { id: "overview", label: "Overview", href: "/console", icon: "layers", ready: true },
       { id: "catalog", label: "Catalog", href: "/console/catalog", icon: "book", ready: false },
+      { id: "corpus", label: "Corpus", href: "/console/corpus", icon: "draft", ready: true },
       { id: "playground", label: "Playground", href: "/console/playground", icon: "practice", ready: false },
     ],
   },
