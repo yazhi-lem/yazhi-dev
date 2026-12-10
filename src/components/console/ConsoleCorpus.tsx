@@ -12,6 +12,7 @@
     rows are marked `lang="ta"` so the global 1.75 leading applies, and nothing
     here slices the full text or renders a digest. */
 
+import Link from "next/link";
 import { useState } from "react";
 import { Card, FOCUS, Figure, StatePanel, UI, when } from "@/components/console/console-ui";
 import { useCorpus } from "@/lib/console/corpus";
@@ -43,6 +44,10 @@ const COPY = {
 } as const;
 
 const PROVENANCE = { ok: "ok", stub: "stub", invalid: "invalid" } as const;
+
+/** A record id may contain slashes; each segment is encoded on its own. */
+const recordHref = (domain: string, id: string): string =>
+  `/console/corpus/${encodeURIComponent(domain)}/${id.split("/").map(encodeURIComponent).join("/")}`;
 
 export function ConsoleCorpus() {
   const { operator, insight } = useConsoleReads();
@@ -130,13 +135,15 @@ export function ConsoleCorpus() {
                 <>
                   <ul className="flex flex-col">
                     {page.data.rows.map((row) => (
-                      <li key={row.id} className="flex flex-col gap-console-xs border-t border-console-outline-variant py-console-sm">
+                      <li key={row.id}>
+                        <Link href={recordHref(domain ?? "", row.id)} className={`flex min-h-console-tap flex-col gap-console-xs rounded-console px-console-sm py-console-sm hover:bg-console-subtle ${FOCUS}`}>
                         <p className="truncate text-console-body-sm font-semibold text-console-on-surface">{row.title}</p>
                         <p className="text-console-label-md text-console-on-surface-variant">
                           {row.language} · <span className="tabular-nums">{COUNT.format(row.textLength)}</span> · {PROVENANCE[row.provenance]} ·{" "}
                           <span className="tabular-nums">{when(row.fetchedOn)}</span>
                         </p>
                         <p lang={row.language === "ta" ? "ta" : undefined} className="line-clamp-2 text-console-body-sm text-console-on-surface-variant">{row.preview}</p>
+                        </Link>
                       </li>
                     ))}
                   </ul>
