@@ -77,7 +77,7 @@ export function ConsoleLogin({ signedOut = false }: { signedOut?: boolean }) {
         {(["account", "key"] as const).map((value) => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => { setMode(value); setError(null); }}
             className={`min-h-console-tap rounded-console px-console-md text-console-body-sm font-semibold ${FOCUS} ${
-              mode === value ? "bg-console-primary-container text-console-on-primary-container" : "text-console-on-surface-variant hover:bg-console-subtle"}`}>
+              mode === value ? "bg-console-primary-container text-console-on-primary-container" : "text-console-on-surface-variant hover:bg-console-surface"}`}>
             {value === "account" ? "Workspace account" : "Platform key"}
           </button>
         ))}
@@ -97,8 +97,8 @@ export function ConsoleLogin({ signedOut = false }: { signedOut?: boolean }) {
           <>
             <label htmlFor="console-key" className={LABEL}>Platform key</label>
             <input id="console-key" name="apiKey" type="password" required autoComplete="off" spellCheck={false} value={apiKey}
-              onChange={(event) => setApiKey(event.target.value)} className={FIELD} />
-            <p className="text-console-label-md text-console-on-surface-variant">Sent once to sign a session cookie. It is never stored in this browser.</p>
+              aria-describedby="console-key-hint" onChange={(event) => setApiKey(event.target.value)} className={FIELD} />
+            <p id="console-key-hint" className="text-console-label-md text-console-on-surface-variant">Sent once to sign a session cookie. It is never stored in this browser.</p>
           </>
         )}
 

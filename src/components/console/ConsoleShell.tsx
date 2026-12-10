@@ -13,7 +13,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     <div className="mx-auto flex min-h-dvh w-full max-w-console">
       <a
         href="#console-main"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-console-sm focus:rounded-console focus:bg-console-primary focus:px-console-md focus:py-console-sm focus:text-console-body-sm focus:text-console-on-primary"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-console-sm focus:min-h-console-tap focus:rounded-console focus:bg-console-primary focus:px-console-md focus:py-console-sm focus:text-console-body-sm focus:text-console-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-primary"
       >
         Skip to console content
       </a>

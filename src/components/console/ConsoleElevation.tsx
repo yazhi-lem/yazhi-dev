@@ -131,8 +131,8 @@ export function ConsoleElevation({ adminMode }: { adminMode: AdminModeStatus }) 
             Reason for admin mode
           </label>
           <input id="console-admin-reason" name="reason" required maxLength={REASON_MAX} value={reason}
-            onChange={(event) => setReason(event.target.value)} className={FIELD} />
-          <p className="text-console-label-md text-console-on-surface-variant">
+            aria-describedby="console-admin-hint" onChange={(event) => setReason(event.target.value)} className={FIELD} />
+          <p id="console-admin-hint" className="text-console-label-md text-console-on-surface-variant">
             {REASON_MAX - reason.length} characters left · the reason is recorded with the mode
           </p>
           <button type="submit" disabled={busy}
