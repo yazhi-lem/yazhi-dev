@@ -40,7 +40,9 @@ gallery and the 3D zones (`src/lib/content.ts`, `src/three/materials/zones.ts`).
 
 ## 3. Design tokens
 
-- **Source of truth:** `src/styles/tokens.css`, generated into `brand-kit/`. Brand Identity v1.1 is the mark (three
+- **Source of truth:** `packages/bubble/styles/tokens.css`, generated into `brand-kit/`. The neutral
+  `--hue-*`, `--tone-*` and `--accent-*` names from Bubble UI v1.0 are additive aliases; the landscape
+  names stay valid until the component migration. Brand Identity v1.1 is the mark (three
   bubbles, ratio 1.00 : 0.74 : 0.56), solid Cobalt/Cream, and Playfair Display titles.
 - **Type:** Playfair Display (titles, with Noto Serif Tamil), Nunito + Baloo Thambi 2 (rounded body, Latin + Tamil), plus a local display font, all
   loaded in `src/app/layout.tsx`. Sizes are fluid with `clamp()`. **Never letter-space Tamil.**

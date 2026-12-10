@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:tokens": "node --test scripts/tokens.test.mjs",
     "i18n:check": "node scripts/i18n-extract.mjs --check",
     "i18n:extract": "node scripts/i18n-extract.mjs",
     "gen:hindi-review": "node --experimental-strip-types --import ./packages/i18n/scripts/register.mjs scripts/gen-hindi-review.mjs",
