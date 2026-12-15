@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ConsoleError } from "./error.ts";
-import { toAccess, toModels, toPipeline, toQuality } from "./insight.ts";
+import { graphemePreview, parseRecordsQuery, toAccess, toDomainQuality, toModels, toPipeline, toQuality, toRecord, toRecords } from "./insight.ts";
 
 test("toQuality maps snake_case, nested findings and defaults empty arrays", () => {
   const q = toQuality({
@@ -49,4 +49,47 @@ test("every normaliser fails closed on a missing top-level object", () => {
   for (const fn of [toQuality, toPipeline, toAccess, toModels]) {
     assert.throws(() => fn(null), (err) => err instanceof ConsoleError && err.status === 502 && err.code === "internal");
   }
+});
+
+test("toDomainQuality maps stats, coverage and reports", () => {
+  const d = toDomainQuality({ domain: "legal", label: "Legal", has_corpus: true, coverage_pct: 91.5, validated_parents: 9, total_parents: 10, stats: { record_count: 12 }, reports: [{ record_id: "a", status: "pass" }] });
+  assert.equal(d.coveragePct, 91.5);
+  assert.equal(d.validatedParents, 9);
+  assert.equal(d.stats.recordCount, 12);
+  assert.equal(d.reports[0].status, "pass");
+});
+
+test("toRecords maps records, facets and pagination", () => {
+  const page = toRecords({ records: [{ domain: "legal", record_id: "a", preview: "p" }], next_page_token: "50", total_size: 60, facets: [{ field: "language", values: [{ value: "ta", count: 60 }] }] });
+  assert.equal(page.records[0].recordId, "a");
+  assert.equal(page.nextPageToken, "50");
+  assert.equal(page.totalSize, 60);
+  assert.equal(page.facets[0].values[0].value, "ta");
+});
+
+test("toRecord keeps full text, redacts hash attributes and previews by grapheme", () => {
+  const text = "கு".repeat(400);
+  const record = toRecord({ domain: "legal", record_id: "a", text, text_length: text.length, provenance: { source_url: "u", sha256: "a".repeat(64), sha_valid: true }, attributes: { key_hash: "secret", act_id: "a" } });
+  assert.equal(record.text, text);
+  assert.equal(record.preview, "கு".repeat(240));
+  assert.equal(record.attributes.key_hash, "•••redacted•••");
+  assert.equal(record.attributes.act_id, "a");
+  assert.equal(record.provenance.sha256, "a".repeat(64));
+});
+
+test("graphemePreview never splits a Tamil cluster", () => {
+  assert.equal(graphemePreview("கு", 1), "கு");
+  assert.equal(graphemePreview("கா", 1), "கா");
+});
+
+test("parseRecordsQuery rejects bad domain, size, provenance and facet pairs", () => {
+  const bad = (s) => assert.throws(() => parseRecordsQuery(new URLSearchParams(s)), (e) => e instanceof ConsoleError && e.status === 400 && e.code === "invalid_argument");
+  assert.equal(parseRecordsQuery(new URLSearchParams("domain=legal&pageSize=50")).pageSize, 50);
+  bad("");
+  bad("domain=legal&pageSize=0");
+  bad("domain=legal&pageSize=501");
+  bad("domain=legal&pageSize=1.5");
+  bad("domain=legal&provenance=bogus");
+  bad("domain=legal&facetField=language");
+  bad(`domain=legal&query=${"x".repeat(201)}`);
 });
