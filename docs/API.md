@@ -184,6 +184,17 @@ same-origin and `x-yazhi-csrf` matching `yz_console_csrf`. Responses never carry
 a key, a session token or an admin token. `DescribeCaller` is not on `main`
 yet, so capabilities are `platform.admin` (operator) or `tenant.member` (Circle).
 
+### Console reads
+
+`GET /api/console/overview` returns `{ quality, pipeline, access }` from
+`YazhiInsight/{GetQualityOverview, GetPipelineHealth, GetAccessInsight}`.
+`GET /api/console/insight/{quality|pipeline|access}` returns one of the three;
+an unknown view is `400 invalid_argument`. `GET /api/console/monitoring` returns
+`{ health, models }` from `YazhiSystem/{GetHealth, ListModels}`. Every route
+needs an operator session: anonymous is `401 unauthenticated`, and the insight
+roll-ups also need admin mode (`403 not_elevated`) until `DescribeCaller` lands.
+No request body carries a key; the server sends the bearer to yazhi-api only.
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the

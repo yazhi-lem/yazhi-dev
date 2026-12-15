@@ -1,35 +1,70 @@
 import "server-only";
 
-/** Server-only gRPC adapter. Inline proto matches `system.proto`'s
-    `YazhiSystem/GetHealth` (health is exempt, so no metadata). Each call uses
-    its own short-lived client and closes it, so a route holds no channel. */
+/** Server-only gRPC adapter. Inline protos match `services/yazhi/proto/` on
+    yazhi-api `main`. Health and models are exempt from the API-key
+    interceptor; insight reads carry the operator's bearer. Each call opens its
+    own short-lived client and closes it, so a route holds no channel. */
 
 import * as grpc from "@grpc/grpc-js";
 import { fromJSON } from "@grpc/proto-loader";
 import * as protobuf from "protobufjs";
-import type { CallOptions, ConsoleHealth, ConsolePort } from "./contract";
+import type {
+  CallOptions, ConsoleAccess, ConsoleHealth, ConsoleModels, ConsolePipeline, ConsolePort,
+  ConsoleQuality,
+} from "./contract";
 import { ConsoleError, toConsoleError } from "./error";
+import { toAccess, toModels, toPipeline, toQuality } from "./insight";
 import { toHealth } from "./normalize";
 
 const SYSTEM_PROTO = `
 syntax = "proto3";
 package yazhi.v1;
-service YazhiSystem { rpc GetHealth(GetHealthRequest) returns (HealthSnapshot); }
+service YazhiSystem {
+  rpc GetHealth(GetHealthRequest) returns (HealthSnapshot);
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+}
 message GetHealthRequest {}
 message Sovereignty {
   int32 external_calls = 1; bool inference_local = 2;
   string data_residency = 3; string last_audit_ts = 4;
 }
-message Resources {
-  int32 gpu_pct = 1; bool gpu_available = 2; int32 memory_used_mb = 3;
-}
-message Components {
-  string rag = 1; string memory = 2; string orchestrator = 3; string auth = 4;
-}
+message Resources { int32 gpu_pct = 1; bool gpu_available = 2; int32 memory_used_mb = 3; }
+message Components { string rag = 1; string memory = 2; string orchestrator = 3; string auth = 4; }
 message HealthSnapshot {
   string status = 1; string version = 2; int64 uptime_seconds = 3;
   Sovereignty sovereignty = 4; Resources resources = 5; Components components = 6;
 }
+message ListModelsRequest {}
+message ListModelsResponse { map<string, string> workers = 1; string note = 2; }
+`;
+
+const INSIGHT_PROTO = `
+syntax = "proto3";
+package yazhi.insight.v1;
+service YazhiInsight {
+  rpc GetQualityOverview(GetQualityOverviewRequest) returns (QualityOverview);
+  rpc GetPipelineHealth(GetPipelineHealthRequest) returns (PipelineHealth);
+  rpc GetAccessInsight(GetAccessInsightRequest) returns (AccessInsight);
+}
+message GetQualityOverviewRequest {}
+message GetPipelineHealthRequest {}
+message GetAccessInsightRequest {}
+message Finding { string code = 1; string severity = 2; string domain = 3; string title = 4; string detail = 5; int32 count = 6; repeated string examples = 7; }
+message FacetValue { string value = 1; int32 count = 2; }
+message Facet { string field = 1; repeated FacetValue values = 2; }
+message CorpusStats { string domain = 1; int32 record_count = 2; int32 parent_count = 3; int64 total_chars = 4; map<string, int32> by_language = 5; repeated Facet facets = 6; repeated string unreadable_files = 7; }
+message ValidationSummary { string record_id = 1; string kind = 2; string status = 3; string report_date = 4; string path = 5; int32 section_count = 6; int32 char_count = 7; int32 error_count = 8; int32 warning_count = 9; int32 nfc_violations = 10; string parse_error = 11; }
+message DomainQuality { string domain = 1; string label = 2; bool has_corpus = 3; bool has_retriever = 4; string model = 5; int32 score = 6; CorpusStats stats = 7; int32 validated_parents = 8; int32 total_parents = 9; double coverage_pct = 10; repeated Finding findings = 11; repeated ValidationSummary reports = 12; }
+message QualityOverview { string generated_at = 1; repeated DomainQuality domains = 2; int32 score = 3; int32 total_records = 4; int32 total_findings = 5; int32 total_errors = 6; int32 total_warnings = 7; }
+message StageCount { string stage = 1; int32 count = 2; }
+message FailureCause { string cause = 1; int32 count = 2; repeated string stages = 3; repeated string examples = 4; }
+message PipelineFailure { string timestamp = 1; string item_id = 2; string stage = 3; string reason = 4; string source = 5; }
+message PipelineHealth { int32 total_failures = 1; int32 unparsed_lines = 2; repeated StageCount failures_by_stage = 3; repeated FailureCause failures_by_cause = 4; repeated PipelineFailure recent_failures = 5; repeated StageCount processing_states = 6; repeated string stuck_items = 7; }
+message KeyStats { int32 total = 1; int32 active = 2; int32 inactive = 3; map<string, int32> by_domain = 4; map<string, int32> by_role = 5; int32 oldest_active_days = 6; }
+message SessionStats { int32 total = 1; int32 live = 2; int32 expired = 3; map<string, int32> by_domain = 4; map<string, int32> by_isolation = 5; }
+message AuditEvent { string id = 1; string domain = 2; string event_type = 3; string timestamp = 4; }
+message AuditStats { int32 total = 1; map<string, int32> by_domain = 2; map<string, int32> by_event_type = 3; double error_rate = 4; repeated AuditEvent recent = 5; }
+message AccessInsight { bool database_present = 1; KeyStats keys = 2; SessionStats sessions = 3; AuditStats audit = 4; string note = 5; }
 `;
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -39,35 +74,38 @@ type Unary = (
   options: grpc.CallOptions,
   callback: (err: grpc.ServiceError | null, response: unknown) => void
 ) => void;
+type Client = grpc.Client & Record<string, Unary>;
+type Ctor = new (address: string, credentials: grpc.ChannelCredentials) => Client;
 
-type SystemClient = grpc.Client & { GetHealth: Unary };
-type SystemCtor = new (address: string, credentials: grpc.ChannelCredentials) => SystemClient;
-let ctor: SystemCtor | null = null;
+const cached = new Map<string, Ctor>();
 
-function systemClient(): SystemCtor {
-  if (ctor) return ctor;
-  const root = protobuf.parse(SYSTEM_PROTO, { keepCase: true }).root;
+function load(proto: string, service: string): Ctor {
+  const key = `${service}`;
+  const hit = cached.get(key);
+  if (hit) return hit;
+  const root = protobuf.parse(proto, { keepCase: true }).root;
   const def = fromJSON(root.toJSON(), { keepCase: true, longs: String, enums: String, defaults: true });
-  const pkg = grpc.loadPackageDefinition(def) as unknown as { yazhi: { v1: { YazhiSystem: SystemCtor } } };
-  return (ctor = pkg.yazhi.v1.YazhiSystem);
+  const pkg = grpc.loadPackageDefinition(def) as unknown as { yazhi: { v1?: Record<string, Ctor>; insight?: { v1: Record<string, Ctor> } } };
+  const ctor = service === "YazhiSystem" ? pkg.yazhi.v1![service] : pkg.yazhi.insight!.v1[service];
+  cached.set(key, ctor);
+  return ctor;
 }
 
 function target(): string {
   const value = process.env.YAZHI_GRPC_TARGET?.trim();
-  if (!value) {
-    throw new ConsoleError(503, "not_configured", "yazhi-api is not configured for this Console.");
-  }
+  if (!value) throw new ConsoleError(503, "not_configured", "yazhi-api is not configured for this Console.");
   return value;
 }
 
-function callHealth(client: SystemClient, opts: CallOptions): Promise<unknown> {
+function callUnary(client: Client, method: string, request: object, apiKey: string | undefined, opts: CallOptions): Promise<unknown> {
   const timeoutMs = Math.max(1, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   return new Promise((resolve, reject) => {
-    const onAbort = () =>
-      reject(new ConsoleError(503, "upstream_unavailable", "The Console health check was cancelled."));
+    const onAbort = () => reject(new ConsoleError(503, "upstream_unavailable", "The Console request was cancelled."));
     if (opts.signal?.aborted) return onAbort();
     opts.signal?.addEventListener("abort", onAbort, { once: true });
-    client.GetHealth({}, new grpc.Metadata(), { deadline: Date.now() + timeoutMs }, (err, response) => {
+    const metadata = new grpc.Metadata();
+    if (apiKey) metadata.set("authorization", `Bearer ${apiKey}`);
+    client[method](request, metadata, { deadline: Date.now() + timeoutMs }, (err, response) => {
       opts.signal?.removeEventListener("abort", onAbort);
       if (err) reject(toConsoleError(err));
       else resolve(response);
@@ -75,20 +113,32 @@ function callHealth(client: SystemClient, opts: CallOptions): Promise<unknown> {
   });
 }
 
+async function invoke(proto: string, service: string, method: string, request: object, apiKey: string | undefined, opts: CallOptions): Promise<unknown> {
+  const credentials = process.env.YAZHI_GRPC_TLS === "1" ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
+  const client = new (load(proto, service))(target(), credentials);
+  try {
+    return await callUnary(client, method, request, apiKey, opts);
+  } finally {
+    client.close();
+  }
+}
+
 export function grpcPort(): ConsolePort {
   return {
     async health(opts: CallOptions = {}): Promise<ConsoleHealth> {
-      const credentials =
-        process.env.YAZHI_GRPC_TLS === "1"
-          ? grpc.credentials.createSsl()
-          : grpc.credentials.createInsecure();
-      const Client = systemClient();
-      const client = new Client(target(), credentials);
-      try {
-        return toHealth(await callHealth(client, opts));
-      } finally {
-        client.close();
-      }
+      return toHealth(await invoke(SYSTEM_PROTO, "YazhiSystem", "GetHealth", {}, undefined, opts));
+    },
+    async qualityOverview(apiKey: string, opts: CallOptions = {}): Promise<ConsoleQuality> {
+      return toQuality(await invoke(INSIGHT_PROTO, "YazhiInsight", "GetQualityOverview", {}, apiKey, opts));
+    },
+    async pipelineHealth(apiKey: string, opts: CallOptions = {}): Promise<ConsolePipeline> {
+      return toPipeline(await invoke(INSIGHT_PROTO, "YazhiInsight", "GetPipelineHealth", {}, apiKey, opts));
+    },
+    async accessInsight(apiKey: string, opts: CallOptions = {}): Promise<ConsoleAccess> {
+      return toAccess(await invoke(INSIGHT_PROTO, "YazhiInsight", "GetAccessInsight", {}, apiKey, opts));
+    },
+    async models(opts: CallOptions = {}): Promise<ConsoleModels> {
+      return toModels(await invoke(SYSTEM_PROTO, "YazhiSystem", "ListModels", {}, undefined, opts));
     },
   };
 }
