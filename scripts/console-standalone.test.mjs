@@ -66,3 +66,18 @@ test("console client components never embed server-only env secrets", () => {
     assert.doesNotMatch(src, /from\s+['"]react-router-dom['"]/, `${file} must use Next navigation`);
   }
 });
+
+test("console BFF routes exist and enforce sameOrigin + bounded bodies on POST", () => {
+  for (const rel of [
+    "src/app/api/console/health/route.ts",
+    "src/app/api/console/overview/route.ts",
+    "src/app/api/console/keys/route.ts",
+    "src/app/api/console/catalog/route.ts",
+    "src/app/api/console/playground/run/route.ts",
+  ]) {
+    assert.ok(existsSync(join(root, rel)), `missing ${rel}`);
+  }
+  const pg = read("src/app/api/console/playground/run/route.ts");
+  assert.match(pg, /sameOrigin\(req\)/, "POST /api/console/playground/run checks sameOrigin");
+  assert.match(pg, /readBoundedBody\(req/, "POST /api/console/playground/run bounds body size");
+});
