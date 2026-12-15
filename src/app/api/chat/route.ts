@@ -1,18 +1,57 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
+import { sameOrigin } from "@/lib/circle/session";
 import type { ChatRequest } from "@/lib/chat/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const MAX_CHAT_BODY_BYTES = 64 * 1024;
+const MAX_TURNS = 40;
+const MAX_TURN_CHARS = 8000;
+
+async function readBoundedText(req: NextRequest, limit: number): Promise<string | null> {
+  const declared = Number(req.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > limit) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return text + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 /** Streams a chat completion from the yazhi-api backend as NDJSON lines
     (ChatChunk). The system prompt for the agent is added here, server-side,
     so the client never needs to know persona details. */
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-site request refused." }, { status: 403 });
+  }
+
+  const rawBody = await readBoundedText(req, MAX_CHAT_BODY_BYTES);
+  if (rawBody === null) {
+    return NextResponse.json({ error: "Request body too large" }, { status: 413 });
+  }
+
   let body: ChatRequest;
   try {
-    body = await req.json();
+    body = JSON.parse(rawBody) as ChatRequest;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
@@ -26,7 +65,8 @@ export async function POST(req: NextRequest) {
   }
   const safeMessages = body.messages
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role, content: m.content }));
+    .slice(-MAX_TURNS)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_TURN_CHARS) }));
 
   const stream = await streamFromBackend({ agent, messages: safeMessages });
 

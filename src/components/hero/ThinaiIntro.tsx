@@ -22,12 +22,18 @@ export function ThinaiIntro() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seen = window.sessionStorage.getItem("yazhi-intro");
     if (reduced || seen) return;
-    setDone(false);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setDone(false);
+    });
     const id = window.setTimeout(() => {
       window.sessionStorage.setItem("yazhi-intro", "1");
       setDone(true);
     }, 2200);
-    return () => window.clearTimeout(id);
+    return () => {
+      active = false;
+      window.clearTimeout(id);
+    };
   }, []);
 
   return (

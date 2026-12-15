@@ -24,15 +24,22 @@ export default function ThinaiWorld() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      const c = document.createElement("canvas");
-      const gl = c.getContext("webgl2") || c.getContext("webgl");
-      if (!gl) return;
-      setLow(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
-      setMounted(true);
-    } catch {
-      /* stay unmounted — gradient fallback */
-    }
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const c = document.createElement("canvas");
+        const gl = c.getContext("webgl2") || c.getContext("webgl");
+        if (!gl) return;
+        setLow(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
+        setMounted(true);
+      } catch {
+        /* stay unmounted — gradient fallback */
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!mounted) return null;

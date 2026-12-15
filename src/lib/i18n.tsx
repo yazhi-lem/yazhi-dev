@@ -290,6 +290,12 @@ export function useLocale(): LocaleContextValue {
   return { locale, setLocale };
 }
 
+/** Optional locale read for embedded surfaces that may render outside
+    `<LangProvider>` (tests, standalone canvas mounts). */
+export function useOptionalLocale(): Locale | null {
+  return useContext(LangContext)?.locale ?? null;
+}
+
 /**
  * Translation hook.
  *

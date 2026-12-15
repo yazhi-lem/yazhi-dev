@@ -11,7 +11,14 @@ export function GET(req: NextRequest) {
   const region = req.headers.get("x-vercel-ip-country-region");
   const country = req.headers.get("x-vercel-ip-country");
 
-  const city = rawCity ? decodeURIComponent(rawCity) : null;
+  let city: string | null = null;
+  if (rawCity) {
+    try {
+      city = decodeURIComponent(rawCity);
+    } catch {
+      city = null;
+    }
+  }
   const cluster = city ?? (region && country ? `${region}, ${country}` : country ?? "Unknown region");
 
   return NextResponse.json({ cluster, country: country ?? null });

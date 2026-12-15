@@ -111,12 +111,16 @@ export function AppCanvas({
   // the network state is a browser fact — read it in an effect, never during
   // render, so the server markup and the first client markup agree
   useEffect(() => {
-    setOnline(navigator.onLine !== false);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setOnline(navigator.onLine !== false);
+    });
     const up = () => setOnline(true);
     const down = () => setOnline(false);
     window.addEventListener("online", up);
     window.addEventListener("offline", down);
     return () => {
+      active = false;
       window.removeEventListener("online", up);
       window.removeEventListener("offline", down);
     };

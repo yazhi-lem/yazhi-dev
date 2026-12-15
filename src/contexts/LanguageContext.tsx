@@ -16,9 +16,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("ta");
 
   useEffect(() => {
-    // Load language from localStorage
-    const saved = localStorage.getItem("language") as Language;
-    if (saved) setLanguage(saved);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      // Load language from localStorage
+      const saved = localStorage.getItem("language") as Language;
+      if (saved) setLanguage(saved);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSetLanguage = (lang: Language) => {
