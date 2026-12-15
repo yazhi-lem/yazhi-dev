@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import * as THREE from "three";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useScrollProgress } from "@/three/hooks/useScrollProgress";
 import { usePointerSway } from "@/three/hooks/usePointerSway";
 import { WORLD_LEN, ZONE_LEN } from "@/three/materials/zones";
@@ -13,7 +13,6 @@ import { WORLD_LEN, ZONE_LEN } from "@/three/materials/zones";
 export function CameraRig() {
   const progress = useScrollProgress();
   const sway = usePointerSway();
-  const { camera } = useThree();
   const look = useRef(new THREE.Vector3());
   // Smoothed copy of the raw sway target. The raw value can jump instantly
   // (a finger landing at a new spot, a fast swipe), and lookAt used to read
@@ -33,13 +32,14 @@ export function CameraRig() {
     const py = smooth.current.y;
 
     const targetZ = 6 - progress.current * (WORLD_LEN - ZONE_LEN * 0.4);
+    const cam = state.camera;
     // smooth travel — camera sits lower and looks down into the land so the
     // terrain fills the frame and its motion reads clearly as you scroll
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 1.9, delta);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, 6.5 + py * 1.2, 2.2, delta);
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, px * 3, 2.2, delta);
-    look.current.set(px * 7, 3.4, camera.position.z - 34);
-    camera.lookAt(look.current);
+    cam.position.z = THREE.MathUtils.damp(cam.position.z, targetZ, 1.9, delta);
+    cam.position.y = THREE.MathUtils.damp(cam.position.y, 6.5 + py * 1.2, 2.2, delta);
+    cam.position.x = THREE.MathUtils.damp(cam.position.x, px * 3, 2.2, delta);
+    look.current.set(px * 7, 3.4, cam.position.z - 34);
+    cam.lookAt(look.current);
   });
 
   return null;

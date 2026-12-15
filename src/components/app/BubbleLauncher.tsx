@@ -75,12 +75,19 @@ export function BubbleLauncher({
   const [view, setView] = useState<"packed" | "rail">("packed");
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(VIEW_KEY);
-      if (saved === "rail" || saved === "packed") setView(saved);
-    } catch {
-      // private mode: the packed tray is fine
-    }
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const saved = window.localStorage.getItem(VIEW_KEY);
+        if (saved === "rail" || saved === "packed") setView(saved);
+      } catch {
+        // private mode: the packed tray is fine
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const shown = useMemo(() => bubbles.filter((b) => matchesLanguage(b, filter)), [bubbles, filter]);

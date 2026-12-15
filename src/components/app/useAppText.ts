@@ -13,18 +13,12 @@
     where the strings live and the TODO to move them into `@yazhi/i18n`
     (`app.*` namespace, absorbed by i18n-core in a follow-up). */
 
-import { useLocale } from "@/lib/i18n";
+import { useOptionalLocale } from "@/lib/i18n";
 import { DEFAULT_LOCALE, type Locale } from "@yazhi/i18n";
 import { appText, type AppKey } from "./copy";
 
 export function useAppLocale(): Locale {
-  try {
-    const { locale } = useLocale();
-    return locale ?? DEFAULT_LOCALE;
-  } catch {
-    // outside <LangProvider> (an embedded render, a test): Tamil, the default
-    return DEFAULT_LOCALE;
-  }
+  return useOptionalLocale() ?? DEFAULT_LOCALE;
 }
 
 export function useAppText(): (key: AppKey, params?: Record<string, string | number>) => string {
