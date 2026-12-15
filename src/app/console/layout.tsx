@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
 import { ConsoleSessionProvider } from "@/lib/console/session-client";
-import { THEME_KEY, clampTheme } from "@/lib/console/theme";
 
 /** `/console` mounts its own design system: the `.console-root` scope from
     `packages/bubble/styles/tokens.css`, plus the two faces that layer asks
@@ -43,13 +41,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // a signed-in surface is not a landing page
 };
 
-export default async function ConsoleLayout({ children }: { children: ReactNode }) {
-  const theme = clampTheme((await cookies()).get(THEME_KEY)?.value);
+export default function ConsoleLayout({ children }: { children: ReactNode }) {
   return (
     <ConsoleSessionProvider>
-      {/* The console's own palette switch, server-read from the cookie so the first
-          paint is already the chosen theme. Light stays the default. */}
-      <div data-theme={theme} className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>{children}</div>
+      <div className={`${sans.variable} ${code.variable} console-root min-h-dvh bg-console-surface`}>{children}</div>
     </ConsoleSessionProvider>
   );
 }

@@ -12,7 +12,7 @@
     Every value comes from a mapped field. Nothing is defaulted to a plausible
     percentage or an invented version. */
 
-import { Badge, Card, Figure, FOCUS, Row, StatePanel, badgeTone, uptime } from "@/components/console/console-ui";
+import { Card, Figure, FOCUS, Row, StatePanel, uptime } from "@/components/console/console-ui";
 import { useConsoleIntl } from "@/lib/console/intl";
 import { useConsoleReads } from "@/lib/console/reads";
 
@@ -21,7 +21,6 @@ const COPY = {
   title: "System health",
   lead: "Live state from yazhi-api. Nothing here starts, stops or probes a service.",
   status: "Status",
-  corpusLink: "Corpus",
   version: "Version",
   uptime: "Uptime",
   gpu: "GPU",
@@ -50,7 +49,7 @@ export function ConsoleHealth() {
     <header className="flex flex-col gap-console-sm">
       <div className="flex flex-col gap-console-xs">
         <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
-        <h1 className="text-console-display-lg-sm font-bold text-console-on-surface sm:text-console-display-lg">{COPY.title}</h1>
+        <h1 className="text-console-headline-lg font-bold text-console-on-surface">{COPY.title}</h1>
         <p className="max-w-prose text-console-body-md text-console-on-surface-variant">{COPY.lead}</p>
       </div>
       {operator ? (
@@ -78,26 +77,21 @@ export function ConsoleHealth() {
     <div className="flex flex-col gap-console-lg">
       {header}
 
-      <Card title={COPY.status} action={{ label: COPY.corpusLink, href: "/console/corpus" }}>
+      <Card title={COPY.status}>
         {health ? (
-          <>
-          <p className="flex flex-wrap items-center gap-console-sm text-console-label-md text-console-on-surface-variant">
-            {COPY.status}
-            <Badge tone={badgeTone(health.status)}>{health.status}</Badge>
-          </p>
-          <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
+            <Figure label={COPY.status} value={health.status} />
             <Figure label={COPY.version} value={health.version} />
             <Figure label={COPY.uptime} value={uptime(health.uptimeSeconds)} />
             <Figure label={COPY.memory} value={`${intl.count(health.memoryUsedMb)} MB`} />
             <Figure label={COPY.gpu} value={`${intl.count(health.gpuPct)}% · ${health.gpuAvailable ? COPY.available : COPY.unavailable}`} />
           </dl>
-          </>
         ) : <StatePanel state={monitoring} onRetry={reload} />}
       </Card>
 
       <Card title={COPY.sovereignty}>
         {health ? (
-          <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
             <Figure label={COPY.externalCalls} value={intl.count(health.externalCalls)} />
             <Figure label={COPY.inference} value={health.inferenceLocal ? COPY.local : COPY.remote} />
             <Figure label={COPY.residency} value={health.dataResidency} />
