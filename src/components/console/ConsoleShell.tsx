@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { ConsoleHeader } from "./ConsoleHeader";
 import { ConsoleRail } from "./ConsoleRail";
 
-export function ConsoleShell({ children, theme }: { children: ReactNode; theme: "light" | "dark" }) {
+export function ConsoleShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-console">
       <a
@@ -19,7 +19,7 @@ export function ConsoleShell({ children, theme }: { children: ReactNode; theme: 
       </a>
       <ConsoleRail />
       <div className="flex min-w-0 flex-1 flex-col">
-        <ConsoleHeader theme={theme} />
+        <ConsoleHeader />
         <main id="console-main" className="flex-1 px-console-page py-console-section">
           {children}
         </main>

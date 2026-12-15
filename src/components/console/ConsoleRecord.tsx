@@ -58,7 +58,7 @@ export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: 
       </Link>
       <div className="flex flex-col gap-console-xs">
         <p className="font-console-mono text-console-label-sm tracking-wide text-console-on-surface-variant">{COPY.eyebrow}</p>
-        <h1 {...tamilProps(detail?.language ?? "")} className="text-console-display-lg-sm font-bold text-console-on-surface">{detail ? detail.title : COPY.record}</h1>
+        <h1 {...tamilProps(detail?.language ?? "")} className="text-console-headline-md font-bold text-console-on-surface">{detail ? detail.title : COPY.record}</h1>
         {detail?.subtitle ? <p {...tamilProps(detail.language)} className="max-w-prose text-console-body-md text-console-on-surface-variant">{detail.subtitle}</p> : null}
       </div>
     </header>
@@ -88,7 +88,7 @@ export function ConsoleRecord({ domain, recordId }: { domain: string; recordId: 
             <dl className="grid grid-cols-1 gap-console-md sm:grid-cols-2">
               <Figure label={COPY.language} value={detail.language} />
               <Figure label={COPY.length} value={intl.count(detail.textLength)} />
-              <Figure label={COPY.status} value={PROVENANCE[detail.status]} hint={detail.status} />
+              <Figure label={COPY.status} value={PROVENANCE[detail.status]} />
               <Figure label={COPY.fetched} value={intl.when(detail.fetchedOn) || COPY.notReported} />
             </dl>
           </Card>
