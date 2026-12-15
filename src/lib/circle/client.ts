@@ -79,6 +79,28 @@ message CreateCircleAccountResponse {
 }
 `;
 
+const IAM_PROTO = `
+syntax = "proto3";
+package yazhi.v1;
+
+service YazhiIam {
+  rpc ListDomains(ListDomainsRequest) returns (ListDomainsResponse);
+}
+service YazhiIamAdmin {
+  rpc EnterAdminMode(EnterAdminModeRequest) returns (AdminModeSession);
+  rpc ExitAdminMode(ExitAdminModeRequest) returns (ExitAdminModeResponse);
+  rpc GetAdminMode(GetAdminModeRequest) returns (AdminModeStatus);
+}
+message ListDomainsRequest { bool include_inactive = 1; }
+message ListDomainsResponse {}
+message EnterAdminModeRequest { string reason = 1; }
+message AdminModeSession { string admin_token = 1; string expires_at = 2; string reason = 3; }
+message ExitAdminModeRequest { string admin_token = 1; }
+message ExitAdminModeResponse {}
+message GetAdminModeRequest {}
+message AdminModeStatus { bool active = 1; string expires_at = 2; string reason = 3; }
+`;
+
 interface RawAccount {
   account_id: string;
   email: string;
@@ -94,6 +116,12 @@ interface RawSession {
   refresh_token: string;
   token_type: string;
   expires_in: number;
+}
+
+export interface AdminModeStatus {
+  active: boolean;
+  expiresAt: string;
+  reason: string;
 }
 
 export interface CircleTokens {
@@ -139,6 +167,8 @@ type Unary = (
 interface Clients {
   auth: grpc.Client & Record<string, Unary>;
   provisioning: grpc.Client & Record<string, Unary>;
+  iam: grpc.Client & Record<string, Unary>;
+  iamAdmin: grpc.Client & Record<string, Unary>;
 }
 
 let clients: Clients | null = null;
@@ -151,21 +181,22 @@ function getClients(): Clients {
     );
   }
   if (clients) return clients;
-  const root = protobuf.parse(CIRCLE_PROTO, { keepCase: true }).root;
-  const definition = fromJSON(root.toJSON(), {
-    keepCase: true,
-    longs: String,
-    enums: String,
-    defaults: true,
-  });
-  const pkg = grpc.loadPackageDefinition(definition) as unknown as {
+  const opts = { keepCase: true, longs: String, enums: String, defaults: true };
+  const circleRoot = protobuf.parse(CIRCLE_PROTO, { keepCase: true }).root;
+  const pkg = grpc.loadPackageDefinition(fromJSON(circleRoot.toJSON(), opts)) as unknown as {
     yazhi: { circle: { v1: Record<string, grpc.ServiceClientConstructor> } };
+  };
+  const iamRoot = protobuf.parse(IAM_PROTO, { keepCase: true }).root;
+  const iam = grpc.loadPackageDefinition(fromJSON(iamRoot.toJSON(), opts)) as unknown as {
+    yazhi: { v1: Record<string, grpc.ServiceClientConstructor> };
   };
   const v1 = pkg.yazhi.circle.v1;
   const creds = USE_TLS ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
   clients = {
     auth: new v1.YazhiCircle(TARGET, creds) as Clients["auth"],
     provisioning: new v1.YazhiCircleProvisioning(TARGET, creds) as Clients["provisioning"],
+    iam: new iam.yazhi.v1.YazhiIam(TARGET, creds) as Clients["iam"],
+    iamAdmin: new iam.yazhi.v1.YazhiIamAdmin(TARGET, creds) as Clients["iamAdmin"],
   };
   return clients;
 }
@@ -254,6 +285,39 @@ export async function getSessionAccount(accessToken: string): Promise<CircleAcco
     another. Developers act through their session instead; issuing personal
     API keys waits on the yazhi-api change described in
     docs/community/PROPOSAL-YAZHI-DEV-V3.md §6. */
+export async function verifyOperatorKey(apiKey: string): Promise<void> {
+  await call<unknown>(getClients().iam, "ListDomains", {}, apiKey);
+}
+
+export async function enterAdminMode(apiKey: string, reason: string) {
+  const raw = await call<{ admin_token: string; expires_at: string; reason: string }>(
+    getClients().iamAdmin,
+    "EnterAdminMode",
+    { reason },
+    apiKey
+  );
+  return { adminToken: raw.admin_token, expiresAt: raw.expires_at, reason: raw.reason };
+}
+
+export async function exitAdminMode(apiKey: string, adminToken: string): Promise<void> {
+  await call<unknown>(
+    getClients().iamAdmin,
+    "ExitAdminMode",
+    { admin_token: adminToken },
+    apiKey
+  );
+}
+
+export async function getAdminMode(apiKey: string): Promise<AdminModeStatus> {
+  const raw = await call<{ active: boolean; expires_at: string; reason: string }>(
+    getClients().iamAdmin,
+    "GetAdminMode",
+    {},
+    apiKey
+  );
+  return { active: raw.active === true, expiresAt: raw.expires_at, reason: raw.reason };
+}
+
 export async function createAccountAndSignIn(input: {
   email: string;
   password: string;
