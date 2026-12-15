@@ -98,6 +98,9 @@ export interface ConsoleRecordQuery {
   domain: string; query?: string; provenance?: "ok" | "stub" | "invalid_sha";
   facetField?: string; facetValue?: string; pageSize?: number; pageToken?: string;
 }
+export interface ConsoleIssuableDomain { domain: string; roles: string[]; }
+export interface ConsoleUnavailableDomain { domain: string; reason: string; }
+export interface ConsoleIssuableDomains { domains: ConsoleIssuableDomain[]; unavailableDomains: ConsoleUnavailableDomain[]; }
 export interface CallOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -111,4 +114,5 @@ export interface ConsolePort {
   domainQuality(domain: string, apiKey: string, opts?: CallOptions): Promise<ConsoleDomainQuality>;
   listRecords(query: ConsoleRecordQuery, apiKey: string, opts?: CallOptions): Promise<ConsoleRecordsPage>;
   getRecord(domain: string, recordId: string, apiKey: string, opts?: CallOptions): Promise<ConsoleCorpusRecord>;
+  issuableDomains(apiKey: string, opts?: CallOptions): Promise<ConsoleIssuableDomains>;
 }
