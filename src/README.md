@@ -11,6 +11,7 @@ pieces; shared logic lives in `lib/`.
 | `components/` | Sections, app shell, chat, Mission Control, Bubble host, workspace UI |
 | `lib/` | Content, i18n, users, chat backend, Circle session, API kernel, route helpers |
 | `lib/api/` | The typed API kernel: manifest, registry, handlers, OpenAPI |
+| `lib/console/` | The Console's server-only gRPC boundary: contract, errors, normalisation, health |
 | `lib/chat/` | Agent registry and the chat backend integration |
 | `lib/circle/` | Circle session and client |
 | `data/` | Mock profile and feed fixtures used by the demo pages |
