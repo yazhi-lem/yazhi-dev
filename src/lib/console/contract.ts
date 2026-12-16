@@ -7,6 +7,7 @@ export type ConsoleErrorCode =
   | "upstream_unavailable"
   | "unauthenticated"
   | "forbidden"
+  | "cross_site"
   | "not_elevated"
   | "not_found"
   | "conflict"
