@@ -37,7 +37,7 @@ Scope: The agent and developer harness for the yazhi.dev site and its shared pac
 
 | Path | Owns |
 |---|---|
-| `src/app/` | App Router routes: `/`, `/about`, `/services`, `/contact`, `/privacy`, `/onboarding`, `/profile`, `/chat`, `/app`, `/bubble`, `/repos`, workspaces |
+| `src/app/` | App Router routes: `/`, `/about`, `/services`, `/contact`, `/privacy`, `/onboarding`, `/profile`, `/chat`, `/app`, `/bubble`, `/hub`, `/repos`, workspaces |
 | `src/components/` | Sections, app shell, chat, Mission Control, Bubble host, workspace UI |
 | `src/lib/` | Content, i18n, users, chat backend, Circle session, typed API kernel, route helpers |
 | `src/three/` | Sangam 3D world: scenes, materials, hooks |

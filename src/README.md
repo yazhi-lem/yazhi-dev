@@ -5,7 +5,7 @@ pieces; shared logic lives in `lib/`.
 
 | Path | What it is |
 |---|---|
-| `app/` | App Router routes: `/`, `/about`, `/services`, `/contact`, `/privacy`, `/onboarding`, `/profile`, `/chat`, `/app`, `/bubble`, `/repos` |
+| `app/` | App Router routes: `/`, `/about`, `/services`, `/contact`, `/privacy`, `/onboarding`, `/profile`, `/chat`, `/app`, `/bubble`, `/hub`, `/repos` |
 | `app/(workspaces)/` | The four product workspaces: `/guru`, `/nyaya`, `/kural`, `/kadai`, plus `/workspaces` |
 | `app/api/` | Route handlers for the API kernel and Bubble runtime |
 | `components/` | Sections, app shell, chat, Mission Control, Bubble host, workspace UI |

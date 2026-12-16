@@ -29,6 +29,7 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`community/MODERATION_ROTA.md`](community/MODERATION_ROTA.md) | Moderation rota |
 | [`community/PRD-DEVELOPER-COMMUNITY.md`](community/PRD-DEVELOPER-COMMUNITY.md) | Community PRD |
 | [`community/PROPOSAL-YAZHI-DEV-V3.md`](community/PROPOSAL-YAZHI-DEV-V3.md) | Draft v3 proposal — dates replanning, not a live plan |
+| [`community/BUILDERS-PROGRAM.md`](community/BUILDERS-PROGRAM.md) | Draft — builders in every Indian language, and the `/hub` builder hub |
 
 ## Reference and generated material
 

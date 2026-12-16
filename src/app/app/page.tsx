@@ -27,9 +27,23 @@ export default async function AppPage({ searchParams }: { searchParams: AppSearc
   const slug = requested ?? (wsEntry ? `ws.${wsEntry.id}` : DEFAULT_BUBBLE_SLUG);
   const bubble = bubbleFor(slug);
 
+  // the registry half of the tray; an empty list (registry down, no session,
+  // timeout) is a perfectly good answer and never blocks the paint
+  const registry = await registryBubbles();
+
+  // `?b=<registry id>` (the hub's "Open in the app" link): bubbleFor() only
+  // knows the built-ins, so select a published bubble the tray will hold.
+  // A built-in with the same id still wins, as in withRegistry().
+  const registrySlug =
+    requested && bubble.slug !== requested && registry.some((m) => m.id === requested) ? requested : undefined;
+
+  // the built-in actually selected; a registry selection carries no
+  // workspace, so the fallback demo must not lend it one
+  const builtIn = registrySlug ? undefined : bubble;
+
   // a demo bubble knows its workspace even without `?ws`; `?ws` always wins
-  const workspace = wsEntry ?? (bubble.kind === "demo" ? workspaceFor(bubble.workspace) : undefined);
-  const view = viewParam ?? (bubble.kind === "demo" ? bubble.view : undefined);
+  const workspace = wsEntry ?? (builtIn?.kind === "demo" ? workspaceFor(builtIn.workspace) : undefined);
+  const view = viewParam ?? (builtIn?.kind === "demo" ? builtIn.view : undefined);
 
   const threadId = first(params.t) ?? "new";
   const q = params.q;
@@ -39,19 +53,15 @@ export default async function AppPage({ searchParams }: { searchParams: AppSearc
 
   const initialThread: InitialThread = {
     id: threadId,
-    bubble: bubble.slug,
+    bubble: registrySlug ?? bubble.slug,
     questions,
     fromLink: questions.length > 0,
   };
 
-  // the registry half of the tray; an empty list (registry down, no session,
-  // timeout) is a perfectly good answer and never blocks the paint
-  const registry = await registryBubbles();
-
   return (
     <BubbleAppHost
-      initialBubbleSlug={bubble.slug}
-      initialWorkspace={workspace?.id ?? (bubble.kind === "workspace" ? bubble.slug.replace(/^ws\./, "") : undefined)}
+      initialBubbleSlug={registrySlug ?? bubble.slug}
+      initialWorkspace={workspace?.id ?? (builtIn?.kind === "workspace" ? builtIn.slug.replace(/^ws\./, "") : undefined)}
       initialView={view}
       initialThreadId={threadId}
       initialThread={initialThread}

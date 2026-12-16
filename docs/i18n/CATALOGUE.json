@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-15T07:19:51.624Z",
-  "filesScanned": 304,
+  "generatedAt": "2026-12-16T12:54:47.965Z",
+  "filesScanned": 307,
   "site": {
-    "keys": 234,
-    "hiDrafts": 234,
+    "keys": 266,
+    "hiDrafts": 266,
     "dynamicFamilies": []
   },
   "chrome": {
@@ -73,6 +73,32 @@
       "site.hero.skipIntro",
       "site.hero.talkCta",
       "site.hero.yazhCaption",
+      "site.hub.allLanguages",
+      "site.hub.buildTitle",
+      "site.hub.discord",
+      "site.hub.emptyBody",
+      "site.hub.emptyTitle",
+      "site.hub.errorBody",
+      "site.hub.errorTitle",
+      "site.hub.forkedFrom",
+      "site.hub.guide",
+      "site.hub.intro",
+      "site.hub.languages",
+      "site.hub.languagesNote",
+      "site.hub.metadataTitle",
+      "site.hub.more",
+      "site.hub.open",
+      "site.hub.results",
+      "site.hub.resultsIn",
+      "site.hub.retry",
+      "site.hub.runsOn",
+      "site.hub.search",
+      "site.hub.searchButton",
+      "site.hub.title",
+      "site.hub.ui",
+      "site.hub.unsigned",
+      "site.hub.verified",
+      "site.hub.version",
       "site.identity.copyright",
       "site.identity.footer",
       "site.identity.heroLine",
@@ -151,6 +177,14 @@
       {
         "template": "site.community.card.${i}.title",
         "matches": 6
+      },
+      {
+        "template": "site.hub.build.${i}",
+        "matches": 4
+      },
+      {
+        "template": "site.hub.runtime.${runtime}",
+        "matches": 1
       },
       {
         "template": "site.languageRoadmap.step.${i}.body",

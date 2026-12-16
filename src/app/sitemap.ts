@@ -16,6 +16,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: Change }[] = [
   { path: "/workspaces", priority: 0.7, changeFrequency: "monthly" },
   { path: "/chat", priority: 0.7, changeFrequency: "monthly" },
   { path: "/repos", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/hub", priority: 0.7, changeFrequency: "daily" },
   { path: "/services", priority: 0.5, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.4, changeFrequency: "yearly" },
   { path: "/about", priority: 0.4, changeFrequency: "yearly" },

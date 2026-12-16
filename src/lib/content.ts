@@ -671,6 +671,65 @@ export const SITE_PAIRS: SitePair = {
     return acc;
   }, {}),
 
+  // ── Builder hub (/hub) ────────────────────────────────────────────────
+  // DRAFT: native review pending — every Tamil line in this block
+  "site.hub.title": ["உருவாக்குநர் மன்றம்", "Builder hub"],
+  "site.hub.metadataTitle": ["உருவாக்குநர் மன்றம் — யாழி • Builder hub — Yazhi", "உருவாக்குநர் மன்றம் — யாழி • Builder hub — Yazhi"],
+  "site.hub.intro": [
+    "இந்தியா முழுவதும் உள்ள உருவாக்குநர்கள் நம் மொழிகளுக்காகச் செய்த குமிழிகள் இவை. ஒவ்வொன்றும் யாழி API வழியாக ஆதனில் இயங்குகிறது, அல்லது உங்கள் சொந்தக் கருவியில் — வெளிநாட்டு மாதிரியில் ஒருபோதும் இல்லை. எழுதியவர் அல்லாத ஒரு பராமரிப்பாளர் ஏற்ற பிறகே எந்தக் குமிழியும் இங்கே வரும்.",
+    "Bubbles that developers across India built for our languages. Each one runs on Adhan through the Yazhi API, or on your own device — never on a foreign model. A bubble is listed here only after a maintainer who did not write it has approved it.",
+  ],
+  "site.hub.languages": ["மொழி வாரியாக", "By language"],
+  "site.hub.allLanguages": ["எல்லா மொழிகளும்", "All languages"],
+  "site.hub.languagesNote": [
+    "அரசமைப்பின் எட்டாம் அட்டவணையில் உள்ள 22 மொழிகளும் ஆங்கிலமும். உங்கள் மொழியில் இன்னும் குமிழி இல்லையென்றால், முதலாவதை நீங்கள் உருவாக்கலாம்.",
+    "The 22 languages of the Constitution's Eighth Schedule, and English. If your language has no bubble yet, the first one can be yours.",
+  ],
+  "site.hub.search": ["குமிழிகளைத் தேடுங்கள்", "Search bubbles"],
+  "site.hub.searchButton": ["தேடு", "Search"],
+  "site.hub.results": ["{count} குமிழிகள்", "{count} bubbles"],
+  "site.hub.resultsIn": ["{language} மொழியில் {count} குமிழிகள்", "{count} bubbles in {language}"],
+  "site.hub.more": ["மேலும் உள்ளன — தேடலைக் குறுக்குங்கள்.", "There are more — narrow the search."],
+  "site.hub.open": ["திறந்து பயன்படுத்துங்கள் →", "Open in the app →"],
+  "site.hub.version": ["பதிப்பு {version}", "Version {version}"],
+  "site.hub.verified": ["பதிவகம் கையொப்பமிட்டது", "Signed by the registry"],
+  "site.hub.unsigned": ["கையொப்பம் இல்லை", "Unsigned"],
+  "site.hub.runsOn": ["இயங்குவது: {runtime}", "Runs on: {runtime}"],
+  "site.hub.runtime.yazhi-api": ["யாழி API வழியாக ஆதன்", "Adhan via the Yazhi API"],
+  "site.hub.runtime.device": ["உங்கள் கருவி", "Your device"],
+  "site.hub.forkedFrom": ["{name} இலிருந்து கிளைத்தது", "Forked from {name}"],
+  "site.hub.emptyTitle": ["இங்கே இன்னும் குமிழி இல்லை", "No bubbles here yet"],
+  "site.hub.emptyBody": [
+    "இந்தத் தேடலுக்கு வெளியிடப்பட்ட குமிழி எதுவும் இல்லை. முதலாவதை நீங்கள் உருவாக்குங்கள்.",
+    "Nothing published matches this yet. Build the first one.",
+  ],
+  "site.hub.errorTitle": ["பதிவகத்தை அடைய முடியவில்லை", "The registry could not be reached"],
+  "site.hub.errorBody": [
+    "குமிழிப் பதிவகம் இப்போது பதில் தரவில்லை, எனவே இந்தப் பட்டியல் முழுமையானது அல்ல. சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.",
+    "The bubble registry did not answer, so this list is not complete. Try again in a little while.",
+  ],
+  "site.hub.retry": ["மீண்டும் முயல்க", "Try again"],
+  "site.hub.buildTitle": ["உங்கள் மொழிக்கு ஒரு குமிழி", "A bubble for your language"],
+  "site.hub.build.0": [
+    "Circle கணக்கில் நுழையுங்கள் — உருவாக்குநர்கள் 18 வயதுக்கு மேற்பட்டவர்கள்.",
+    "Sign in with a Circle account — builders are 18 or older.",
+  ],
+  "site.hub.build.1": [
+    "yazhi.bubble/v1 manifest ஒன்றை எழுதுங்கள்: பெயர், நோக்கம், அது பேசும் மொழிகள், இயங்கும் இடம்.",
+    "Write a yazhi.bubble/v1 manifest: its name, its purpose, the languages it speaks and where it runs.",
+  ],
+  "site.hub.build.2": [
+    "/api/manifest/validate கொண்டு சரிபாருங்கள், பிறகு /api/bubbles-க்கு வெளியிடுங்கள்.",
+    "Check it with /api/manifest/validate, then publish it to /api/bubbles.",
+  ],
+  "site.hub.build.3": [
+    "ஒரு பராமரிப்பாளர் மதிப்பாய்வு செய்வார்: அது சொல்வதைச் செய்கிறதா, ஆதாரம் தருகிறதா அல்லது தெரியவில்லை என்கிறதா, தற்சார்பு இயக்கத்திலேயே இருக்கிறதா.",
+    "A maintainer reviews it: does it do what it says, does it cite or say it does not know, does it stay on sovereign runtimes.",
+  ],
+  "site.hub.guide": ["உருவாக்குநர் வழிகாட்டி", "Builder guide"],
+  "site.hub.ui": ["குமிழி UI நூலகம்", "Bubble UI library"],
+  "site.hub.discord": ["Discord-இல் கேளுங்கள்", "Ask on Discord"],
+
   // ── About page ────────────────────────────────────────────────────────
   "site.about.title": ["யாழியைப் பற்றி", "About Yazhi"],
   "site.about.metadataTitle": ["எங்களைப் பற்றி — யாழி • About — Yazhi", "எங்களைப் பற்றி — யாழி • About — Yazhi"],
