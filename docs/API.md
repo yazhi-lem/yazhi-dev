@@ -195,6 +195,17 @@ needs an operator session: anonymous is `401 unauthenticated`, and the insight
 roll-ups also need admin mode (`403 not_elevated`) until `DescribeCaller` lands.
 No request body carries a key; the server sends the bearer to yazhi-api only.
 
+### Console domains and corpus
+
+`GET /api/console/domains/[domain]` → `DomainQuality` from `YazhiInsight/GetDomainQuality`
+(404 unknown). `GET /api/console/corpus?domain=&query=&provenance=&facetField=&facetValue=&pageSize=&pageToken=`
+returns a page of `CorpusRecord` previews plus facets; `domain` is required, `query` is 200
+characters or fewer, `provenance` is `ok｜stub｜invalid_sha`, facets come in pairs, and
+`pageSize` is 1–500 (default 50). `GET /api/console/corpus/[domain]/[...recordId]` returns one
+record with its full `text`. All three require admin mode; unknown domain/record is `404
+not_found`. Attributes whose name contains `hash` are redacted; `provenance.sha256` is a content
+checksum and stays visible. Text is cut by grapheme (`Intl.Segmenter`), never by code unit.
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the
