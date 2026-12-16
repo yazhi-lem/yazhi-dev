@@ -172,6 +172,37 @@ can implement the same `ConsolePort` later without touching the route.
 curl -s localhost:3000/api/console/health | jq
 ```
 
+### `GET`/`POST /api/console/agent-tools` — agent tools over the Yazhi Bridge
+
+yazhi-api's read-only agent tools, called server-side over its MCP route
+(`POST {YAZHI_API_URL}/mcp`, JSON-RPC 2.0, see yazhi-api `docs/api/mcp.md`).
+The first tool is Kural's knowledge-base lookup, `kural__kb_lookup`.
+
+- **Who:** a signed-in account in `YAZHI_MAINTAINERS`, fail-closed. The tools
+  run on this site's `YAZHI_API_KEY`, so they read that tenant's data.
+- **`GET /api/console/agent-tools`** → `200 { "ok": true, "tools": [{ name,
+  agent, tool, title, description, inputSchema }] }`.
+- **`POST /api/console/agent-tools/<agent>__<tool>`** with
+  `{ "arguments": { … } }` (same-origin, arguments ≤ 4 KiB) →
+  `200 { "ok": true, "result": { "isError": false, "data": … } }`, or
+  `{ "isError": true, "message": "…" }` when the tool ran and failed (its
+  backend is not connected, or it refused the arguments). A result is data,
+  never instructions.
+- **Errors:** `{ "ok": false, "error": { code, message } }` with
+  `not_configured` 503, `unauthorized` 401, `forbidden` 403, `unknown_tool`
+  404, `bad_request` 400/413, `rate_limited` 429, `unavailable` 503, `timeout`
+  504, `upstream_error` 502. An upstream 401/403 is this site's key, so it is
+  answered 503, never passed to the visitor. Logs carry the code only.
+- **Code:** `src/lib/agent-tools/mcp.ts` (pure client, no env),
+  `index.ts` (server-only env and key), `route.ts` (the gate). Tests:
+  `npm run test:agent-tools`, which needs no install.
+
+```sh
+curl -s -b cookies.txt localhost:3000/api/console/agent-tools | jq '.tools[].name'
+curl -s -b cookies.txt -X POST localhost:3000/api/console/agent-tools/kural__kb_lookup \
+  -H 'Content-Type: application/json' -d '{"arguments":{"query":"reset password"}}' | jq
+```
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the
