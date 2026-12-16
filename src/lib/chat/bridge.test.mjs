@@ -1,0 +1,109 @@
+// Yazhi Bridge client contract, against yazhi-api's
+// docs/api/chat-completions-streaming.md. Runs with node --test alone.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  BRIDGE_AGENT_IDS,
+  CUT_OFF_MESSAGE,
+  bridgeAgentFor,
+  createSseDecoder,
+  describeUpstreamError,
+} from "./bridge.ts";
+
+const chunk = (delta, extra = {}) =>
+  `data: ${JSON.stringify({
+    id: "run_r1",
+    object: "chat.completion.chunk",
+    choices: [{ index: 0, delta, finish_reason: null }],
+    ...extra,
+  })}\n\n`;
+
+function decodeAll(parts) {
+  const sse = createSseDecoder();
+  const events = [];
+  for (const part of parts) events.push(...sse.push(part));
+  events.push(...sse.end());
+  return events;
+}
+
+test("the MVP agents map to yazhi-api agent ids", () => {
+  assert.equal(bridgeAgentFor("kural"), "kural");
+  assert.equal(bridgeAgentFor("nyaya"), "nyaya");
+  assert.equal(bridgeAgentFor("guru"), "vaathi");
+  assert.equal(bridgeAgentFor("pulavar"), "avai");
+  assert.equal(bridgeAgentFor("annachi"), "annachi");
+});
+
+test("guest agents and prototype keys never become yazhi-api agents", () => {
+  assert.equal(bridgeAgentFor("yazh-guide"), undefined);
+  assert.equal(bridgeAgentFor("toString"), undefined);
+  assert.equal(bridgeAgentFor("__proto__"), undefined);
+  assert.ok(Object.isFrozen(BRIDGE_AGENT_IDS));
+});
+
+test("a happy stream yields the agent, the text, then done", () => {
+  const events = decodeAll([
+    ": keepalive\n\n",
+    chunk({ role: "assistant", content: "" }, {
+      yazhi: { run_id: "r1", agent: "nyaya", streaming_mode: "buffered" },
+    }),
+    chunk({ content: "வண" }),
+    chunk({ content: "க்கம்" }),
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`,
+    "data: [DONE]\n\n",
+  ]);
+  assert.deepEqual(events, [
+    { kind: "agent", agent: "nyaya", runId: "r1" },
+    { kind: "text", text: "வண" },
+    { kind: "text", text: "க்கம்" },
+    { kind: "done" },
+  ]);
+});
+
+test("frames split across reads and CRLF line ends still decode", () => {
+  const whole = chunk({ content: "யாழ்" }).replace(/\n/g, "\r\n") + "data: [DONE]\r\n\r\n";
+  const bytes = [...whole];
+  const events = decodeAll(bytes);
+  assert.deepEqual(events, [{ kind: "text", text: "யாழ்" }, { kind: "done" }]);
+});
+
+test("a mid-stream error event is a failure and nothing after it counts", () => {
+  const events = decodeAll([
+    chunk({ content: "partial" }),
+    'event: error\ndata: {"error":{"code":"pii_blocked","message":"response withheld","retryable":false,"ref":"abc123"},"finish_reason":"error"}\n\n',
+    chunk({ content: "never shown" }),
+  ]);
+  assert.deepEqual(events, [
+    { kind: "text", text: "partial" },
+    { kind: "error", message: "response withheld (ref abc123)" },
+  ]);
+});
+
+test("a stream that ends without [DONE] is cut off, not complete", () => {
+  const events = decodeAll([chunk({ content: "half an ans" })]);
+  assert.deepEqual(events, [
+    { kind: "text", text: "half an ans" },
+    { kind: "error", message: CUT_OFF_MESSAGE },
+  ]);
+});
+
+test("an unterminated final frame is still read before the cut-off", () => {
+  const events = decodeAll([chunk({ content: "a" }), "data: [DONE]"]);
+  assert.deepEqual(events, [{ kind: "text", text: "a" }, { kind: "done" }]);
+});
+
+test("the edge's JSON error body becomes a readable sentence", () => {
+  assert.equal(
+    describeUpstreamError(
+      400,
+      JSON.stringify({ error: { code: "unsupported_agent", message: "call QueryAgent so the draft is stored" } })
+    ),
+    "yazhi-api answered 400: call QueryAgent so the draft is stored"
+  );
+  assert.equal(
+    describeUpstreamError(500, JSON.stringify({ error: { code: "internal_error", message: "", ref: "9f2c" } })),
+    "yazhi-api answered 500: internal_error (ref 9f2c)"
+  );
+  assert.equal(describeUpstreamError(502, "Bad Gateway"), "yazhi-api answered 502: Bad Gateway");
+  assert.equal(describeUpstreamError(503, ""), "yazhi-api answered 503");
+});

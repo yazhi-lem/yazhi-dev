@@ -68,8 +68,10 @@ export interface ChatRequest {
   messages: Message[];
 }
 
-/** NDJSON lines streamed back to the client. */
+/** NDJSON lines streamed back to the client. `agent` names the yazhi-api
+    agent that answered (Yazhi Bridge); readers that do not know it skip it. */
 export type ChatChunk =
   | { text: string }
+  | { agent: string }
   | { error: string }
   | { done: boolean };

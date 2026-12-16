@@ -482,8 +482,14 @@ tsconfig path aliases and stubs Next's request context and the Circle session.
 
 ## Not yet built
 
-- **gRPC streaming chat** — runs still use the OpenAI-compatible SSE bridge in
-  `src/lib/chat/backend.ts`. A native yazhi-api chat stream is future work.
+- **gRPC streaming chat** — runs use the Yazhi Bridge: yazhi-api's
+  OpenAI-compatible `POST /v1/chat/completions` edge over SSE, called from
+  `src/lib/chat/backend.ts`. The contract lives in `src/lib/chat/bridge.ts`
+  (agent ids sent as `metadata.agent`, `x-yazhi-language`, `event: error`, a
+  missing `[DONE]` read as a cut-off answer) and is tested by
+  `npm run test:chat-bridge`. The `/chat` NDJSON stream may carry an
+  `{agent}` line naming the agent that answered; the public run API above
+  does not.
 - **The gRPC bubble registry** — `YazhiBubbles` (publish/get/list/review/
   withdraw) is stubbed (`registry-grpc.ts`). Needs a way to carry the Circle
   session token and the proto wiring.
