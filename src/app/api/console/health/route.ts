@@ -1,30 +1,34 @@
 import { NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/circle/session";
+import { portalHeaders, shapeHealthPayload } from "@/lib/console/bff";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PORTAL_URL = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
-const API_URL = process.env.YAZHI_API_URL?.replace(/\/+$/, "");
-const GRPC_TARGET = process.env.YAZHI_GRPC_TARGET;
-
-/** GET /api/console/health — probes yazhi-api portal/gateway health server-side.
-    Never exposes internal secrets; degrades cleanly to local-preview when offline. */
+/** GET /api/console/health — public, secret-free liveness/status endpoint.
+    Degrades cleanly to local-preview when offline, whitelists upstream fields,
+    and forwards the Circle bearer token when a session cookie is present. */
 export async function GET() {
-  const target = PORTAL_URL ? `${PORTAL_URL}/api/portal/health` : API_URL ? `${API_URL}/health` : null;
+  const portalUrl = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
+  const apiUrl = process.env.YAZHI_API_URL?.replace(/\/+$/, "");
+  const grpcTarget = process.env.YAZHI_GRPC_TARGET;
+  const target = portalUrl ? `${portalUrl}/api/portal/health` : apiUrl ? `${apiUrl}/health` : null;
 
   if (!target) {
     return NextResponse.json({
       status: "ok",
       mode: "local-preview",
       portalConnected: false,
-      grpcConfigured: Boolean(GRPC_TARGET),
+      grpcConfigured: Boolean(grpcTarget),
       timestamp: new Date().toISOString(),
     });
   }
 
   try {
+    const token = await getAccessToken().catch(() => null);
     const res = await fetch(target, {
       method: "GET",
+      headers: portalHeaders(token),
       cache: "no-store",
       signal: AbortSignal.timeout(3000),
     });
@@ -33,8 +37,8 @@ export async function GET() {
       status: res.ok ? "ok" : "degraded",
       mode: res.ok ? "live" : "degraded",
       portalConnected: res.ok,
-      grpcConfigured: Boolean(GRPC_TARGET),
-      upstream: data,
+      grpcConfigured: Boolean(grpcTarget),
+      upstream: shapeHealthPayload(data),
       timestamp: new Date().toISOString(),
     });
   } catch {
@@ -42,7 +46,7 @@ export async function GET() {
       status: "ok",
       mode: "local-preview",
       portalConnected: false,
-      grpcConfigured: Boolean(GRPC_TARGET),
+      grpcConfigured: Boolean(grpcTarget),
       timestamp: new Date().toISOString(),
     });
   }

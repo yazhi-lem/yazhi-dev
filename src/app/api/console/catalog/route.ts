@@ -1,22 +1,28 @@
 import { NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/circle/session";
+import { portalHeaders, shapeCatalogServices } from "@/lib/console/bff";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PORTAL_URL = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
-
-/** GET /api/console/catalog — proxies yazhi-api /api/portal/catalog when configured. */
+/** GET /api/console/catalog — public, secret-free read-only service catalog.
+    Whitelists safe catalog fields and forwards the Circle bearer token when
+    a session cookie is present. */
 export async function GET() {
-  if (PORTAL_URL) {
+  const portalUrl = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
+
+  if (portalUrl) {
     try {
-      const res = await fetch(`${PORTAL_URL}/api/portal/catalog`, {
+      const token = await getAccessToken().catch(() => null);
+      const res = await fetch(`${portalUrl}/api/portal/catalog`, {
         method: "GET",
+        headers: portalHeaders(token),
         cache: "no-store",
         signal: AbortSignal.timeout(4000),
       });
       if (res.ok) {
-        const services = await res.json();
-        return NextResponse.json({ mode: "live", services });
+        const raw = await res.json().catch(() => null);
+        return NextResponse.json({ mode: "live", services: shapeCatalogServices(raw) });
       }
     } catch {
       // fall through to local-preview

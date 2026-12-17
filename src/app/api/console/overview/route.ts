@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { currentAccount } from "@/lib/circle/session";
+import { currentAccount, getAccessToken } from "@/lib/circle/session";
+import { portalHeaders, unauthorizedResponse } from "@/lib/console/bff";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PORTAL_URL = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
-
-/** GET /api/console/overview — proxies yazhi-api /api/portal/overview when configured,
-    returning current Circle account metadata alongside live or local-preview status. */
+/** GET /api/console/overview — requires an authenticated Circle session; proxies
+    yazhi-api /api/portal/overview with the session bearer token when configured. */
 export async function GET() {
   let account = null;
   try {
@@ -15,11 +14,17 @@ export async function GET() {
   } catch {
     account = null;
   }
+  if (!account) {
+    return unauthorizedResponse();
+  }
 
-  if (PORTAL_URL) {
+  const portalUrl = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
+  if (portalUrl) {
     try {
-      const res = await fetch(`${PORTAL_URL}/api/portal/overview`, {
+      const token = await getAccessToken().catch(() => null);
+      const res = await fetch(`${portalUrl}/api/portal/overview`, {
         method: "GET",
+        headers: portalHeaders(token),
         cache: "no-store",
         signal: AbortSignal.timeout(4000),
       });

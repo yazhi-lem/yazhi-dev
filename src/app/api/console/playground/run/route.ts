@@ -1,18 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sameOrigin } from "@/lib/circle/session";
+import { currentAccount, getAccessToken, sameOrigin } from "@/lib/circle/session";
 import { readBoundedBody } from "@/lib/api/handlers/http";
+import { portalHeaders, unauthorizedResponse } from "@/lib/console/bff";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PORTAL_URL = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
 const MAX_BODY_BYTES = 32 * 1024;
 
-/** POST /api/console/playground/run — forwards playground requests to yazhi-api
-    /api/portal/playground/run when YAZHI_PORTAL_URL is configured. */
+/** POST /api/console/playground/run — requires same-origin and an authenticated
+    Circle session; forwards playground requests to yazhi-api /api/portal/playground/run. */
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: "Cross-site request refused." }, { status: 403 });
+  }
+
+  let account = null;
+  try {
+    account = await currentAccount();
+  } catch {
+    account = null;
+  }
+  if (!account) {
+    return unauthorizedResponse();
   }
 
   const read = await readBoundedBody(req, MAX_BODY_BYTES);
@@ -27,14 +37,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (!PORTAL_URL) {
+  const portalUrl = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
+  if (!portalUrl) {
     return NextResponse.json({ mode: "local-preview", upstream: null });
   }
 
   try {
-    const res = await fetch(`${PORTAL_URL}/api/portal/playground/run`, {
+    const token = await getAccessToken().catch(() => null);
+    const res = await fetch(`${portalUrl}/api/portal/playground/run`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: portalHeaders(token, { "Content-Type": "application/json" }),
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000),
     });
