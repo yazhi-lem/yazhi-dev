@@ -159,6 +159,19 @@ import { createClient } from "@/lib/api/client";
 const health = await createClient("/").health();
 ```
 
+### `GET /api/console/health`
+
+The Console's first read, behind its own server-only `ConsolePort` over gRPC
+(`yazhi.v1.YazhiSystem/GetHealth`). Public and secret-free: with no gRPC
+target it answers `503 { "ok": false, "error": { "code": "not_configured" } }`
+and never a target, key or stack trace; with one it returns
+`200 { "ok": true, "health": { … } }` in the camelCase contract. A JSON port
+can implement the same `ConsolePort` later without touching the route.
+
+```sh
+curl -s localhost:3000/api/console/health | jq
+```
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the
