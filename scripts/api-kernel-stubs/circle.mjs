@@ -30,6 +30,12 @@ export async function currentAccount() {
 
 export async function writeSession() {}
 export async function clearSession() {}
+export async function signIn() {
+  throw new CircleCallError("Not configured in test stub", 503);
+}
+export async function createAccountAndSignIn() {
+  throw new CircleCallError("Not configured in test stub", 503);
+}
 
 /** Same rule as the real sameOrigin(): an absent Origin is same-origin. */
 export function sameOrigin(req) {
