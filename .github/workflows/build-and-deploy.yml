@@ -1,3 +1,6 @@
+# A pull request runs whatever branch it targets: a stacked PR (a branch based
+# on another feature branch) got no Build & Test run while the trigger named
+# only main. `push` stays main-only.
 name: Build & Deploy Yazhi Site
 
 on:
@@ -9,8 +12,6 @@ on:
       # to CI is reviewable on its own — delete it in the follow-up cleanup.
       - claude/yazhi-3d-open-world-wyxfmf
   pull_request:
-    branches:
-      - main
 
 env:
   NODE_VERSION: '22'
