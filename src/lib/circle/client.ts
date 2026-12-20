@@ -143,6 +143,24 @@ interface Clients {
 
 let clients: Clients | null = null;
 
+/** `grpc.loadPackageDefinition` returns an untyped tree of namespaces and
+ *  service constructors. Walk it with checks rather than an `as unknown as`
+ *  cast, so a proto rename fails here with a message instead of a TypeError at
+ *  the first call (#65). */
+function packageNode(value: unknown, name: string): Record<string, unknown> {
+  if (typeof value !== "object" || value === null) {
+    throw new CircleCallError(`Circle proto is missing the "${name}" package.`, 503);
+  }
+  return value as Record<string, unknown>;
+}
+
+function serviceCtor(value: unknown, name: string): grpc.ServiceClientConstructor {
+  if (typeof value !== "function") {
+    throw new CircleCallError(`Circle proto is missing the ${name} service.`, 503);
+  }
+  return value as grpc.ServiceClientConstructor;
+}
+
 function getClients(): Clients {
   if (!TARGET) {
     throw new CircleCallError(
@@ -158,14 +176,17 @@ function getClients(): Clients {
     enums: String,
     defaults: true,
   });
-  const pkg = grpc.loadPackageDefinition(definition) as unknown as {
-    yazhi: { circle: { v1: Record<string, grpc.ServiceClientConstructor> } };
-  };
-  const v1 = pkg.yazhi.circle.v1;
+  const loaded: unknown = grpc.loadPackageDefinition(definition);
+  const yazhi = packageNode(loaded, "yazhi");
+  const circle = packageNode(yazhi.circle, "yazhi.circle");
+  const v1 = packageNode(circle.v1, "yazhi.circle.v1");
   const creds = USE_TLS ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
   clients = {
-    auth: new v1.YazhiCircle(TARGET, creds) as Clients["auth"],
-    provisioning: new v1.YazhiCircleProvisioning(TARGET, creds) as Clients["provisioning"],
+    auth: new (serviceCtor(v1.YazhiCircle, "YazhiCircle"))(TARGET, creds) as Clients["auth"],
+    provisioning: new (serviceCtor(v1.YazhiCircleProvisioning, "YazhiCircleProvisioning"))(
+      TARGET,
+      creds
+    ) as Clients["provisioning"],
   };
   return clients;
 }
