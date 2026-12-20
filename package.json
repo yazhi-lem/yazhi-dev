@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cloudflare": "opennextjs-cloudflare build",
+    "preview:cloudflare": "opennextjs-cloudflare build && wrangler dev",
+    "deploy:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "eslint",
     "test:tokens": "node --test scripts/tokens.test.mjs",
@@ -13,9 +16,8 @@
     "gen:hindi-review": "node --experimental-strip-types --import ./packages/i18n/scripts/register.mjs scripts/gen-hindi-review.mjs",
     "gen:locale-switcher": "node scripts/gen-locale-switcher.mjs",
     "api-kernel:test": "node --import ./scripts/api-kernel.hooks.mjs --test scripts/api-kernel.test.mjs",
-    "test:console": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/console/normalize.test.mjs",
-    "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
     "test:console": "node --test --experimental-strip-types scripts/console-shell.test.mjs scripts/console-auth.test.mjs scripts/console-elevation.test.mjs scripts/console-overview.test.mjs scripts/console-health.test.mjs scripts/console-audit.test.mjs scripts/console-corpus.test.mjs scripts/console-record.test.mjs scripts/console-i18n.test.mjs scripts/console-a11y.test.mjs scripts/console-visual.test.mjs scripts/console-header.test.mjs scripts/console-services.test.mjs",
+    "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
     "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs"
   },
   "dependencies": {
@@ -37,6 +39,7 @@
     "three": "^0.184.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.18.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -44,6 +47,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   }
 }
