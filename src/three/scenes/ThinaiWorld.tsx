@@ -18,6 +18,13 @@ import { Squirrels } from "./Squirrels";
        tighter fog); AdaptiveDpr additionally scales resolution under
        sustained load. Promotion back up is deliberately not done — no
        quality flicker. */
+declare global {
+  interface Window {
+    /** Playwright scene-inspection handle; debug tooling only. */
+    __r3fState?: unknown;
+  }
+}
+
 export default function ThinaiWorld() {
   const [mounted, setMounted] = useState(false);
   const [low, setLow] = useState(false);
@@ -57,7 +64,7 @@ export default function ThinaiWorld() {
           camera={{ position: [0, 9, 6], fov: 58, near: 0.1, far: 240 }}
           onCreated={(state) => {
             // debug handle for tooling (Playwright scene inspection)
-            (window as unknown as Record<string, unknown>).__r3fState = state;
+            window.__r3fState = state;
           }}
         >
           <PerformanceMonitor onDecline={() => setLow(true)}>

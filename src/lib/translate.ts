@@ -12,6 +12,7 @@
     With neither set, nothing is called and the route degrades honestly
     (see `fallbackResults`). */
 
+import { globalSlot } from "./global-slot";
 import {
   MAX_TRANSLATE_ENTRIES,
   TRANSLATION_UNAVAILABLE_WARNING,
@@ -53,13 +54,7 @@ type Memory = Map<string, MemoryHit>;
 const MEMORY_KEY = Symbol.for("yazhi.translateMemory.v1");
 
 function memory(): Memory {
-  const holder = globalThis as unknown as Record<symbol, Memory | undefined>;
-  let mem = holder[MEMORY_KEY];
-  if (!mem) {
-    mem = new Map<string, MemoryHit>();
-    holder[MEMORY_KEY] = mem;
-  }
-  return mem;
+  return globalSlot(MEMORY_KEY, () => new Map<string, MemoryHit>());
 }
 
 const memoryKey = (locale: Locale, source: string) => `${locale}\u0000${source}`;
