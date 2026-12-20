@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - main
-      # NOTE: `claude/yazhi-3d-open-world-wyxfmf` was removed from `origin`
-      # long ago; this entry is dead config. Left in place only so the change
-      # to CI is reviewable on its own — delete it in the follow-up cleanup.
-      - claude/yazhi-3d-open-world-wyxfmf
   pull_request:
     branches:
       - main
