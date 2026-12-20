@@ -132,24 +132,31 @@ export async function streamCompletion({
 
   return new ReadableStream({
     async pull(controller) {
-      let result: ReadableStreamReadResult<Uint8Array>;
-      try {
-        result = await reader.read();
-      } catch {
-        emit(controller, sse.end());
-        controller.close();
+      // Keep reading until a read yields an event: a pull that enqueues
+      // nothing is not called again, so a keepalive comment or a partial
+      // frame would otherwise stall the browser's stream.
+      for (;;) {
+        let result: ReadableStreamReadResult<Uint8Array>;
+        try {
+          result = await reader.read();
+        } catch {
+          emit(controller, sse.end());
+          controller.close();
+          return;
+        }
+        if (result.done) {
+          emit(controller, [...sse.push(decoder.decode()), ...sse.end()]);
+          controller.close();
+          return;
+        }
+        const events = sse.push(decoder.decode(result.value, { stream: true }));
+        if (!events.length) continue;
+        emit(controller, events);
+        if (events.some((event) => event.kind === "done" || event.kind === "error")) {
+          reader.cancel().catch(() => {});
+          controller.close();
+        }
         return;
-      }
-      if (result.done) {
-        emit(controller, [...sse.push(decoder.decode()), ...sse.end()]);
-        controller.close();
-        return;
-      }
-      const events = sse.push(decoder.decode(result.value, { stream: true }));
-      emit(controller, events);
-      if (events.some((event) => event.kind === "done" || event.kind === "error")) {
-        reader.cancel().catch(() => {});
-        controller.close();
       }
     },
     cancel() {

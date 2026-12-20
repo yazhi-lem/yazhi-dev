@@ -92,3 +92,36 @@ test("a dropped connection is an error line, never a quiet done", async () => {
   assert.ok(out.at(-1).error, "the last line is an error");
   assert.equal(out.some((line) => line.done), false);
 });
+
+test("a keepalive-only read does not stall the stream", async () => {
+  // yazhi-api sends `: keepalive` comments while an agent thinks. A read that
+  // yields no event must not leave the browser's stream waiting forever.
+  const enc = new TextEncoder();
+  const parts = [
+    ": keepalive\n\n",
+    ": keepalive\n\n",
+    `data: ${JSON.stringify({ choices: [{ delta: { content: "ok" } }] })}\n\n`,
+    "data: [DONE]\n\n",
+  ];
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    const body = new ReadableStream({
+      pull(c) {
+        const next = parts.shift();
+        if (next === undefined) c.close();
+        else c.enqueue(enc.encode(next));
+      },
+    });
+    return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+  };
+  const stream = await streamFromBackend({ agent: kural, messages: [{ role: "user", content: "hi" }] });
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("stream stalled")), 1000).unref?.());
+  const hold = setTimeout(() => {}, 1500);
+  try {
+    const out = await Promise.race([lines(stream), timeout]);
+    assert.deepEqual(out.filter((c) => "text" in c), [{ text: "ok" }]);
+    assert.deepEqual(out.at(-1), { done: true });
+  } finally {
+    clearTimeout(hold);
+  }
+});
