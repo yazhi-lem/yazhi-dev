@@ -21,10 +21,17 @@ type SegmenterCtor = new (locales?: string | string[], options?: { granularity?:
 
 let cached: SegmenterLike | null | undefined;
 
+function segmenterCtor(): SegmenterCtor | null {
+  const intl: unknown = Intl;
+  if (typeof intl !== "object" || intl === null) return null;
+  const ctor = (intl as { Segmenter?: unknown }).Segmenter;
+  return typeof ctor === "function" ? (ctor as SegmenterCtor) : null;
+}
+
 function segmenter(): SegmenterLike | null {
   if (cached !== undefined) return cached;
-  const ctor = (Intl as unknown as { Segmenter?: SegmenterCtor }).Segmenter;
-  cached = typeof ctor === "function" ? new ctor("ta", { granularity: "grapheme" }) : null;
+  const ctor = segmenterCtor();
+  cached = ctor ? new ctor("ta", { granularity: "grapheme" }) : null;
   return cached;
 }
 
