@@ -1,0 +1,92 @@
+name: Deploy to Cloudflare (yazhi.dev)
+
+# Cloudflare deployment for yazhi-dev, modeled on open-sangam's
+# deploy-cloudflare-pages.yml (same secret names, same wrangler-action).
+#
+# Why not a plain `pages deploy .next`? yazhi-dev is a Next.js 16 app with
+# `runtime = "nodejs"` / `force-dynamic` API routes (src/app/api/*), so a
+# static Pages upload cannot serve it. The supported Cloudflare path is the
+# OpenNext adapter (@opennextjs/cloudflare): `opennextjs-cloudflare build`
+# bundles the app into `.open-next/worker.js` + `.open-next/assets`, and
+# Wrangler deploys it as the `yazhi-dev` Worker (wrangler.jsonc) behind the
+# Cloudflare edge. Locally verified: `npx opennextjs-cloudflare build` and
+# `npx wrangler dev` (GET / and GET /api/geo both 200).
+#
+# Secrets (repo-level, must be added before the first deploy — they are NOT
+# copied automatically; `gh secret list -R yazhi-lem/yazhi-dev` starts empty):
+#   CLOUDFLARE_API_TOKEN    (or legacy CLOUDFLARE_TOKEN) — same name as
+#                            open-sangam's; create a token with Workers /
+#                            Pages deploy permissions in the same account.
+#   CLOUDFLARE_ACCOUNT_ID
+# Do not commit secret values to the repo.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Minimal permissions: checkout + create a deployment record.
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      # Runs `next build` internally and adapts the output for Cloudflare
+      # Workers (.open-next/). Requires open-next.config.ts + wrangler.jsonc.
+      - name: Build for Cloudflare (OpenNext)
+        run: npm run build:cloudflare
+
+      - name: Resolve Cloudflare secrets
+        id: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          api_token="${CLOUDFLARE_API_TOKEN:-${CLOUDFLARE_TOKEN:-}}"
+          account_id="${CLOUDFLARE_ACCOUNT_ID}"
+          project_name="yazhi-dev"
+
+          if [ -z "$api_token" ]; then
+            echo "Missing Cloudflare API token. Add repo secret CLOUDFLARE_API_TOKEN (or CLOUDFLARE_TOKEN) — see docs/SITE.md §5." >&2
+            exit 1
+          fi
+          if [ -z "$account_id" ]; then
+            echo "Missing Cloudflare account ID. Add repo secret CLOUDFLARE_ACCOUNT_ID — see docs/SITE.md §5." >&2
+            exit 1
+          fi
+
+          echo "apiToken=$api_token" >> "$GITHUB_OUTPUT"
+          echo "accountId=$account_id" >> "$GITHUB_OUTPUT"
+          echo "projectName=$project_name" >> "$GITHUB_OUTPUT"
+
+      # cloudflare/pages-action@v1 is deprecated and can no longer be
+      # resolved; wrangler-action@v3 running `deploy` is the replacement
+      # (same pattern as open-sangam). This deploys the OpenNext Worker
+      # defined in wrangler.jsonc (name: yazhi-dev), not a static folder.
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ steps.cloudflare.outputs.apiToken }}
+          accountId: ${{ steps.cloudflare.outputs.accountId }}
+          command: deploy
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
