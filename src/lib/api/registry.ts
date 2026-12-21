@@ -25,6 +25,7 @@ import "server-only";
 
     Storage is out of scope (ROUTE-CONTRACTS §B): this file defines the seam. */
 
+import { globalSlot } from "../global-slot";
 import type {
   BubbleStatus,
   BubbleVersion,
@@ -169,13 +170,7 @@ interface MemoryStore {
 const GLOBAL_KEY = Symbol.for("yazhi.api.registry.memory");
 
 function memoryStore(): MemoryStore {
-  const holder = globalThis as unknown as Record<symbol, MemoryStore | undefined>;
-  let store = holder[GLOBAL_KEY];
-  if (!store) {
-    store = { rows: new Map(), names: new Set() };
-    holder[GLOBAL_KEY] = store;
-  }
-  return store;
+  return globalSlot(GLOBAL_KEY, () => ({ rows: new Map(), names: new Set() }));
 }
 
 /** Test hook: drop every published version. Exported for `node --test` and
