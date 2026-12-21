@@ -16,7 +16,7 @@
     "gen:hindi-review": "node --experimental-strip-types --import ./packages/i18n/scripts/register.mjs scripts/gen-hindi-review.mjs",
     "gen:locale-switcher": "node scripts/gen-locale-switcher.mjs",
     "api-kernel:test": "node --import ./scripts/api-kernel.hooks.mjs --test scripts/api-kernel.test.mjs",
-    "test:console": "node --test --experimental-strip-types scripts/console-shell.test.mjs scripts/console-auth.test.mjs scripts/console-elevation.test.mjs scripts/console-overview.test.mjs scripts/console-health.test.mjs scripts/console-audit.test.mjs scripts/console-corpus.test.mjs scripts/console-record.test.mjs scripts/console-i18n.test.mjs scripts/console-a11y.test.mjs scripts/console-visual.test.mjs scripts/console-header.test.mjs scripts/console-services.test.mjs",
+    "test:console": "node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/console/normalize.test.mjs scripts/console-standalone.test.mjs scripts/console-contracts.test.mjs",
     "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
     "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs"
   },
@@ -28,6 +28,7 @@
     "framer-motion": "^12.38.0",
     "gsap": "^3.12.5",
     "lenis": "^1.1.13",
+    "lucide-react": "^0.511.0",
     "next": "16.2.4",
     "protobufjs": "^7.6.6",
     "react": "19.2.4",
