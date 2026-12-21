@@ -83,7 +83,24 @@ bash scripts/deploy.sh ./build-output   # packages static assets + docs into a f
 - No environment variables are needed for the static site. The `/chat`, `/api/*` and Circle sign-in routes need
   their own server-side configuration.
 - CI (`.github/workflows/build-and-deploy.yml`) builds on every change, packages on `main`, and runs a Lighthouse
-  audit on proposed changes. **It does not publish anywhere.** The "deploy" job only prepares a package, so the step
-  that actually serves yazhi.dev is not documented in this repo (see `README.md` and `archives/2026-10-27-docs-digest.md`).
+  audit on proposed changes. It does not publish anywhere; its "deploy" job only prepares a package.
+- **Publishing is Cloudflare**, via `.github/workflows/deploy-cloudflare-pages.yml` (push to `main` or manual
+  dispatch), modeled on open-sangam's workflow. The app is not static-exportable — `src/app/api/*` routes are
+  `runtime = "nodejs"` / `force-dynamic` — so it deploys through the OpenNext Cloudflare adapter
+  (`@opennextjs/cloudflare` + `open-next.config.ts` + `wrangler.jsonc`): `npm run build:cloudflare` produces
+  `.open-next/worker.js` + `.open-next/assets`, and Wrangler deploys the `yazhi-dev` Worker on the Cloudflare
+  edge. Preview locally with `npm run preview:cloudflare` (`wrangler dev`).
+- **Required repo secrets** (not in git; add before the first deploy — `gh secret list -R yazhi-lem/yazhi-dev`
+  starts empty, and secret values cannot be copied between repos via `gh`):
+  `CLOUDFLARE_API_TOKEN` (or legacy `CLOUDFLARE_TOKEN`) and `CLOUDFLARE_ACCOUNT_ID` — same names as
+  open-sangam's, for a token with Workers/Pages deploy permissions in the same Cloudflare account.
+  The workflow fails with a clear message if either is missing. Human follow-up: add the two secrets, then
+  run the workflow once (Actions → Deploy to Cloudflare → Run workflow) and attach the `yazhi-dev` Worker
+  (or a Pages project / custom domain) to `yazhi.dev` in the Cloudflare dashboard.
+- **Vercel is no longer the target.** The old Vercel GitHub status context failed with "Cannot deploy from a
+  private GitHub organization repository on the Hobby plan"; that check comes from the Vercel GitHub app, not
+  from this repo's workflows, so a human must disconnect/uninstall Vercel's GitHub app for `yazhi-lem/yazhi-dev`
+  (or upgrade the Vercel plan) to clear it. Geo headers: `/api/geo` now reads Cloudflare `cf-ipcity` /
+  `cf-ipcountry` / `cf-region` first, keeping `x-vercel-ip-*` only as a fallback.
 - Next.js 16 has breaking changes from earlier versions. Read `node_modules/next/dist/docs/` before changing
   routing or config (`AGENTS.md`).
