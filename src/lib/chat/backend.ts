@@ -1,18 +1,22 @@
 /** Server-only adapter that fronts the chat UI to the yazhi-api backend.
     THIS FILE IS THE SINGLE INTEGRATION POINT FOR yazhi-api.
 
-    Contract (aligned with the OpenAI-compatible Chat Completions shape,
-    which most agent backends — including yazhi-api — follow):
+    Contract: yazhi-api `docs/api/chat-completions-streaming.md` (the Yazhi
+    Bridge edge, OpenAI-compatible Chat Completions):
       POST {YAZHI_API_URL}{YAZHI_CHAT_PATH}
-      body: { model, messages: [{role, content}...], stream: true }
-      auth: Authorization: Bearer {YAZHI_API_KEY}   (optional)
-      response: Server-Sent Events (data: {choices:[{delta:{content}}]}, data: [DONE])
+      body: { model, messages, stream: true, metadata?: { agent }, user? }
+      headers: Authorization: Bearer {YAZHI_API_KEY}   (app-scoped key, agent:run)
+               x-yazhi-language: ta | en | hi           (only when the user chose one)
+      response: SSE — text deltas, a `yazhi` object naming the answering agent
+                on the first chunk, `event: error` on failure, `data: [DONE]`
+                on success only.
 
     The route handler re-streams this to the browser as NDJSON lines of
-    ChatChunk. If yazhi-api deviates from this shape, adapt parseSseLine()
-    below — nothing else needs to change. */
+    ChatChunk. The contract itself (parsing, agent ids, error bodies) lives
+    in ./bridge.ts, which is tested without a server. */
 
 import type { Agent, ChatChunk } from "./types";
+import { bridgeAgentFor, createSseDecoder, describeUpstreamError, type BridgeEvent } from "./bridge";
 
 const YAZHI_API_URL = process.env.YAZHI_API_URL;
 const YAZHI_API_KEY = process.env.YAZHI_API_KEY;
@@ -30,19 +34,17 @@ function errorStream(message: string): ReadableStream<Uint8Array> {
   });
 }
 
-/** Convert an SSE "data:" line into text content, or null when there is
-    nothing to forward (heartbeats, [DONE], malformed payloads). */
-function parseSseLine(line: string): string | null {
-  const trimmed = line.trim();
-  if (!trimmed.startsWith("data:")) return null;
-  const payload = trimmed.slice(5).trim();
-  if (!payload || payload === "[DONE]") return null;
-  try {
-    const json = JSON.parse(payload);
-    const delta = json.choices?.[0]?.delta?.content;
-    return typeof delta === "string" ? delta : null;
-  } catch {
-    return null;
+/** One Bridge event as the NDJSON ChatChunk the browser reads. */
+function toChunk(event: BridgeEvent): ChatChunk {
+  switch (event.kind) {
+    case "text":
+      return { text: event.text };
+    case "agent":
+      return { agent: event.agent };
+    case "error":
+      return { error: event.message };
+    case "done":
+      return { done: true };
   }
 }
 
@@ -51,25 +53,40 @@ type Turn = { role: "user" | "assistant"; content: string };
 export async function streamFromBackend({
   agent,
   messages,
+  language,
 }: {
   agent: Agent;
   messages: Turn[];
+  language?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-  return streamCompletion({ model: agent.model, systemPrompt: agent.systemPrompt, messages });
+  return streamCompletion({
+    model: agent.model,
+    systemPrompt: agent.systemPrompt,
+    messages,
+    agentId: agent.provider === "adhan" ? bridgeAgentFor(agent.id) : undefined,
+    language,
+  });
 }
 
 /** Stream one completion from yazhi-api. `user` is an opaque caller id
-    (e.g. a Circle account id) passed through for attribution and limits. */
+    (e.g. a Circle account id) passed through for attribution only.
+    `agentId` is a yazhi-api `agent_name_id` (see bridge.ts), sent as
+    `metadata.agent`; `language` is the user's chosen locale, sent as
+    `x-yazhi-language`. */
 export async function streamCompletion({
   model,
   systemPrompt,
   messages,
   user,
+  agentId,
+  language,
 }: {
   model: string;
   systemPrompt: string;
   messages: Turn[];
   user?: string;
+  agentId?: string;
+  language?: string;
 }): Promise<ReadableStream<Uint8Array>> {
   if (!YAZHI_API_URL) {
     return errorStream(
@@ -83,13 +100,16 @@ export async function streamCompletion({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "text/event-stream",
         ...(YAZHI_API_KEY ? { Authorization: `Bearer ${YAZHI_API_KEY}` } : {}),
+        ...(language ? { "x-yazhi-language": language } : {}),
       },
       body: JSON.stringify({
         model,
         messages: [{ role: "system", content: systemPrompt }, ...messages],
         stream: true,
         ...(user ? { user } : {}),
+        ...(agentId ? { metadata: { agent: agentId } } : {}),
       }),
     });
   } catch {
@@ -98,33 +118,45 @@ export async function streamCompletion({
 
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
-    return errorStream(
-      `Backend responded ${upstream.status}: ${detail.slice(0, 300) || upstream.statusText}`
-    );
+    return errorStream(describeUpstreamError(upstream.status, detail || upstream.statusText));
   }
 
   const reader = upstream.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "";
+  const sse = createSseDecoder();
+  const emit = (controller: ReadableStreamDefaultController<Uint8Array>, events: BridgeEvent[]) => {
+    for (const event of events) {
+      controller.enqueue(encoder.encode(JSON.stringify(toChunk(event)) + "\n"));
+    }
+  };
 
   return new ReadableStream({
     async pull(controller) {
-      const { done, value } = await reader.read();
-      if (done) {
-        controller.enqueue(encoder.encode(JSON.stringify({ done: true } as ChatChunk) + "\n"));
-        controller.close();
-        return;
-      }
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        const text = parseSseLine(line);
-        if (text) {
-          controller.enqueue(
-            encoder.encode(JSON.stringify({ text } as ChatChunk) + "\n")
-          );
+      // Keep reading until a read yields an event: a pull that enqueues
+      // nothing is not called again, so a keepalive comment or a partial
+      // frame would otherwise stall the browser's stream.
+      for (;;) {
+        let result: ReadableStreamReadResult<Uint8Array>;
+        try {
+          result = await reader.read();
+        } catch {
+          emit(controller, sse.end());
+          controller.close();
+          return;
         }
+        if (result.done) {
+          emit(controller, [...sse.push(decoder.decode()), ...sse.end()]);
+          controller.close();
+          return;
+        }
+        const events = sse.push(decoder.decode(result.value, { stream: true }));
+        if (!events.length) continue;
+        emit(controller, events);
+        if (events.some((event) => event.kind === "done" || event.kind === "error")) {
+          reader.cancel().catch(() => {});
+          controller.close();
+        }
+        return;
       }
     },
     cancel() {
