@@ -15,10 +15,22 @@ on:
 env:
   NODE_VERSION: '22'
 
+# Runner: every job used to hard-code `ubuntu-latest`, and the org's hosted
+# runners are blocked by the account billing hold — each job failed before its
+# first step (`steps: []` on every run since 2026-12-15), so no check in this
+# repository has had a verdict on a push or a pull request. yazhi-api moved to
+# `${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}` for the same reason; the
+# four jobs here now do too. A self-hosted runner is registered to yazhi-api,
+# not to this repository yet, so CI turns on for yazhi-dev when a runner is
+# attached and the repository variable CI_RUNNER_LABEL is set to its label
+# (`self-hosted`). Until then the jobs still land on the blocked hosted pool
+# and fail exactly as they do today — the workflow edit is what a runner needs,
+# not a claim that one exists.
+
 jobs:
   build:
     name: Build & Test
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
 
     steps:
@@ -93,7 +105,7 @@ jobs:
   package:
     name: Package Build
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     timeout-minutes: 10
 
@@ -142,7 +154,7 @@ jobs:
   test-performance:
     name: Performance Audit
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     if: github.event_name == 'pull_request'
     timeout-minutes: 10
 
@@ -190,7 +202,7 @@ jobs:
   lighthouse:
     name: Lighthouse Audit
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     if: github.event_name == 'pull_request'
     timeout-minutes: 15
 
