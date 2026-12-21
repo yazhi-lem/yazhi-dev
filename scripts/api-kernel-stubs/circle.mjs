@@ -9,10 +9,20 @@
 // "nobody is signed in" case the default.
 
 let signedIn = null;
+let accessToken = null;
 
 /** Make currentAccount() return this account (or null). */
 export function __setAccount(account) {
   signedIn = account;
+}
+
+/** Make getAccessToken() return this bearer token (or null). */
+export function __setAccessToken(token) {
+  accessToken = token;
+}
+
+export async function getAccessToken() {
+  return accessToken;
 }
 
 export class CircleCallError extends Error {
