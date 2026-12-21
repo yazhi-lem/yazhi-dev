@@ -98,8 +98,10 @@ async function* ndjsonChunks(stream: ReadableStream<Uint8Array>): AsyncIterable<
         buffer = buffer.slice(index + 1);
         if (!line) continue;
         try {
-          const chunk = JSON.parse(line) as RunChunk;
-          if (chunk && typeof chunk === "object") yield chunk;
+          const chunk = JSON.parse(line) as RunChunk | { agent: string };
+          // `{agent}` is the chat UI's Yazhi Bridge line, not part of the
+          // public run contract (docs/API.md), so partners never see it.
+          if (chunk && typeof chunk === "object" && !("agent" in chunk)) yield chunk;
         } catch {
           // a partial or non-JSON line is not a chunk
         }
