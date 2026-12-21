@@ -270,6 +270,12 @@ export interface ManifestCheck {
     what a client can call before publishing. `ok` means "publishable as
     declared"; warnings do not stop a publish (they are shown to the
     builder, and "unsigned" is one of them). */
+/** A nested manifest object read as a record, or undefined. */
+function recordField(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  return value as Record<string, unknown>;
+}
+
 export function checkManifest(input: unknown): ManifestCheck {
   const detected: ManifestCheck["detected"] = { schema: "" };
   const errors: string[] = [];
@@ -295,14 +301,19 @@ export function checkManifest(input: unknown): ManifestCheck {
       }
     } else if (schema === BUBBLE_SCHEMA) {
       errors.push(...validateManifest(input));
-      const m0 = input as unknown as BubbleManifest;
-      if (typeof m0.runtime?.prefer === "string" && m0.runtime.prefer === "yazhi-api" && !m0.permissions?.includes("yazhi-api")) {
+      // Read the preview-schema fields as the `Record<string, unknown>` that
+      // `input` already is, narrowed by type, instead of asserting the whole
+      // object into BubbleManifest (#65).
+      const runtime = recordField(m.runtime);
+      const allowsApi = Array.isArray(m.permissions) && m.permissions.includes("yazhi-api");
+      if (runtime?.prefer === "yazhi-api" && !allowsApi) {
         warnings.push('runtime.prefer is "yazhi-api" but the "yazhi-api" permission is not declared; the host will run it on-device.');
       }
-      if (m0.agent && m0.agent.fivePosture === false) {
+      const agent = recordField(m.agent);
+      if (agent?.fivePosture === false) {
         warnings.push("fivePosture is off — Yazhi's agents run the Five-Posture Reasoning Kernel by default.");
       }
-      if (m0.taName === undefined) {
+      if (m.taName === undefined) {
         warnings.push("No taName — Tamil is the default language, so a Tamil display name is expected.");
       }
       warnings.push(`${BUBBLE_SCHEMA} is a preview schema — publish to the registry with ${BUBBLE_SCHEMA_V1} (add "languages").`);
