@@ -1,26 +1,53 @@
 import { NextResponse } from "next/server";
-import { consoleConfigured, getConsolePort } from "@/lib/console";
-import { ConsoleError, errorBody } from "@/lib/console/error";
+import { getAccessToken } from "@/lib/circle/session";
+import { portalHeaders, shapeHealthPayload } from "@/lib/console/bff";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/console/health — public and secret-free. With no target it answers
-    503 `not_configured`, never a host or stack trace. */
+/** GET /api/console/health — public, secret-free liveness/status endpoint.
+    Degrades cleanly to local-preview when offline, whitelists upstream fields,
+    and forwards the Circle bearer token when a session cookie is present. */
 export async function GET() {
-  if (!consoleConfigured()) {
-    const error = new ConsoleError(503, "not_configured", "yazhi-api is not configured.");
-    return NextResponse.json({ ok: false, error: errorBody(error) }, { status: error.status });
+  const portalUrl = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
+  const apiUrl = process.env.YAZHI_API_URL?.replace(/\/+$/, "");
+  const grpcTarget = process.env.YAZHI_GRPC_TARGET;
+  const target = portalUrl ? `${portalUrl}/api/portal/health` : apiUrl ? `${apiUrl}/health` : null;
+
+  if (!target) {
+    return NextResponse.json({
+      status: "ok",
+      mode: "local-preview",
+      portalConnected: false,
+      grpcConfigured: Boolean(grpcTarget),
+      timestamp: new Date().toISOString(),
+    });
   }
+
   try {
-    const health = await (await getConsolePort()).health();
-    return NextResponse.json({ ok: true, health });
-  } catch (err) {
-    const error =
-      err instanceof ConsoleError
-        ? err
-        : new ConsoleError(502, "internal", "The Console health check failed.");
-    console.error("[console] health failed:", error.code);
-    return NextResponse.json({ ok: false, error: errorBody(error) }, { status: error.status });
+    const token = await getAccessToken().catch(() => null);
+    const res = await fetch(target, {
+      method: "GET",
+      headers: portalHeaders(token),
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    const data = await res.json().catch(() => ({}));
+    return NextResponse.json({
+      status: res.ok ? "ok" : "degraded",
+      mode: res.ok ? "live" : "degraded",
+      portalConnected: res.ok,
+      grpcConfigured: Boolean(grpcTarget),
+      upstream: shapeHealthPayload(data),
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    return NextResponse.json({
+      status: "ok",
+      mode: "local-preview",
+      portalConnected: false,
+      grpcConfigured: Boolean(grpcTarget),
+      timestamp: new Date().toISOString(),
+    });
   }
 }
