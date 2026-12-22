@@ -51,6 +51,9 @@ interface HistoryRow {
   status: string;
 }
 
+/** Shown until yazhi-api reports a real run; a number here is always measured. */
+const NO_TELEMETRY = { ttft: '--', total: '--', tokens: '--', speed: '--', cost: '--' };
+
 export function PlaygroundPage() {
   const searchParams = useSearchParams();
   const initialService = searchParams.get('service') || 'avai';
@@ -79,37 +82,13 @@ export function PlaygroundPage() {
   const [compareMode, setCompareMode] = useState<boolean>(false);
   const [copiedField, setCopiedField] = useState<'response' | 'code' | null>(null);
 
-  const [telemetry, setTelemetry] = useState({
-    ttft: '48ms',
-    total: '340ms',
-    tokens: '48 in / 112 out',
-    speed: '94 tok/s',
-    cost: '₹0.04',
-  });
+  const [telemetry, setTelemetry] = useState(NO_TELEMETRY);
 
   const [responseItems, setResponseItems] = useState<{ title: string; body: string }[]>([
-    {
-      title: 'Sub-20ms regional routing:',
-      body: 'Hosting inference in Bengaluru and Mumbai nodes eliminates cross-oceanic round trips.',
-    },
-    {
-      title: 'RBI & DPDP alignment:',
-      body: 'Prompts and PII stay within Indian sovereign data centres with zero third-party egress.',
-    },
-    {
-      title: 'Predictable INR billing:',
-      body: 'Transparent per-token metering in ₹ avoids FX volatility.',
-    },
+    { title: 'No run yet.', body: 'Send a prompt to see a response from yazhi-api.' },
   ]);
 
-  const [history, setHistory] = useState<HistoryRow[]>([
-    {
-      model: 'avai-70b-instruct',
-      prompt: PRESETS[0].prompt.slice(0, 62) + '...',
-      latency: '340 ms',
-      status: '200 OK',
-    },
-  ]);
+  const [history, setHistory] = useState<HistoryRow[]>([]);
 
   useEffect(() => {
     const models = SERVICE_MODELS[service] || SERVICE_MODELS.avai;
@@ -146,13 +125,14 @@ export function PlaygroundPage() {
       if (data?.mode === 'live' && data?.upstream) {
         const elapsed = Math.max(1, Math.round(performance.now() - started));
         const totalMs = data.upstream.latencyMs || elapsed;
-        const outTok = data.upstream.tokens || Math.min(maxTokens, 95);
+        const outTok = data.upstream.tokens;
+        const cost = data.upstream.cost;
         setTelemetry({
-          ttft: `${Math.max(12, Math.round(totalMs * 0.2))}ms`,
+          ttft: '--',
           total: `${totalMs}ms`,
-          tokens: `${Math.max(1, Math.round(prompt.length / 4))} in / ${outTok} out`,
-          speed: `${Math.round((outTok / Math.max(1, totalMs)) * 1000)} tok/s`,
-          cost: `₹${Number(data.upstream.cost ?? 0).toFixed(2)}`,
+          tokens: outTok ? `${outTok} tokens` : '--',
+          speed: outTok ? `${Math.round((outTok / Math.max(1, totalMs)) * 1000)} tok/s` : '--',
+          cost: typeof cost === 'number' ? `₹${cost.toFixed(2)}` : '--',
         });
         setResponseItems([
           {
@@ -177,43 +157,22 @@ export function PlaygroundPage() {
         return;
       }
     } catch {
-      // fall back to local-preview simulation
+      // reported below: a failed run is shown as a failed run
     }
 
-    const totalMs = 210 + Math.floor(Math.random() * 190);
-    const ttftMs = 32 + Math.floor(Math.random() * 28);
-    const inTok = Math.max(12, Math.round(prompt.length / 4));
-    const outTok = Math.min(maxTokens, 95 + Math.floor(Math.random() * 60));
-    const tokSec = Math.round((outTok / totalMs) * 1000);
-    const costVal = ((inTok + outTok) * 0.00025).toFixed(2);
-
-    setTelemetry({
-      ttft: `${ttftMs}ms`,
-      total: `${totalMs}ms`,
-      tokens: `${inTok} in / ${outTok} out`,
-      speed: `${tokSec} tok/s`,
-      cost: `₹${costVal}`,
-    });
-
+    setTelemetry(NO_TELEMETRY);
     setResponseItems([
       {
-        title: `${model} (${service.toUpperCase()}):`,
-        body: jsonMode
-          ? `Executed in strict JSON mode at temp ${temperature}, top_p ${topP}.`
-          : `Executed via ${transport === 'grpc' ? 'localhost:50051 gRPC' : 'HTTPS /v1'} gateway at temperature ${temperature}${stream ? ' (streamed)' : ''}.`,
-      },
-      {
-        title: 'Sovereign node telemetry:',
-        body: `Zero external egress · ${groundCitations ? 'Citations grounded · ' : ''}Completed in ${totalMs}ms.`,
+        title: 'Not run.',
+        body: 'No model answered this prompt: the console is not connected to yazhi-api, you are signed out, or the request failed.',
       },
     ]);
-
     setHistory((prev) => [
       {
         model,
         prompt: prompt.slice(0, 62) + (prompt.length > 62 ? '...' : ''),
-        latency: `${totalMs} ms`,
-        status: '200 OK',
+        latency: '--',
+        status: 'Not run',
       },
       ...prev,
     ]);
@@ -244,7 +203,7 @@ export function PlaygroundPage() {
 
   const jsonPayload = JSON.stringify(
     {
-      status: '200 OK',
+      status: history[0]?.status ?? 'Not run',
       service,
       model,
       transport,
@@ -502,10 +461,6 @@ export function PlaygroundPage() {
                       <div className="flex justify-between">
                         <span className="text-[var(--text-muted)]">ttft.latency</span>
                         <span>{telemetry.ttft}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[var(--text-muted)]">egress.policy</span>
-                        <span className="tone-ok-text">DPDP_ZERO_EGRESS</span>
                       </div>
                     </div>
                   )}

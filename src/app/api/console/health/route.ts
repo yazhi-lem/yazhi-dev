@@ -6,7 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/console/health — public, secret-free liveness/status endpoint.
-    Degrades cleanly to local-preview when offline, whitelists upstream fields,
+    Answers local-preview when nothing is configured and unreachable when the
+    configured yazhi-api does not answer, whitelists upstream fields,
     and forwards the Circle bearer token when a session cookie is present. */
 export async function GET() {
   const portalUrl = process.env.YAZHI_PORTAL_URL?.replace(/\/+$/, "");
@@ -43,8 +44,8 @@ export async function GET() {
     });
   } catch {
     return NextResponse.json({
-      status: "ok",
-      mode: "local-preview",
+      status: "degraded",
+      mode: "unreachable",
       portalConnected: false,
       grpcConfigured: Boolean(grpcTarget),
       timestamp: new Date().toISOString(),

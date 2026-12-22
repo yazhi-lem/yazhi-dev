@@ -36,7 +36,6 @@ const L = {
   allWorkspaces: { ta: "எல்லாப் பணியிடங்களும்", en: "All workspaces", te: "అన్ని వర్క్‌స్పేస్‌లు" },
   apps: { ta: "பணியிடங்கள்", en: "Workspaces", te: "వర్క్‌స్పేస్‌లు" },
   sample: { ta: "மாதிரித் தரவு", en: "Sample data", te: "నమూనా డేటా" },
-  india: { ta: "தரவு இந்தியாவிலேயே இருக்கும்", en: "Data stays in India", te: "డేటా భారత్‌లోనే ఉంటుంది" },
   cited: { ta: "ஒவ்வொரு பதிலும் மூலத்துடன், அல்லது “தெரியவில்லை”", en: "Every answer cited, or it says it doesn't know", te: "ప్రతి సమాధానానికి మూలం, లేదా “తెలియదు”" },
   draft: { ta: "தமிழ், தெலுங்கு: தாய்மொழியாளர் மதிப்பாய்வுக்குக் காத்திருக்கும் வரைவு", en: "Tamil and Telugu are drafts awaiting native review", te: "తమిళం, తెలుగు: స్థానిక సమీక్ష కోసం వేచి ఉన్న ముసాయిదాలు" },
   device: { ta: "சாதனத்திலேயே", en: "On device", te: "పరికరంలోనే" },
@@ -195,7 +194,7 @@ export function WorkspaceShell({
         </>
       }
       mainRef={page}
-      footer={<>{t(L.sample)} · {t(L.india)} · {t(L.cited)} · {t(L.draft)}</>}
+      footer={<>{t(L.sample)} · {t(L.cited)} · {t(L.draft)}</>}
       aside={
         layout.aside.length > 0 ? (
           <>
