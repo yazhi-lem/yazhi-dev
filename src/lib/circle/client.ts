@@ -177,7 +177,7 @@ function getClients(): Clients {
     defaults: true,
   });
   const loaded: unknown = grpc.loadPackageDefinition(definition);
-  const yazhi = packageNode(loaded, "yazhi");
+  const yazhi = packageNode(packageNode(loaded, "root").yazhi, "yazhi");
   const circle = packageNode(yazhi.circle, "yazhi.circle");
   const v1 = packageNode(circle.v1, "yazhi.circle.v1");
   const creds = USE_TLS ? grpc.credentials.createSsl() : grpc.credentials.createInsecure();
