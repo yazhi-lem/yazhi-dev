@@ -1,21 +1,25 @@
 "use client";
-/** Practice: a quick quiz with an explanation for every answer, a past paper
-    to write against, and one lesson at three depths. The result screen sends
+/** Practice: a quick quiz with an explanation for every answer, the questions
+    missed before when they fall due, a past paper to write against, one lesson
+    at three depths, and a Group IV score check. The result screen sends
     you back to the exact page you were weakest on. */
 import { useEffect, useId, useMemo, useState } from "react";
 import { CHAPTERS, CLASS_TOPICS, PAST, QUIZ, tierLabel, type Tier } from "../../samples";
+import { due, localDay } from "../../revision";
 import { chapterForCite } from "../data";
 import { useGuru } from "../GuruApp";
 import { Btn, Card, Chip, Field, List, Meter, Notice, Option, Row, Sec, Seg, SourceCard, Stat, Textarea, WORDS, many } from "../kit";
 import { Icon } from "@yazhi/workspace";
+import { ScoreCheck } from "./ScoreCheck";
 
-type Tab = "quiz" | "past" | "summary";
+type Tab = "quiz" | "past" | "summary" | "score";
 
 const P = {
   tabs: { ta: "பயிற்சி வகைகள்", en: "Kinds of practice" },
   quiz: { ta: "விரைவுத் தேர்வு", en: "Quick quiz" },
   past: { ta: "பழைய வினா", en: "Past paper" },
   summary: { ta: "சுருக்கம்", en: "Summary" },
+  score: { ta: "மதிப்பெண்", en: "Score check" },
   question: { ta: "கேள்வி", en: "Question" },
   correct: { ta: "சரி", en: "Right" },
   close: { ta: "அருகில்!", en: "Close!" },
@@ -41,13 +45,18 @@ const P = {
 };
 
 export function Practice({ topic }: { topic?: string }) {
-  const { t, tier, setTier, explain, go, record } = useGuru();
+  const { t, tier, setTier, explain, go, record, missed, markQuestion } = useGuru();
   const [tab, setTab] = useState<Tab>("quiz");
   const [focus, setFocus] = useState<string[] | null>(null);
+  // the due questions this round asks; fixed at the start, so answering one
+  // does not reshuffle the round
+  const [reviewing, setReviewing] = useState<string[] | null>(null);
+  const dueNow = due(missed, localDay(new Date())).filter((id) => QUIZ.some((q) => q.id === id));
   const items = useMemo(() => {
+    if (reviewing) return QUIZ.filter((q) => reviewing.includes(q.id));
     const pool = focus ? QUIZ.filter((q) => focus.includes(q.topic)) : QUIZ;
     return topic ? pool.filter((q) => q.topic === topic) : pool;
-  }, [topic, focus]);
+  }, [topic, focus, reviewing]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
@@ -77,6 +86,7 @@ export function Practice({ topic }: { topic?: string }) {
     if (picked === null || !current) return;
     const correct = picked === current.answer;
     setChecked(true);
+    markQuestion(current.id, correct);
     setAnswers((list) => [...list, { id: current.id, topic: current.topic, correct, cite: current.cite }]);
   };
 
@@ -100,6 +110,14 @@ export function Practice({ topic }: { topic?: string }) {
       return found ? [{ cite: a.cite, ...found }] : [];
     });
 
+  const topics = CLASS_TOPICS.filter((cls) => answers.some((a) => a.topic === cls.id));
+  const tabs: { value: Tab; label: string }[] = [
+    { value: "quiz", label: t(P.quiz) },
+    { value: "past", label: t(P.past) },
+    { value: "summary", label: t(P.summary) },
+    { value: "score", label: t(P.score) },
+  ];
+
   /* ----------------------------------------------------------- result */
   if (tab === "quiz" && done) {
     return (
@@ -108,11 +126,7 @@ export function Practice({ topic }: { topic?: string }) {
           label={t(P.tabs)}
           value={tab}
           onChange={setTab}
-          options={[
-            { value: "quiz", label: t(P.quiz) },
-            { value: "past", label: t(P.past) },
-            { value: "summary", label: t(P.summary) },
-          ]}
+          options={tabs}
         />
         <Card tone="tint" labelledBy="quiz-result">
           <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap" }}>
@@ -133,12 +147,20 @@ export function Practice({ topic }: { topic?: string }) {
             </div>
           </div>
           <div className="bub-pair">
-            <Btn onClick={() => setRound((r) => r + 1)}>{t(P.review)}</Btn>
+            <Btn
+              onClick={() => {
+                setReviewing(null);
+                setRound((r) => r + 1);
+              }}
+            >
+              {t(P.review)}
+            </Btn>
             <Btn
               tone="go"
               className="bub-pair__go"
               disabled={weakTopics.length === 0}
               onClick={() => {
+                setReviewing(null);
                 setFocus(weakTopics);
                 setRound((r) => r + 1);
               }}
@@ -146,16 +168,19 @@ export function Practice({ topic }: { topic?: string }) {
               {t(P.weak)}
             </Btn>
           </div>
+          {score < total && (
+            <p className="bub-foot">{t({ ta: "தவறிய கேள்விகள் இன்றும், பின் 1, 3, 7 நாட்களிலும் மீண்டும் வரும்.", en: "The ones you missed come back today, then after 1, 3 and 7 days." })}</p>
+          )}
         </Card>
 
         <Card labelledBy="quiz-topics">
           <Sec id="quiz-topics" icon="practice" kicker={t(P.byTopic)} title={t({ ta: "எங்கே மதிப்பெண்கள் போனது", en: "Where the marks went" })} />
           <div className="g-stack" style={{ gap: "1rem" }}>
-            {CLASS_TOPICS.map((cls) => {
+            {topics.map((cls) => {
               const mine = answers.filter((a) => a.topic === cls.id);
-              const attempted = mine.length || cls.attempted;
-              const correct = mine.length ? mine.filter((a) => a.correct).length : Math.round(cls.correct * cls.attempted);
-              const share = attempted ? correct / attempted : 0;
+              const attempted = mine.length;
+              const correct = mine.filter((a) => a.correct).length;
+              const share = correct / attempted;
               return (
                 <div key={cls.id}>
                   <p className="bub-row__meta" style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
@@ -207,12 +232,26 @@ export function Practice({ topic }: { topic?: string }) {
         label={t(P.tabs)}
         value={tab}
         onChange={setTab}
-        options={[
-          { value: "quiz", label: t(P.quiz) },
-          { value: "past", label: t(P.past) },
-          { value: "summary", label: t(P.summary) },
-        ]}
+        options={tabs}
       />
+
+      {tab === "quiz" && !reviewing && dueNow.length > 0 && index === 0 && !checked && (
+        <Notice icon="history" title={t({ ta: "இன்று மீண்டும் பார்க்க வேண்டியவை", en: "Due for another look today" })}>
+          {many(dueNow.length, t, WORDS.questions)} · {t({ ta: "முன்பு தவறியவை.", en: "ones you missed before." })}{" "}
+          <Btn
+            size="sm"
+            tone="go"
+            onClick={() => {
+              setReviewing(dueNow);
+              setRound((r) => r + 1);
+            }}
+          >
+            {t({ ta: "இப்போது பார்", en: "Go over them" })}
+          </Btn>
+        </Notice>
+      )}
+
+      {tab === "score" && <ScoreCheck />}
 
       {tab === "quiz" && current && (
         <Card labelledBy="quiz-q">

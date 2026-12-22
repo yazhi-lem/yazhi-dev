@@ -3,18 +3,21 @@
     what you asked last. Every row opens a real screen with the same state the
     rest of the app uses. */
 import { useState } from "react";
-import { CHAPTERS, NOTEBOOKS, SUGGESTIONS } from "../../samples";
+import { due, localDay } from "../../revision";
+import { CHAPTERS, NOTEBOOKS, QUIZ, SUGGESTIONS } from "../../samples";
 import { chaptersOf, notebookOf, pagesOf } from "../data";
 import { useGuru } from "../GuruApp";
-import { Btn, Card, Chip, Composer, Cover, Grid, List, Meter, Row, Sec, Tile, WORDS, many } from "../kit";
+import { Btn, Card, Chip, Composer, Cover, Grid, List, Meter, Notice, Row, Sec, Tile, WORDS, many } from "../kit";
 
 export function Home() {
-  const { t, go, progress, history, notebook } = useGuru();
+  const { t, go, progress, history, notebook, missed } = useGuru();
   const [q, setQ] = useState("");
 
   const inProgress = CHAPTERS.filter((c) => (progress[c.id] ?? 0) > 0 && (progress[c.id] ?? 0) < 1);
   const resume = (inProgress.length > 0 ? inProgress : CHAPTERS).slice(0, 2);
   const recent = history.filter((h) => h.kind !== "quiz").slice(-3).reverse();
+
+  const dueNow = due(missed, localDay(new Date())).filter((id) => QUIZ.some((q) => q.id === id)).length;
 
   const ask = () => {
     const text = q.trim();
@@ -56,6 +59,15 @@ export function Home() {
           </div>
         </div>
       </Card>
+
+      {dueNow > 0 && (
+        <Notice icon="history" title={t({ ta: "இன்று மீண்டும் பார்க்க வேண்டியவை", en: "Due for another look today" })}>
+          {many(dueNow, t, WORDS.questions)} · {t({ ta: "முன்பு தவறியவை.", en: "ones you missed before." })}{" "}
+          <Btn size="sm" tone="go" onClick={() => go("practice")}>
+            {t({ ta: "பயிற்சிக்குச் செல்", en: "Go to practice" })}
+          </Btn>
+        </Notice>
+      )}
 
       <Card labelledBy="home-continue">
         <Sec

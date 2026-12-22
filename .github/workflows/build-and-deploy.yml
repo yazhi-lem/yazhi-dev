@@ -59,6 +59,8 @@ jobs:
           npm run api-kernel:test   # route contracts, transport limits, OpenAPI
           npm run test:bubble       # bubble locale catalogue parity
           npm run test:guru-demo    # Guru demo answers only from its corpus
+          npm run test:guru-study   # Guru revision list and Group IV marks
+          npm run test:nyaya        # Nyaya cheque dates, notice draft, legal-aid check
           npm run test:console      # console routes, cookies, session and shell (90 tests)
           npm run test:chat-bridge  # /v1/chat/completions SSE bridge: framing, errors, cut-off
           npm run test:agent-tools  # MCP agent-tool client: framing, timeouts, hostile input

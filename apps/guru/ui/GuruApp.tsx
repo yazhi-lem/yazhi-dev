@@ -14,6 +14,7 @@ import { useStored } from "@yazhi/workspace";
 import type { Bi, LinkLike, WsLang } from "@yazhi/workspace/types";
 import { GURU_META, type GuruView } from "../meta";
 import { WORKSPACES } from "../../meta";
+import { localDay, mark, type Missed } from "../revision";
 import type { Tier } from "../samples";
 import { pick, ShellFrame } from "@yazhi/workspace";
 import { firstGrapheme } from "@yazhi/bubble/text";
@@ -75,6 +76,9 @@ interface GuruCtx {
   markRead: (chapter: string, page: number, total: number) => void;
   history: GuruHistory[];
   record: (h: Omit<GuruHistory, "id" | "at">) => void;
+  /** quiz questions missed before, with the day each is due again */
+  missed: Missed[];
+  markQuestion: (id: string, correct: boolean) => void;
   uploads: GuruUpload[];
   addUpload: (u: Omit<GuruUpload, "id" | "at">) => void;
   removeUpload: (id: string) => void;
@@ -131,6 +135,8 @@ export function GuruApp({
   const [history, setHistory] = useStored<GuruHistory[]>("yazhi-guru-history", []);
   const [uploads, setUploads] = useStored<GuruUpload[]>("yazhi-guru-uploads", []);
 
+  const [missed, setMissed] = useStored<Missed[]>("yazhi-guru-missed", []);
+
   const safeLang: "ta" | "en" = lang === "en" ? "en" : "ta";
   const t = useCallback((b: Bi | string) => pick(b, safeLang), [safeLang]);
 
@@ -167,7 +173,13 @@ export function GuruApp({
     setHistory([]);
     setProgress({});
     setUploads([]);
-  }, [setHistory, setProgress, setUploads]);
+    setMissed([]);
+  }, [setHistory, setProgress, setUploads, setMissed]);
+
+  const markQuestion = useCallback(
+    (id: string, correct: boolean) => setMissed((list) => mark(list, id, correct, localDay(new Date()))),
+    [setMissed],
+  );
 
   const addUpload = useCallback(
     (u: Omit<GuruUpload, "id" | "at">) => {
@@ -214,12 +226,14 @@ export function GuruApp({
       markRead,
       history,
       record,
+      missed,
+      markQuestion,
       uploads,
       addUpload,
       removeUpload,
       clear,
     }),
-    [safeLang, t, setLang, view, href, go, notebook, setNotebook, tier, setTier, explain, setExplain, look, setLook, scale, setScale, progress, markRead, history, record, uploads, addUpload, removeUpload, clear],
+    [safeLang, t, setLang, view, href, go, notebook, setNotebook, tier, setTier, explain, setExplain, look, setLook, scale, setScale, progress, markRead, history, record, missed, markQuestion, uploads, addUpload, removeUpload, clear],
   );
 
   const current = byId.get(view) ?? GURU_META.views[0];
