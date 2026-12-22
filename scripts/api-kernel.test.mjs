@@ -507,7 +507,7 @@ test("GET /api/agents never leaks a system prompt", async () => {
     assert.equal(typeof agent.id, "string");
     assert.equal(typeof agent.name, "string");
     assert.equal(typeof agent.hasTa, "boolean");
-    assert.ok(["adhan", "gemini", "openai"].includes(agent.provider));
+    assert.equal(agent.provider, "adhan", `${agent.id} must not run on an outside model`);
     assert.equal("systemPrompt" in agent, false);
     assert.equal("greeting" in agent, false);
   }

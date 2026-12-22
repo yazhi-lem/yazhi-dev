@@ -46,7 +46,7 @@ const SERVICES: ServiceSpec[] = [
     accentClass: 'text-[var(--thinai-hue)]',
     badgeLabel: 'AVAI · REASON & CREATE',
     title: 'AVAI Service Specification',
-    desc: 'Avai powers multi-step reasoning, structured synthesis, and code generation on sovereign Indian compute clusters with zero external data egress.',
+    desc: 'Avai powers multi-step reasoning, structured synthesis, and code generation.',
     contextMeta: 'Context: 128k tokens · Transport: gRPC / HTTP · Cluster: Local GPU',
     models: [
       { id: 'avai-70b-instruct', role: 'Primary · Multi-step reasoning' },
@@ -96,7 +96,7 @@ const SERVICES: ServiceSpec[] = [
     accentClass: 'tone-gold-text',
     badgeLabel: 'NYAYA · LEGAL INFORMATION',
     title: 'NYAYA Service Specification',
-    desc: 'Nyaya indexes Indian statutory acts, DPDP compliance clauses, and civic procedures with verifiable citations and zero hallucinated precedents.',
+    desc: 'Nyaya indexes Indian statutory acts, DPDP compliance clauses, and civic procedures with citations.',
     contextMeta: 'Context: 128k tokens · Transport: gRPC / HTTP · Cluster: Local GPU',
     models: [
       { id: 'nyaya-lex-70b', role: 'Primary · Statutory citations' },
@@ -167,8 +167,8 @@ export function CatalogPage() {
           </p>
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-cell font-mono-label !text-[10px] text-[var(--text-secondary)] self-start sm:self-auto">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#4f9d6b]" aria-hidden="true" />
-          <span>4 SOVEREIGN SERVICES ONLINE</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" aria-hidden="true" />
+          <span>4 SERVICES · PREVIEW</span>
         </div>
       </section>
 
