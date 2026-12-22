@@ -1,5 +1,6 @@
 import type { Source } from "../shared/types";
 import type { Bi } from "@yazhi/workspace/types";
+import type { ChequeFacts } from "./cheque";
 
 /** Nyaya's demo fixtures. The sections named are real provisions of
     central Acts; the excerpts are bracketed placeholders for the text the
@@ -145,26 +146,18 @@ export const AGREEMENT = {
   ],
 };
 
-/* ---------------------------------------------- legal-aid eligibility */
-
-/** Categories from s.12 of the Legal Services Authorities Act, 1987,
-    in plain words. The income limit is set by each state; the loaded
-    notification supplies it. */
-export const ELIGIBILITY: Bi[] = [
-  { ta: "நீங்கள் பெண் அல்லது குழந்தையா?", en: "Are you a woman or a child?", te: "మీరు మహిళ లేదా పిల్లలా?" },
-  { ta: "உங்களுக்கு மாற்றுத்திறன் உள்ளதா?", en: "Do you have a disability?", te: "మీకు వైకల్యం ఉందా?" },
-  { ta: "நீங்கள் காவலில் உள்ளீர்களா (சிறை, காப்பகம் உட்பட)?", en: "Are you in custody (including a protective home)?", te: "మీరు కస్టడీలో ఉన్నారా (రక్షణ గృహంతో సహా)?" },
-  { ta: "நீங்கள் ஒரு தொழிற்சாலைத் தொழிலாளரா?", en: "Are you an industrial workman?", te: "మీరు పారిశ్రామిక కార్మికులా?" },
-  { ta: "பேரழிவு, மனிதக் கடத்தல் அல்லது கட்டாய உழைப்பால் பாதிக்கப்பட்டவரா?", en: "Are you a victim of a disaster, trafficking or forced labour?", te: "విపత్తు, అక్రమ రవాణా లేదా బలవంతపు పనికి బాధితులా?" },
-  { ta: "உங்கள் ஆண்டு வருமானம் மாநில வரம்புக்குக் கீழா? [வரம்பு ஏற்றிய அறிவிப்பிலிருந்து]", en: "Is your yearly income below the state's limit? [limit from the loaded notification]", te: "మీ వార్షిక ఆదాయం రాష్ట్ర పరిమితి కంటే తక్కువా? [పరిమితి లోడ్ చేసిన నోటిఫికేషన్ నుండి]" },
-];
-
 /* --------------------------------------------------------- the draft */
 
-export const SAMPLE_FACTS = `[Client C] lent ₹40,000 to [D] on 02-09-2026. [D] gave cheque no. [000000] dated 01-10-2026 for ₹40,000. The bank returned it unpaid on 12-10-2026 with the memo "funds insufficient". [Client C] received the bank's memo on 14-10-2026.`;
-
-export const SAMPLE_SUMMARY: Bi[] = [
-  { ta: "கடன்: ₹40,000, 02-09-2026.", en: "Loan: ₹40,000 on 02-09-2026.", te: "రుణం: ₹40,000, 02-09-2026." },
-  { ta: "காசோலை: ₹40,000, தேதி 01-10-2026; 12-10-2026 அன்று “போதிய நிதி இல்லை” எனத் திரும்பியது.", en: "Cheque: ₹40,000 dated 01-10-2026; returned 12-10-2026, “funds insufficient”.", te: "చెక్: ₹40,000, తేదీ 01-10-2026; 12-10-2026న “తగినంత నిధులు లేవు” అని తిరిగి వచ్చింది." },
-  { ta: "வங்கித் தகவல் பெற்றது: 14-10-2026 — அறிவிப்புக்கான 30 நாள் கணக்கு இங்கிருந்து (s.138).", en: "Bank memo received: 14-10-2026 — the 30 days for notice run from here (s.138).", te: "బ్యాంకు సమాచారం అందింది: 14-10-2026 — నోటీసుకు 30 రోజులు ఇక్కడి నుండి (s.138)." },
-];
+/** Synthetic facts, so a clinic can see a finished notice before typing. */
+export const SAMPLE_CHEQUE: ChequeFacts = {
+  payee: "[Sample] Client C",
+  drawer: "[Sample] D",
+  address: "[Sample] 1 Example Street, Madurai",
+  chequeNo: "000000",
+  chequeDate: "2026-10-01",
+  amount: "40000",
+  reason: "Funds insufficient",
+  returned: "2026-10-12",
+  memoReceived: "2026-10-14",
+  debt: "Loan of ₹40,000 given on 02-09-2026",
+};

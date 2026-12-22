@@ -44,6 +44,17 @@ export const NYAYA_META: WorkspaceMeta = {
       layout: { main: ["nyaya.explain"], aside: ["nyaya.disclaimer", "workflow"] },
     },
     {
+      id: "deadlines",
+      icon: "history",
+      label: { ta: "காலக்கெடு", en: "Cheque dates", te: "గడువులు" },
+      purpose: {
+        ta: "காசோலை திரும்பியதா? அறிவிப்புக்கும் புகாருக்கும் உள்ள கடைசி நாட்களைப் பாருங்கள். நீங்கள் இடும் தேதிகள் எங்கும் சேமிக்கப்படாது.",
+        en: "Cheque came back unpaid? See the last day for the notice and for the complaint. The dates you enter are stored nowhere.",
+        te: "చెక్ తిరిగి వచ్చిందా? నోటీసుకు, ఫిర్యాదుకు చివరి తేదీలు చూడండి. మీరు ఇచ్చే తేదీలు ఎక్కడా నిల్వ కావు.",
+      },
+      layout: { main: ["nyaya.deadlines"], aside: ["nyaya.lsa", "nyaya.disclaimer"] },
+    },
+    {
       id: "eligibility",
       icon: "shield",
       label: { ta: "இலவச சட்ட உதவி", en: "Legal-aid check", te: "ఉచిత న్యాయ సహాయం" },
@@ -57,11 +68,11 @@ export const NYAYA_META: WorkspaceMeta = {
     {
       id: "draft",
       icon: "pen",
-      label: { ta: "வரைவு", en: "Summary & draft", te: "ముసాయిదా" },
+      label: { ta: "வரைவு", en: "Notice draft", te: "ముసాయిదా" },
       purpose: {
-        ta: "வழக்கு உண்மைகளை ஒட்டுங்கள்: சுருக்கமும் அறிவிப்பு வரைவும் — “வழக்கறிஞர் மதிப்பாய்வுக்கான வரைவு”. திருத்தங்கள் பதிவாகும்.",
-        en: "Paste case facts: get a summary and a notice draft, marked “Draft, for advocate review”. Edits are logged.",
-        te: "కేసు వాస్తవాలను అతికించండి: సారాంశం మరియు నోటీసు ముసాయిదా — “న్యాయవాది సమీక్ష కోసం ముసాయిదా”.",
+        ta: "காசோலை விவரங்களை நிரப்புங்கள்: அறிவிப்பு வரைவு கிடைக்கும் — “வழக்கறிஞர் மதிப்பாய்வுக்கான வரைவு”. நிரப்பாதவை இடைவெளியாகவே தெரியும்.",
+        en: "Fill in the cheque details and get a notice draft, marked “Draft, for advocate review”. Anything you leave out shows as a gap.",
+        te: "చెక్ వివరాలు నింపండి: నోటీసు ముసాయిదా వస్తుంది — “న్యాయవాది సమీక్ష కోసం ముసాయిదా”. నింపనివి ఖాళీలుగా కనిపిస్తాయి.",
       },
       layout: { main: ["nyaya.draft"], aside: ["audit", "about"] },
     },
@@ -98,10 +109,10 @@ export const NYAYA_META: WorkspaceMeta = {
       id: "clerk",
       title: { ta: "எழுத்தரின் வரைவு", en: "Clerk's draft", te: "గుమాస్తా ముసాయిదా" },
       who: { ta: "வழக்கறிஞரின் எழுத்தர்", en: "Advocate's clerk", te: "న్యాయవాది గుమాస్తా" },
-      summary: { ta: "உண்மைகளிலிருந்து சுருக்கமும் அறிவிப்பு வரைவும், வழக்கறிஞர் திருத்துவதற்கு.", en: "From facts to a summary and a notice draft the advocate edits.", te: "వాస్తవాల నుండి సారాంశం, న్యాయవాది సవరించే నోటీసు ముసాయిదా." },
+      summary: { ta: "காசோலை விவரங்களிலிருந்து அறிவிப்பு வரைவு, வழக்கறிஞர் திருத்துவதற்கு.", en: "From the cheque details to a notice draft the advocate edits.", te: "చెక్ వివరాల నుండి న్యాయవాది సవరించే నోటీసు ముసాయిదా." },
       steps: [
-        { id: "facts", view: "draft", title: { ta: "உண்மைகளை ஒட்டுங்கள்", en: "Paste the case facts", te: "కేసు వాస్తవాలను అతికించండి" }, hint: { ta: "மாதிரி உண்மைகள் முன்பே உள்ளன.", en: "Sample facts are filled in.", te: "నమూనా వాస్తవాలు ముందే ఉన్నాయి." } },
-        { id: "generate", view: "draft", title: { ta: "சுருக்கமும் வரைவும் உருவாக்குங்கள்", en: "Make the summary and draft", te: "సారాంశం, ముసాయిదా రూపొందించండి" }, hint: { ta: "“வழக்கறிஞர் மதிப்பாய்வுக்கான வரைவு” என்று குறிக்கப்படும்.", en: "Marked “Draft, for advocate review”.", te: "“న్యాయవాది సమీక్ష కోసం ముసాయిదా” అని గుర్తించబడుతుంది." } },
+        { id: "facts", view: "draft", title: { ta: "விவரங்களை நிரப்புங்கள்", en: "Fill in the cheque details", te: "చెక్ వివరాలు నింపండి" }, hint: { ta: "மாதிரியைப் பார்க்க “மாதிரியை நிரப்பு” என்பதை அழுத்துங்கள்.", en: "Press “Fill with a sample” to see one.", te: "నమూనా చూడటానికి “నమూనా నింపు” నొక్కండి." } },
+        { id: "generate", view: "draft", title: { ta: "வரைவைச் சரிபாருங்கள்", en: "Check the draft", te: "ముసాయిదా తనిఖీ చేయండి" }, hint: { ta: "“வழக்கறிஞர் மதிப்பாய்வுக்கான வரைவு” என்று குறிக்கப்படும்.", en: "Marked “Draft, for advocate review”.", te: "“న్యాయవాది సమీక్ష కోసం ముసాయిదా” అని గుర్తించబడుతుంది." } },
         { id: "download", view: "draft", title: { ta: "வரைவைப் பதிவிறக்குங்கள் (.doc)", en: "Download the draft (.doc)", te: "ముసాయిదా డౌన్‌లోడ్ (.doc)" }, hint: { ta: "பதிவிறக்கம் தணிக்கைப் பதிவில் சேரும்.", en: "The download is logged.", te: "డౌన్‌లోడ్ లాగ్ అవుతుంది." }, gate: true },
       ],
     },

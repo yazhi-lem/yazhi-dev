@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { AskModeNote, failureText, useLiveAsk } from "../shared/live-ask";
-import { AGREEMENT, ASK_CHIPS, ELIGIBILITY, SAMPLE_FACTS, SAMPLE_SUMMARY, SECTIONS, findLegal } from "./samples";
+import { Deadlines, Draft, Eligibility, HelplineNote, LegalAid } from "./clinic";
+import { AGREEMENT, ASK_CHIPS, SECTIONS, findLegal } from "./samples";
 
 const useSection = () => useShared<string | null>("nyaya.section", null);
 
@@ -93,6 +94,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
                     <p className="mt-2 text-[11px] bub-muted">
                       {t({ ta: "இது சட்டத் தகவல், ஆலோசனை அல்ல.", en: "This is legal information, not advice.", te: "ఇది చట్ట సమాచారం, సలహా కాదు." })}
                     </p>
+                    <HelplineNote ctx={ctx} />
                   </>
                 )
               ) : turn.result?.kind === "answer" ? (
@@ -184,31 +186,6 @@ function Citation({ ctx }: { ctx: ModuleContext }) {
       ) : (
         <p className="text-sm bub-muted">{t({ ta: "பதிலில் உள்ள பிரிவுச் சுட்டியை அழுத்துங்கள்.", en: "Press a section chip in an answer.", te: "సమాధానంలోని సెక్షన్ చిప్ నొక్కండి." })}</p>
       )}
-    </Panel>
-  );
-}
-
-function LegalAid({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
-  return (
-    <Panel eyebrow={t({ ta: "உதவி பெற", en: "Get help", te: "సహాయం పొందండి" })} title={t({ ta: "சட்டப் பணிகள் ஆணைக் குழு", en: "Legal Services Authority", te: "న్యాయ సేవల ప్రాధికార సంస్థ" })}>
-      <ul className="space-y-2 text-sm">
-        <li className="rounded-lg border bub-edge bub-bg-1 p-3">
-          <p className="bub-ink">{t({ ta: "தமிழ்நாடு மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Tamil Nadu State Legal Services Authority", te: "తమిళనాడు రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
-          <p className="text-xs bub-muted">{t({ ta: "[ஏற்றப்பட்ட TN பட்டியலிலிருந்து தொடர்பு]", en: "[Contact from the loaded TN list]", te: "[లోడ్ చేసిన TN జాబితా నుండి సంప్రదింపు]" })}</p>
-        </li>
-        <li className="rounded-lg border bub-edge bub-bg-1 p-3">
-          <p className="bub-ink">{t({ ta: "தெலங்கானா மாநில சட்டப் பணிகள் ஆணைக் குழு", en: "Telangana State Legal Services Authority", te: "తెలంగాణ రాష్ట్ర న్యాయ సేవల ప్రాధికార సంస్థ" })}</p>
-          <p className="text-xs bub-muted">{t({ ta: "[ஏற்றப்பட்ட தெலங்கானா பட்டியலிலிருந்து தொடர்பு]", en: "[Contact from the loaded Telangana list]", te: "[లోడ్ చేసిన తెలంగాణ జాబితా నుండి సంప్రదింపు]" })}</p>
-        </li>
-        <li className="rounded-lg border bub-edge bub-bg-1 p-3">
-          <p className="bub-ink">NALSA</p>
-          <p className="text-xs bub-muted">
-            {t({ ta: "தேசிய உதவி எண்", en: "National helpline", te: "జాతీయ హెల్ప్‌లైన్" })}: <span className="font-mono bub-ink">15100</span>
-          </p>
-        </li>
-      </ul>
-      <p className="mt-3 text-[11px] bub-muted">{t({ ta: "உங்கள் வழக்குக்கு ஆலோசனை வேண்டுமானால் — ஒரு வழக்கறிஞர்.", en: "For advice on your own case — a lawyer.", te: "మీ కేసుపై సలహా కోసం — న్యాయవాది." })}</p>
     </Panel>
   );
 }
@@ -360,142 +337,6 @@ function Explain({ ctx }: { ctx: ModuleContext }) {
   );
 }
 
-/* --------------------------------------------------- eligibility */
-
-/** Answers live in this component's state only — not in any store, not in
-    the audit log. A reload forgets them (PRD N3). */
-function Eligibility({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
-  const [answers, setAnswers] = useState<(boolean | undefined)[]>(ELIGIBILITY.map(() => undefined));
-  const done = answers.every((x) => x !== undefined);
-  const any = answers.some((x) => x === true);
-  return (
-    <Panel accentEdge eyebrow={t({ ta: "இலவச சட்ட உதவி", en: "Free legal aid", te: "ఉచిత న్యాయ సహాయం" })} title={t({ ta: "தகுதி இருக்கலாமா?", en: "May I qualify?", te: "నేను అర్హుడినా?" })} actions={<Pill tone="ok" title={t({ ta: "எங்கும் சேமிக்கப்படவில்லை", en: "Nothing is stored", te: "ఎక్కడా నిల్వ చేయబడదు" })}>{t({ ta: "எங்கும் சேமிக்கப்படவில்லை", en: "stored nowhere", te: "ఎక్కడా నిల్వ లేదు" })}</Pill>}>
-      <ol className="space-y-3">
-        {ELIGIBILITY.map((q, i) => (
-          <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bub-edge p-3 text-sm">
-            <span className="min-w-0 flex-1 bub-ink">
-              {i + 1}. {t(q)}
-            </span>
-            <span className="flex gap-1.5" role="radiogroup" aria-label={t(q)}>
-              {[true, false].map((v) => (
-                <button
-                  key={String(v)}
-                  type="button"
-                  role="radio"
-                  aria-checked={answers[i] === v}
-                  onClick={() => setAnswers((a) => a.map((x, j) => (j === i ? v : x)))}
-                  className={`min-h-10 min-w-14 rounded-full border px-3 text-xs ${answers[i] === v ? "bub-edge-accent bub-bg-accent font-semibold bub-on-accent" : "bub-edge bub-muted bub-hover-ink"}`}
-                >
-                  {v ? t({ ta: "ஆம்", en: "Yes", te: "అవును" }) : t({ ta: "இல்லை", en: "No", te: "కాదు" })}
-                </button>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {done && (
-        <div className={`mt-4 rounded-xl border p-3 text-sm ${any ? "bub-edge-accent bub-bg-accent-soft" : "bub-edge"}`}>
-          <p className="font-semibold bub-ink">
-            {any
-              ? t({ ta: "இலவச சட்ட உதவிக்கு நீங்கள் தகுதி பெறலாம்.", en: "You may be eligible for free legal aid.", te: "మీరు ఉచిత న్యాయ సహాయానికి అర్హులు కావచ్చు." })
-              : t({ ta: "இந்தக் கேள்விகளின்படி தெளிவில்லை — ஆனாலும் கேட்கலாம்.", en: "Not clear from these questions — you can still ask.", te: "ఈ ప్రశ్నల ప్రకారం స్పష్టంగా లేదు — అయినా అడగవచ్చు." })}
-          </p>
-          <p className="mt-1 bub-muted">
-            {t({ ta: "சட்டப் பணிகள் ஆணைக் குழுச் சட்டம், 1987, பிரிவு 12. உங்கள் மாவட்ட சட்டப் பணிகள் ஆணைக் குழுவே முடிவு செய்யும்.", en: "Legal Services Authorities Act, 1987, s.12. Your District Legal Services Authority decides.", te: "న్యాయ సేవల ప్రాధికార సంస్థల చట్టం, 1987, సెక్షన్ 12. మీ జిల్లా సంస్థ నిర్ణయిస్తుంది." })}
-          </p>
-          <button type="button" onClick={() => setAnswers(ELIGIBILITY.map(() => undefined))} className="mt-2 min-h-9 text-xs bub-muted bub-hover-ink">
-            {t({ ta: "பதில்களை அழி", en: "Clear my answers", te: "సమాధానాలు తొలగించు" })}
-          </button>
-        </div>
-      )}
-    </Panel>
-  );
-}
-
-/* ------------------------------------------------------- the draft */
-
-function Draft({ ctx }: { ctx: ModuleContext }) {
-  const { t } = ctx;
-  const [facts, setFacts] = useState(SAMPLE_FACTS);
-  const [made, setMade] = useState(false);
-  const sample = facts.trim() === SAMPLE_FACTS;
-  const notice = `DRAFT, FOR ADVOCATE REVIEW — not legal advice, not for filing as is.
-
-To: [D]
-[Address]
-
-Subject: Notice of dishonour of cheque no. [000000] dated 01-10-2026 for ₹40,000
-
-Under instructions from my client [Client C], I give you notice that the above cheque, drawn by you in favour of my client, was returned unpaid by the bank on 12-10-2026 with the memo "funds insufficient", of which my client was informed on 14-10-2026.
-
-You are called upon to pay the said amount of ₹40,000 within 15 days of receipt of this notice.
-
-[Advocate's name, enrolment no., date]
-
-Facts as given:
-${facts}`;
-  return (
-    <Panel accentEdge eyebrow={t({ ta: "சுருக்கமும் வரைவும்", en: "Summary and draft", te: "సారాంశం, ముసాయిదా" })} title={t({ ta: "காசோலை திரும்புதல் — அறிவிப்பு", en: "Cheque dishonour — notice", te: "చెక్ బౌన్స్ — నోటీసు" })} actions={<Pill tone="warn">{t({ ta: "வரைவு · வழக்கறிஞர் மதிப்பாய்வு", en: "draft · advocate review", te: "ముసాయిదా · న్యాయవాది సమీక్ష" })}</Pill>}>
-      <label className="block text-xs bub-muted">
-        {t({ ta: "வழக்கு உண்மைகள்", en: "Case facts", te: "కేసు వాస్తవాలు" })}
-        <textarea
-          value={facts}
-          onChange={(e) => {
-            setFacts(e.target.value);
-            setMade(false);
-          }}
-          rows={5}
-          className="mt-1 w-full rounded-lg border bub-edge bub-bg p-3 font-mono text-xs bub-ink bub-focus-edge-accent focus:outline-none"
-        />
-      </label>
-      <button
-        type="button"
-        onClick={() => {
-          setMade(true);
-          ctx.log("Made case summary and notice draft (for advocate review)", ["Negotiable Instruments Act, 1881 s.138"]);
-        }}
-        className="mt-3 min-h-11 rounded-full bub-bg-accent px-5 text-sm font-semibold bub-on-accent bub-hover-bg-accent"
-      >
-        {t({ ta: "சுருக்கமும் வரைவும் உருவாக்கு", en: "Make summary and draft", te: "సారాంశం, ముసాయిదా రూపొందించు" })}
-      </button>
-      {made && (
-        <div className="mt-4 space-y-4">
-          <section>
-            <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "சுருக்கம்", en: "Summary", te: "సారాంశం" })}</h4>
-            {sample ? (
-              <ul className="space-y-1 text-sm bub-ink">
-                {SAMPLE_SUMMARY.map((s, i) => (
-                  <li key={i}>· {t(s)}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm bub-muted">{t({ ta: "புதிய உண்மைகளைச் சுருக்க yazhi-api வழியாக நியாயா முகவர் இணைக்கப்பட வேண்டும்.", en: "Summarising new facts needs the Nyaya agent connected through yazhi-api.", te: "కొత్త వాస్తవాల సారాంశానికి yazhi-api ద్వారా న్యాయ ఏజెంట్ అవసరం." })}</p>
-            )}
-          </section>
-          <section>
-            <h4 className="mb-2 text-[11px] font-semibold bub-muted">{t({ ta: "அறிவிப்பு வரைவு", en: "Notice draft", te: "నోటీసు ముసాయిదా" })}</h4>
-            <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border bub-edge bub-bg-1 p-3 text-xs bub-ink" data-lenis-prevent>
-              {notice}
-            </pre>
-          </section>
-          <button
-            type="button"
-            onClick={() => {
-              const html = `<html><head><meta charset="utf-8"><title>Draft notice</title></head><body><pre style="font-family:serif;white-space:pre-wrap">${notice.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre></body></html>`;
-              download("draft-notice-for-advocate-review.doc", "application/msword", html);
-              ctx.log("Downloaded notice draft (.doc) for advocate review");
-            }}
-            className="min-h-11 rounded-full border bub-edge-accent px-5 text-sm bub-accent hover:bub-bg-accent-soft"
-          >
-            {t({ ta: "வரைவைப் பதிவிறக்கு (.doc)", en: "Download draft (.doc)", te: "ముసాయిదా డౌన్‌లోడ్ (.doc)" })}
-          </button>
-        </div>
-      )}
-    </Panel>
-  );
-}
-
 function LegalNotice({ ctx }: { ctx: ModuleContext }) {
   return <Disclaimer lang={ctx.lang} />;
 }
@@ -505,7 +346,8 @@ export const NYAYA_MODULES: Record<string, ModuleDef> = {
   "nyaya.citation": { id: "nyaya.citation", title: { ta: "மேற்கோள் பலகை", en: "Citation panel", te: "ఉల్లేఖన ప్యానెల్" }, about: { ta: "திறந்த பிரிவு", en: "The section a chip opened", te: "తెరిచిన సెక్షన్" }, component: Citation },
   "nyaya.lsa": { id: "nyaya.lsa", title: { ta: "சட்ட உதவித் தொடர்பு", en: "Legal-aid contacts", te: "న్యాయ సహాయ సంప్రదింపులు" }, about: { ta: "TN, தெலங்கானா, NALSA", en: "TN, Telangana and NALSA", te: "TN, తెలంగాణ, NALSA" }, component: LegalAid },
   "nyaya.explain": { id: "nyaya.explain", title: { ta: "ஆவண விளக்கம்", en: "Document explainer", te: "పత్రం వివరణ" }, about: { ta: "தொகை, தேதி, கவனப் பிரிவுகள்", en: "Money, dates and flagged clauses", te: "మొత్తాలు, తేదీలు, నిబంధనలు" }, component: Explain },
+  "nyaya.deadlines": { id: "nyaya.deadlines", title: { ta: "காசோலைக் காலக்கெடு", en: "Cheque-bounce dates", te: "చెక్ బౌన్స్ గడువులు" }, about: { ta: "அறிவிப்பு, புகார் நாட்கள்", en: "Notice and complaint dates", te: "నోటీసు, ఫిర్యాదు తేదీలు" }, component: Deadlines },
   "nyaya.eligibility": { id: "nyaya.eligibility", title: { ta: "தகுதிச் சோதனை", en: "Eligibility check", te: "అర్హత పరీక్ష" }, about: { ta: "எங்கும் சேமிக்கப்படாது", en: "Stored nowhere", te: "ఎక్కడా నిల్వ కాదు" }, component: Eligibility },
-  "nyaya.draft": { id: "nyaya.draft", title: { ta: "சுருக்கமும் வரைவும்", en: "Summary and draft", te: "సారాంశం, ముసాయిదా" }, about: { ta: "வழக்கறிஞர் மதிப்பாய்வுக்கு", en: "For advocate review, as .doc", te: "న్యాయవాది సమీక్ష కోసం" }, component: Draft },
+  "nyaya.draft": { id: "nyaya.draft", title: { ta: "அறிவிப்பு வரைவு", en: "Notice draft", te: "నోటీసు ముసాయిదా" }, about: { ta: "வழக்கறிஞர் மதிப்பாய்வுக்கு", en: "For advocate review, as .doc", te: "న్యాయవాది సమీక్ష కోసం" }, component: Draft },
   "nyaya.disclaimer": { id: "nyaya.disclaimer", title: { ta: "சட்ட அறிவிப்பு", en: "Legal notice", te: "చట్ట నోటీసు" }, about: { ta: "தகவல், ஆலோசனை அல்ல", en: "Information, not advice", te: "సమాచారం, సలహా కాదు" }, component: LegalNotice },
 };
