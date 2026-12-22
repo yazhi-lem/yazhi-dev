@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
-import { sameOrigin } from "@/lib/circle/session";
+import { bridgeAgentFor, CIRCLE_AGENT_IDS } from "@/lib/chat/bridge";
+import { sameOrigin, sessionAccessToken } from "@/lib/circle/session";
 import type { ChatRequest } from "@/lib/chat/types";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 
@@ -74,7 +75,19 @@ export async function POST(req: NextRequest) {
   const localeCookie = req.cookies.get(LOCALE_COOKIE)?.value;
   const language = localeCookie ? readLocaleFromCookies(localeCookie) : undefined;
 
-  const stream = await streamFromBackend({ agent, messages: safeMessages, language });
+  // Guru and Nyaya run as the signed-in person over Circle; their session is
+  // read only for them, so no other agent's call ever carries it.
+  const apiAgent = agent.provider === "adhan" ? bridgeAgentFor(agent.id) : undefined;
+  let sessionToken: string | null = null;
+  if (apiAgent && CIRCLE_AGENT_IDS.has(apiAgent)) {
+    try {
+      sessionToken = await sessionAccessToken();
+    } catch {
+      return NextResponse.json({ error: "Circle is unreachable right now — try again shortly." }, { status: 502 });
+    }
+  }
+
+  const stream = await streamFromBackend({ agent, messages: safeMessages, language, sessionToken });
 
   return new Response(stream, {
     headers: {

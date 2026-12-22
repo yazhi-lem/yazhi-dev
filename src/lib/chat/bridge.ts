@@ -21,7 +21,7 @@ export const BRIDGE_AGENT_IDS: Readonly<Record<string, string>> = Object.freeze(
   pulavar: "avai",
   nyaya: "nyaya",
   kural: "kural",
-  guru: "vaathi",
+  guru: "guru",
   annachi: "annachi",
 });
 
@@ -31,6 +31,36 @@ export function bridgeAgentFor(agentId: string): string | undefined {
   return Object.prototype.hasOwnProperty.call(BRIDGE_AGENT_IDS, agentId)
     ? BRIDGE_AGENT_IDS[agentId]
     : undefined;
+}
+
+/** yazhi-api agents that run as the signed-in person, under the `yazhi-dev`
+    Circle app's agent list — never under the shared server key. yazhi-api
+    enables exactly these on that app (`circle/accounts/bootstrap.py`), so
+    the two lists move together. */
+export const CIRCLE_AGENT_IDS: ReadonlySet<string> = new Set(["guru", "nyaya"]);
+
+export const SIGN_IN_REQUIRED_MESSAGE =
+  "Sign in to Yazhi Circle to ask this agent — answers run on your own account.";
+
+/** Which bearer a Bridge call carries, or why there is none.
+
+    A Circle agent takes the person's session token and nothing else: falling
+    back to the shared key would run the question as the site, not the
+    person, and skip the app's agent list. Every other agent keeps the
+    server key. */
+export function bridgeCredential({
+  agentId,
+  sessionToken,
+  serviceKey,
+}: {
+  agentId?: string;
+  sessionToken?: string | null;
+  serviceKey?: string;
+}): { bearer?: string } | { signInRequired: true } {
+  if (agentId && CIRCLE_AGENT_IDS.has(agentId)) {
+    return sessionToken ? { bearer: sessionToken } : { signInRequired: true };
+  }
+  return serviceKey ? { bearer: serviceKey } : {};
 }
 
 export type BridgeEvent =

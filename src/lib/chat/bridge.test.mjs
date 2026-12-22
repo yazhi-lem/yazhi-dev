@@ -4,6 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   BRIDGE_AGENT_IDS,
+  CIRCLE_AGENT_IDS,
+  bridgeCredential,
   CUT_OFF_MESSAGE,
   bridgeAgentFor,
   createSseDecoder,
@@ -29,7 +31,7 @@ function decodeAll(parts) {
 test("the MVP agents map to yazhi-api agent ids", () => {
   assert.equal(bridgeAgentFor("kural"), "kural");
   assert.equal(bridgeAgentFor("nyaya"), "nyaya");
-  assert.equal(bridgeAgentFor("guru"), "vaathi");
+  assert.equal(bridgeAgentFor("guru"), "guru");
   assert.equal(bridgeAgentFor("pulavar"), "avai");
   assert.equal(bridgeAgentFor("annachi"), "annachi");
 });
@@ -106,4 +108,21 @@ test("the edge's JSON error body becomes a readable sentence", () => {
   );
   assert.equal(describeUpstreamError(502, "Bad Gateway"), "yazhi-api answered 502: Bad Gateway");
   assert.equal(describeUpstreamError(503, ""), "yazhi-api answered 503");
+});
+
+test("a Circle agent takes the person's session and never the shared key", () => {
+  assert.deepEqual(bridgeCredential({ agentId: "guru", sessionToken: "jwt", serviceKey: "k" }), { bearer: "jwt" });
+  assert.deepEqual(bridgeCredential({ agentId: "nyaya", sessionToken: null, serviceKey: "k" }), {
+    signInRequired: true,
+  });
+});
+
+test("every other agent keeps the server key", () => {
+  assert.deepEqual(bridgeCredential({ agentId: "kural", sessionToken: "jwt", serviceKey: "k" }), { bearer: "k" });
+  assert.deepEqual(bridgeCredential({ agentId: undefined, serviceKey: "k" }), { bearer: "k" });
+  assert.deepEqual(bridgeCredential({ agentId: "kural" }), {});
+});
+
+test("the Circle agents are exactly the ones yazhi-api enables on the yazhi-dev app", () => {
+  assert.deepEqual([...CIRCLE_AGENT_IDS].sort(), ["guru", "nyaya"]);
 });

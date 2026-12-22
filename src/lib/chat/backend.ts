@@ -5,7 +5,9 @@
     Bridge edge, OpenAI-compatible Chat Completions):
       POST {YAZHI_API_URL}{YAZHI_CHAT_PATH}
       body: { model, messages, stream: true, metadata?: { agent }, user? }
-      headers: Authorization: Bearer {YAZHI_API_KEY}   (app-scoped key, agent:run)
+      headers: Authorization: Bearer {credential}     (see bridgeCredential:
+               the person's Circle session for Guru and Nyaya, the
+               app-scoped YAZHI_API_KEY for the rest)
                x-yazhi-language: ta | en | hi           (only when the user chose one)
       response: SSE — text deltas, a `yazhi` object naming the answering agent
                 on the first chunk, `event: error` on failure, `data: [DONE]`
@@ -16,7 +18,14 @@
     in ./bridge.ts, which is tested without a server. */
 
 import type { Agent, ChatChunk } from "./types";
-import { bridgeAgentFor, createSseDecoder, describeUpstreamError, type BridgeEvent } from "./bridge";
+import {
+  SIGN_IN_REQUIRED_MESSAGE,
+  bridgeAgentFor,
+  bridgeCredential,
+  createSseDecoder,
+  describeUpstreamError,
+  type BridgeEvent,
+} from "./bridge";
 
 const YAZHI_API_URL = process.env.YAZHI_API_URL;
 const YAZHI_API_KEY = process.env.YAZHI_API_KEY;
@@ -54,10 +63,13 @@ export async function streamFromBackend({
   agent,
   messages,
   language,
+  sessionToken,
 }: {
   agent: Agent;
   messages: Turn[];
   language?: string;
+  /** The person's Circle access token, when signed in. */
+  sessionToken?: string | null;
 }): Promise<ReadableStream<Uint8Array>> {
   return streamCompletion({
     model: agent.model,
@@ -65,6 +77,7 @@ export async function streamFromBackend({
     messages,
     agentId: agent.provider === "adhan" ? bridgeAgentFor(agent.id) : undefined,
     language,
+    sessionToken,
   });
 }
 
@@ -80,6 +93,7 @@ export async function streamCompletion({
   user,
   agentId,
   language,
+  sessionToken,
 }: {
   model: string;
   systemPrompt: string;
@@ -87,11 +101,18 @@ export async function streamCompletion({
   user?: string;
   agentId?: string;
   language?: string;
+  sessionToken?: string | null;
 }): Promise<ReadableStream<Uint8Array>> {
   if (!YAZHI_API_URL) {
     return errorStream(
       "Chat is not configured yet — set YAZHI_API_URL (and YAZHI_API_KEY) in your .env to connect the yazhi-api backend. See .env.example."
     );
+  }
+
+  const credential = bridgeCredential({ agentId, sessionToken, serviceKey: YAZHI_API_KEY });
+  if ("signInRequired" in credential) {
+    // No call at all: a Circle agent never runs on the shared key.
+    return errorStream(SIGN_IN_REQUIRED_MESSAGE);
   }
 
   let upstream: Response;
@@ -101,7 +122,7 @@ export async function streamCompletion({
       headers: {
         "Content-Type": "application/json",
         Accept: "text/event-stream",
-        ...(YAZHI_API_KEY ? { Authorization: `Bearer ${YAZHI_API_KEY}` } : {}),
+        ...(credential.bearer ? { Authorization: `Bearer ${credential.bearer}` } : {}),
         ...(language ? { "x-yazhi-language": language } : {}),
       },
       body: JSON.stringify({

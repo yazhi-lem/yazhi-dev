@@ -61,11 +61,26 @@ test("an Adhan agent is sent as metadata.agent with the chosen language", async 
   assert.deepEqual(out, [{ agent: "kural" }, { text: "சரி" }, { done: true }]);
 });
 
-test("guru reaches yazhi-api as vaathi; no language means no header", async () => {
+test("guru reaches yazhi-api as guru, as the person; no language means no header", async () => {
   answer(sse);
-  await lines(await streamFromBackend({ agent: { ...kural, id: "guru" }, messages: [] }));
-  assert.deepEqual(JSON.parse(calls[0].options.body).metadata, { agent: "vaathi" });
+  await lines(await streamFromBackend({ agent: { ...kural, id: "guru" }, messages: [], sessionToken: "person-jwt" }));
+  assert.deepEqual(JSON.parse(calls[0].options.body).metadata, { agent: "guru" });
+  assert.equal(calls[0].options.headers.Authorization, "Bearer person-jwt");
   assert.equal("x-yazhi-language" in calls[0].options.headers, false);
+});
+
+test("a Circle agent without a session is refused before any call", async () => {
+  answer(sse);
+  const out = await lines(await streamFromBackend({ agent: { ...kural, id: "nyaya" }, messages: [] }));
+  assert.equal(calls.length, 0, "yazhi-api must not be called on the shared key");
+  assert.equal(out.length, 1);
+  assert.match(out[0].error, /Sign in/);
+});
+
+test("a session is never forwarded for a non-Circle agent", async () => {
+  answer(sse);
+  await lines(await streamFromBackend({ agent: kural, messages: [], sessionToken: "person-jwt" }));
+  assert.equal(calls[0].options.headers.Authorization, "Bearer test-app-key");
 });
 
 test("a guest agent carries no yazhi-api agent id", async () => {

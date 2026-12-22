@@ -79,6 +79,32 @@ export async function currentAccount(): Promise<CircleAccount | null> {
   }
 }
 
+/** A live access token to act for the signed-in person, or null.
+
+    The access cookie expires with the token (`maxAge: expiresIn`), so its
+    presence is the cheap validity check: no extra round trip per chat turn.
+    When it has lapsed, the refresh token rotates both cookies. yazhi-api
+    still verifies whatever is sent. Must run in a Route Handler, because a
+    refresh rewrites cookies. */
+export async function sessionAccessToken(): Promise<string | null> {
+  const jar = await cookies();
+  const access = jar.get(ACCESS_COOKIE)?.value;
+  if (access) return access;
+  const refresh = jar.get(REFRESH_COOKIE)?.value;
+  if (!refresh) return null;
+  try {
+    const tokens = await refreshSession(refresh);
+    await writeSession(tokens);
+    return tokens.accessToken;
+  } catch (err) {
+    if (err instanceof CircleCallError && err.status === 401) {
+      await clearSession();
+      return null;
+    }
+    throw err;
+  }
+}
+
 /** Reject cross-site state-changing requests. SameSite=Lax already keeps
     our cookies off cross-site POSTs; this also stops a cross-site form
     from creating or signing in to an account in the victim's browser. */
