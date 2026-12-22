@@ -24,11 +24,8 @@ import { HairlineFigure } from "@/components/hairline/HairlineFigure";
 import type { HairlineFigureDef } from "@/components/hairline/types";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import yazh from "@/components/hairline/figures/yazh.js";
-import olai from "@/components/hairline/figures/olai.js";
-import tide from "@/components/hairline/figures/tide.js";
 import cairn from "@/components/hairline/figures/cairn.js";
 import grove from "@/components/hairline/figures/grove.js";
-import vilakku from "@/components/hairline/figures/vilakku.js";
 import paddy from "@/components/hairline/figures/paddy.js";
 import parai from "@/components/hairline/figures/parai.js";
 
@@ -39,17 +36,10 @@ const EMBLEM: Record<string, HairlineFigureDef> = {
   kural: cairn as HairlineFigureDef,
   guru: grove as HairlineFigureDef,
   annachi: parai as HairlineFigureDef,
-  "yazh-guide": yazh as HairlineFigureDef,
-  "sangam-scholar": olai as HairlineFigureDef,
-  "neythal-poet": tide as HairlineFigureDef,
-  "code-companion": cairn as HairlineFigureDef,
-  "adhan-architect": grove as HairlineFigureDef,
-  "research-assistant": vilakku as HairlineFigureDef,
 };
 
 const glyphOf = (a: Agent) => a.glyph ?? firstGrapheme(a.taName);
 const OWN = AGENTS.filter((a) => a.group === "yazhi");
-const GUESTS = AGENTS.filter((a) => a.group === "guest");
 const toItem = (a: Agent): MagneticItem => ({ id: a.id, label: a.name, ta: a.taName, accent: a.accent, glyph: glyphOf(a) });
 
 const THEME_KEY = "yazhi-chat-tinai";
@@ -239,7 +229,6 @@ function ChatRoom() {
   );
 
   const ownItems = useMemo(() => OWN.map(toItem), []);
-  const guestItems = useMemo(() => GUESTS.map(toItem), []);
   const t = useUiT();
 
   return (
@@ -289,8 +278,6 @@ function ChatRoom() {
         <nav aria-label={t("chat.agentsNav")} className="hidden shrink-0 flex-col items-center border-r pt-3 hair-lo md:flex md:w-[84px]">
           <RailLabel>{t("chat.railYazhi")}</RailLabel>
           <MagneticTray items={ownItems} tinai={tinai} activeId={agent.id} onSelect={chooseAgent} size={40} vertical label={t("chat.yazhiAgents")} />
-          <RailLabel>{t("chat.railGuests")}</RailLabel>
-          <MagneticTray items={guestItems} tinai={tinai} activeId={agent.id} onSelect={chooseAgent} size={40} vertical label={t("chat.guestAgents")} />
           <button
             type="button"
             onClick={newThread}
@@ -310,10 +297,6 @@ function ChatRoom() {
             <div className="flex items-end overflow-x-auto [scrollbar-width:none]" data-lenis-prevent>
               <div className="shrink-0">
                 <MagneticTray items={ownItems} tinai={tinai} activeId={agent.id} onSelect={chooseAgent} size={38} label={t("chat.yazhiAgents")} />
-              </div>
-              <span aria-hidden className="mb-8 h-8 w-px shrink-0 bg-[color:var(--env-edge)] opacity-40" />
-              <div className="shrink-0">
-                <MagneticTray items={guestItems} tinai={tinai} activeId={agent.id} onSelect={chooseAgent} size={38} label={t("chat.guestAgents")} />
               </div>
             </div>
           </nav>
@@ -476,14 +459,11 @@ function RailLabel({ children }: { children: ReactNode }) {
 function Persona({ agent }: { agent: Agent }) {
   const t = useUiT();
   const provider = PROVIDER_META[agent.provider];
-  const chips =
-    agent.group === "yazhi"
-      ? [
-          agent.home && t("chat.agentLivesIn", { home: agent.home }),
-          t("chat.agentApi", { provider: provider.label }),
-          agent.status && t("chat.agentPreview", { status: agent.status }),
-        ]
-      : [t("chat.agentGuest", { provider: provider.label }), t("chat.agentExternal")];
+  const chips = [
+    agent.home && t("chat.agentLivesIn", { home: agent.home }),
+    t("chat.agentApi", { provider: provider.label }),
+    agent.status && t("chat.agentPreview", { status: agent.status }),
+  ];
   return (
     <div className="mt-5 flex w-full max-w-xl flex-col items-center gap-3">
       <ul className="flex flex-wrap justify-center gap-1.5" aria-label={t("chat.agentAbout")}>

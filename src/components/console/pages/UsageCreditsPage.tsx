@@ -216,7 +216,7 @@ export function UsageCreditsPage() {
 
   const handleDownloadInvoice = (item: HistoryItem) => {
     const content = [
-      'YAZHI SOVEREIGN AI INFRASTRUCTURE — TAX INVOICE / STATEMENT',
+      'SAMPLE — NOT A TAX INVOICE. No payment was taken.',
       `Invoice No: ${item.invoiceNo}`,
       `Date: ${item.date}`,
       `Entity: ${billingEntity}`,
@@ -231,10 +231,10 @@ export function UsageCreditsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${item.invoiceNo}.txt`;
+    a.download = `SAMPLE-${item.invoiceNo}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Downloaded ${item.invoiceNo}.txt`);
+    showToast(`Downloaded SAMPLE-${item.invoiceNo}.txt`);
   };
 
   return (
