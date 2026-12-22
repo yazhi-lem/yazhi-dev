@@ -187,7 +187,7 @@ export function WorkspaceShell({
       railFoot={
         <>
           {home}
-          <span className="app-nav__item" aria-hidden>
+          <span className="app-nav__item app-rail__note" aria-hidden>
             <Icon name="shield" size={18} />
             <span>{t(manifest.runtime === "device" ? L.device : L.api)}</span>
           </span>
