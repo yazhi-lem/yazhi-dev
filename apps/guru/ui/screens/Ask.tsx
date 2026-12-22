@@ -28,6 +28,9 @@ import {
   TypingDots,
 } from "../kit";
 import { Icon } from "@yazhi/workspace";
+import { AskModeNote, failureText, useLiveAsk } from "../../../shared/live-ask";
+
+const LIVE_FAILED = { ta: "பதில் வரவில்லை", en: "No answer came back" };
 
 interface Turn {
   id: string;
@@ -35,6 +38,8 @@ interface Turn {
   pending: boolean;
   answer?: BankAnswer;
   near?: Cite;
+  /** A live answer from yazhi-api's Guru (signed in), streamed as it arrives. */
+  live?: { text: string; failed?: string; signIn?: boolean };
 }
 
 const P = {
@@ -73,6 +78,8 @@ const P = {
 
 export function Ask({ initial }: { initial?: string }) {
   const { t, lang, go, notebook, record } = useGuru();
+  const live = useLiveAsk("guru");
+  const inflight = useRef<AbortController | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [typed, setTyped] = useState("");
@@ -92,6 +99,34 @@ export function Ask({ initial }: { initial?: string }) {
       const id = `${Date.now()}`;
       setTurns((list) => [...list, { id, q: question, pending: true }]);
       setQ("");
+      const patch = (next: Partial<Turn>) =>
+        setTurns((list) => list.map((turn) => (turn.id === id ? { ...turn, ...next } : turn)));
+
+      if (live.mode === "live") {
+        // Signed in: yazhi-api's Guru answers from verified pages, as this person.
+        inflight.current?.abort();
+        const controller = new AbortController();
+        inflight.current = controller;
+        live
+          .ask(question, (soFar) => patch({ pending: false, live: { text: soFar } }), controller.signal)
+          .then((outcome) => {
+            if (outcome.kind === "answer") {
+              patch({ pending: false, live: { text: outcome.text } });
+              record({ kind: "answered", notebook, q: question });
+            } else {
+              patch({
+                pending: false,
+                live: { text: "", failed: failureText(outcome, lang), signIn: outcome.kind === "sign-in" },
+              });
+            }
+          })
+          .catch(() => {
+            // aborted: a newer question or leaving the screen; drop this turn
+            setTurns((list) => list.filter((turn) => turn.id !== id));
+          });
+        return;
+      }
+
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         const hit = findAnswer(question, notebook);
@@ -101,17 +136,25 @@ export function Ask({ initial }: { initial?: string }) {
         record({ kind: hit ? "answered" : "not-in-notes", notebook, q: question, topic: hit?.topic });
       }, 550);
     },
-    [notebook, record],
+    [notebook, record, live, lang],
   );
 
   useEffect(() => {
+    // Wait for the Circle check, so a ?q= question goes live when it can.
+    if (live.mode === "checking") return;
     if (initial && asked.current !== initial) {
       asked.current = initial;
       ask(initial);
     }
-  }, [initial, ask]);
+  }, [initial, ask, live.mode]);
 
-  useEffect(() => () => (timer.current ? clearTimeout(timer.current) : undefined), []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      inflight.current?.abort();
+    },
+    [],
+  );
 
   const sourceIds = Array.from(new Set(turns.flatMap((turn) => turn.answer?.cites ?? [])));
   const openCite = open && CITES[open] ? CITES[open] : null;
@@ -134,6 +177,8 @@ export function Ask({ initial }: { initial?: string }) {
             }
           />
         </Card>
+
+        <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} />
 
         {turns.length === 0 ? (
           <Card labelledBy="ask-empty">
@@ -171,6 +216,32 @@ export function Ask({ initial }: { initial?: string }) {
                         <TypingDots label={t(P.searching)} />
                         <span>{t(P.searching)}</span>
                       </MessageMeta>
+                    </MessageContent>
+                  </Message>
+                ) : turn.live ? (
+                  <Message align="start" avatar={<MessageAvatar>கு</MessageAvatar>}>
+                    <MessageContent>
+                      <MessageHeader name={t({ ta: "குரு", en: "Guru" })} />
+                      {turn.live.failed ? (
+                        <Card flat className="g-answer-card">
+                          <Notice tone="stop" icon="flag" title={t(LIVE_FAILED)}>
+                            {turn.live.failed}
+                          </Notice>
+                          {turn.live.signIn && (
+                            <div className="bub-pair">
+                              <Btn size="sm" tone="go" onClick={live.signIn}>
+                                {t({ ta: "உள்நுழைக", en: "Sign in" })}
+                              </Btn>
+                            </div>
+                          )}
+                        </Card>
+                      ) : (
+                        <Bubble variant="ghost" align="start">
+                          <BubbleContent>
+                            <p style={{ whiteSpace: "pre-wrap" }}>{turn.live.text}</p>
+                          </BubbleContent>
+                        </Bubble>
+                      )}
                     </MessageContent>
                   </Message>
                 ) : turn.answer ? (
@@ -300,7 +371,8 @@ export function Ask({ initial }: { initial?: string }) {
             </Btn>
           }
         />
-        <p className="bub-foot">{t(P.deviceNote)}</p>
+        {live.mode === "sample" && <p className="bub-foot">{t(P.deviceNote)}</p>}
+        {live.dialog}
       </div>
 
       <aside className="g-aside" aria-label={t(P.sources)}>

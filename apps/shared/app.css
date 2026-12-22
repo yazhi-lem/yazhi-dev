@@ -42,6 +42,27 @@
   font-size: var(--md-sys-typescale-body-medium);
 }
 .app-note strong { color: var(--bub-ink); }
+.app-note b { color: var(--bub-ink); font-weight: 600; }
+/* The Ask mode note wraps on a phone, so its button drops under the text
+   instead of squeezing it into a column. */
+.app-note[data-ask-mode] { flex-wrap: wrap; align-items: flex-start; }
+.app-note[data-ask-mode] > span { flex: 1 1 14rem; min-width: 0; }
+/* The note's one action (sign in): a full tap target, pushed to the line's end. */
+.app-note__action {
+  margin-left: auto;
+  align-self: center;
+  flex-shrink: 0;
+  min-height: var(--bub-tap, 2.75rem);
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--bub-edge);
+  background: var(--md-sys-color-surface-container-high, transparent);
+  color: var(--bub-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-note__action:focus-visible { outline: 2px solid var(--bub-focus, currentColor); outline-offset: 2px; }
 
 .app-upload { display: flex; flex-direction: column; gap: 0.75rem; }
 .app-drop {

@@ -1,12 +1,20 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
+import { AskModeNote, failureText, useLiveAsk } from "../shared/live-ask";
 import { AGREEMENT, ASK_CHIPS, ELIGIBILITY, SAMPLE_FACTS, SAMPLE_SUMMARY, SECTIONS, findLegal } from "./samples";
 
 const useSection = () => useShared<string | null>("nyaya.section", null);
 
-type Turn = { id: string; q: string; pending: boolean; result?: ReturnType<typeof findLegal> };
+type Turn = {
+  id: string;
+  q: string;
+  pending: boolean;
+  result?: ReturnType<typeof findLegal>;
+  /** A live answer from yazhi-api's Nyaya (signed in), streamed as it arrives. */
+  live?: { text: string; failed?: string; signIn?: boolean };
+};
 
 function download(name: string, type: string, body: string) {
   const a = document.createElement("a");
@@ -22,9 +30,32 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   const { t, lang } = ctx;
   const [turns, setTurns] = useShared<Turn[]>("nyaya.thread", []);
   const [section, setSection] = useSection();
+  const live = useLiveAsk("nyaya");
+  const inflight = useRef<AbortController | null>(null);
+  useEffect(() => () => inflight.current?.abort(), []);
   const ask = (q: string) => {
     const id = uid();
     setTurns((ts) => [...ts, { id, q, pending: true }]);
+    if (live.mode === "live") {
+      // Signed in: yazhi-api's Nyaya answers from stored Act text, as this person.
+      const patch = (next: Partial<Turn>) => setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, ...next } : x)));
+      inflight.current?.abort();
+      const controller = new AbortController();
+      inflight.current = controller;
+      live
+        .ask(q, (soFar) => patch({ pending: false, live: { text: soFar } }), controller.signal)
+        .then((outcome) => {
+          if (outcome.kind === "answer") {
+            patch({ pending: false, live: { text: outcome.text } });
+            ctx.log("Answered live by Nyaya on yazhi-api");
+          } else {
+            patch({ pending: false, live: { text: "", failed: failureText(outcome, lang), signIn: outcome.kind === "sign-in" } });
+            ctx.log("Live answer failed");
+          }
+        })
+        .catch(() => setTurns((ts) => ts.filter((x) => x.id !== id)));
+      return;
+    }
     window.setTimeout(() => {
       const result = findLegal(q);
       setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, pending: false, result } : x)));
@@ -34,7 +65,9 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   };
   const placeholder = lang === "te" ? "చట్టం గురించి తెలుగులో అడగండి…" : lang === "ta" ? "சட்டம் பற்றித் தமிழில் கேளுங்கள்…" : "Ask about a law…";
   return (
-    <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={<SampleTag lang={lang} />}>
+    <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={live.mode === "sample" ? <SampleTag lang={lang} /> : undefined}>
+      <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} />
+      {live.dialog}
       <div className="chat-scroll max-h-[34rem] space-y-5 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
         {turns.length === 0 && <Disclaimer lang={lang} />}
         {turns.map((turn) => (
@@ -43,6 +76,25 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
             <div className="max-w-[92%] text-sm leading-relaxed bub-ink">
               {turn.pending ? (
                 <TypingDots />
+              ) : turn.live ? (
+                turn.live.failed ? (
+                  <div role="note" className="app-note">
+                    <strong aria-hidden>!</strong>
+                    <span>{turn.live.failed}</span>
+                    {turn.live.signIn && (
+                      <button type="button" className="app-note__action" onClick={live.signIn}>
+                        {t({ ta: "உள்நுழைக", en: "Sign in", te: "సైన్ ఇన్" })}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <p className="whitespace-pre-wrap">{turn.live.text}</p>
+                    <p className="mt-2 text-[11px] bub-muted">
+                      {t({ ta: "இது சட்டத் தகவல், ஆலோசனை அல்ல.", en: "This is legal information, not advice.", te: "ఇది చట్ట సమాచారం, సలహా కాదు." })}
+                    </p>
+                  </>
+                )
               ) : turn.result?.kind === "answer" ? (
                 <>
                   <ol className="space-y-2">
