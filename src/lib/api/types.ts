@@ -110,7 +110,7 @@ export interface AgentSummary {
   id: string;
   name: string;
   taName?: string;
-  provider: "adhan" | "gemini" | "openai";
+  provider: "adhan";
   model: string;
   /** true when a Tamil display name exists (draft until native review) */
   hasTa: boolean;

@@ -743,6 +743,8 @@
   .bub-card { padding: var(--bub-space-5); border-radius: var(--md-sys-shape-corner-large); }
   .bub-bubble { max-width: 92%; }
   .bub-row { flex-direction: column; align-items: stretch; gap: var(--bub-space-3); }
+  /* the 14rem basis is a width; in a column it would become a height */
+  .bub-row__text { flex: 0 1 auto; }
   .bub-row > .bub-btn { width: 100%; }
   .bub-row > .bub-chip { align-self: flex-start; }
   .bub-pair { flex-direction: column; align-items: stretch; }

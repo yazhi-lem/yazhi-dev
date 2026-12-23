@@ -16,7 +16,7 @@
     One language at a time: the caller passes the words already chosen, so
     nothing here ever puts Tamil and English side by side. */
 
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { AppIcon } from "@yazhi/bubble/ui";
 import { firstGrapheme } from "@yazhi/bubble/text";
@@ -130,6 +130,19 @@ export function ShellFrame({
   const theme = themeFor(id);
   const glyphText = glyph ?? firstGrapheme(appName);
 
+  // On a phone the views scroll sideways: bring the current one into sight.
+  // Only the nav moves, never the page, so focus and reading place are kept.
+  const navRef = useRef<HTMLElement>(null);
+  const currentId = nav.find((item) => item.current)?.id;
+  useEffect(() => {
+    const box = navRef.current;
+    const item = box?.querySelector('[aria-current="page"]');
+    if (!box || !item) return;
+    const a = box.getBoundingClientRect();
+    const b = item.getBoundingClientRect();
+    box.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
+  }, [currentId, lang]);
+
   const brand = (
     <Link href={brandHref} className="app-brand">
       {/* the exact original asset — no filter, crop, recolour or animation.
@@ -168,7 +181,7 @@ export function ShellFrame({
         </div>
       </div>
 
-      <nav className="app-nav" aria-label={navLabel}>
+      <nav className="app-nav" ref={navRef} aria-label={navLabel}>
         <ul>
           {nav.map((item) => (
             <li key={item.id}>

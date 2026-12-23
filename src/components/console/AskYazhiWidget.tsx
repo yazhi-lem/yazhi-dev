@@ -30,8 +30,8 @@ export function AskYazhiWidget({
     if (!trimmed) return;
     const reply =
       lang === 'ta'
-        ? `உங்கள் கேள்வி ("${trimmed}") குறித்து: Yazhi gRPC :50051 நுழைவாயில் தயாராக உள்ளது.`
-        : `Here's a quick answer for "${trimmed}": All endpoints on localhost:50051 (gRPC) are active and ready for your workspace.`;
+        ? 'இது முன்னோட்டம்; நேரடிச் சேவைகளுடன் இன்னும் இணைக்கப்படவில்லை.' // DRAFT: native review pending
+        : 'This is a preview: I am not connected to live services yet.';
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'assistant', text: reply }]);
     setInput('');
   };

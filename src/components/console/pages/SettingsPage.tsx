@@ -382,7 +382,7 @@ export function SettingsPage() {
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-mono-label !text-[10px] text-[var(--text-muted)]">SOVEREIGN COMPUTE REGION</span>
+              <span className="font-mono-label !text-[10px] text-[var(--text-muted)]">COMPUTE REGION (SAMPLE)</span>
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
