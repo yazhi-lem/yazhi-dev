@@ -1,0 +1,62 @@
+/** Refresh-token rotation without the races. Pure: no cookies, no gRPC, so
+    it can be tested with `node --test` alone. `session.ts` wires it to the
+    cookie jar and to Circle.
+
+    The refresh token is single-use. Two requests that arrive together with
+    a lapsed access cookie (a chat turn and the session poll, or two tabs)
+    both hold the same refresh token. Before this, both sent it: one won and
+    wrote the new pair, the other got 401 and deleted the cookies the winner
+    had just written, and the person was signed out with nothing to act on.
+
+    Now, within one server process, the second caller joins the first
+    caller's refresh and gets the same new pair, including for a short grace
+    period after it lands, so a request that was a moment late still finds
+    it. A rejected refresh returns null and the caller does NOT delete the
+    cookies: across processes a 401 cannot be told apart from another
+    request's rotation, and deleting would undo it. A refresh token that is
+    really dead costs one refused call per request until the person signs
+    in again, which rewrites both cookies. */
+
+export interface RotatedTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+/** How long a finished refresh stays joinable, in milliseconds. */
+export const ROTATION_GRACE_MS = 30_000;
+
+export function createRotator<T extends RotatedTokens>({
+  refresh,
+  isRejected,
+  graceMs = ROTATION_GRACE_MS,
+}: {
+  refresh: (refreshToken: string) => Promise<T>;
+  /** True when the failure means "this refresh token is not accepted". */
+  isRejected: (err: unknown) => boolean;
+  graceMs?: number;
+}): (refreshToken: string) => Promise<T | null> {
+  const recent = new Map<string, Promise<T>>();
+
+  return async function rotate(refreshToken: string): Promise<T | null> {
+    let pending = recent.get(refreshToken);
+    if (!pending) {
+      pending = refresh(refreshToken);
+      recent.set(refreshToken, pending);
+      pending.then(
+        () => {
+          const timer = setTimeout(() => recent.delete(refreshToken), graceMs);
+          // Never keep a Node process alive just to forget a token.
+          if (typeof timer === "object" && timer !== null && "unref" in timer) timer.unref();
+        },
+        // A failure is not cached: the next request may try again.
+        () => recent.delete(refreshToken)
+      );
+    }
+    try {
+      return await pending;
+    } catch (err) {
+      if (isRejected(err)) return null;
+      throw err;
+    }
+  };
+}
