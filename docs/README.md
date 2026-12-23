@@ -14,6 +14,7 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`APP.md`](APP.md) | `/app` Bubble UI host |
 | [`API.md`](API.md) | Yazhi API v1 contract |
 | [`factory-board.md`](factory-board.md) | Factory board spec |
+| [`RACI.md`](RACI.md) | Who is Responsible, Accountable, Consulted and Informed for each area (draft) |
 
 ## Team and community records
 
