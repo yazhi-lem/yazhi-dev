@@ -184,7 +184,7 @@ The first tool is Kural's knowledge-base lookup, `kural__kb_lookup`.
   agent, tool, title, description, inputSchema }] }`.
 - **`POST /api/console/agent-tools/<agent>__<tool>`** with
   `{ "arguments": { … } }` (same-origin, arguments ≤ 4 KiB) →
-  `200 { "ok": true, "result": { "isError": false, "data": … } }`, or
+  `200 { "ok": true, "result": { "isError": false, "data": …, "untrusted": true } }`, or
   `{ "isError": true, "message": "…" }` when the tool ran and failed (its
   backend is not connected, or it refused the arguments). yazhi-api sends a
   result inside an untrusted-data envelope (its `docs/api/mcp.md` §3.1); the
