@@ -92,6 +92,8 @@ body {
 /* mobile: keep page bottom clear of the fixed thinai dot bar */
 @media (max-width: 1023px) {
   body { padding-bottom: 4.5rem; }
+  /* the workspaces have no dot bar, so the space would show as a black strip */
+  body:has(.app-root) { padding-bottom: 0; }
 }
 
 /* smoother scroll cue than a bounce */
