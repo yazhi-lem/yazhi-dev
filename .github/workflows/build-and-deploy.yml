@@ -57,9 +57,11 @@ jobs:
       - name: Tests
         run: |
           npm run api-kernel:test   # route contracts, transport limits, OpenAPI
+          npm run test:tokens       # neutral tokens, and the shell palette: complete and readable
           npm run test:bubble       # bubble locale catalogue parity
           npm run test:guru-demo    # Guru demo answers only from its corpus
           npm run test:console      # console routes, cookies, session and shell (90 tests)
+          npm run test:circle       # Circle client reaches a real gRPC server
           npm run test:chat-bridge  # /v1/chat/completions SSE bridge: framing, errors, cut-off
           npm run test:agent-tools  # MCP agent-tool client: framing, timeouts, hostile input
           npm run i18n:check        # every key present in every locale

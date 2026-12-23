@@ -673,7 +673,7 @@ export function openApiDocument(): Json {
             id: { type: "string" },
             name: { type: "string" },
             taName: { type: "string", description: "Draft until a native speaker reviews it." },
-            provider: { type: "string", enum: ["adhan", "gemini", "openai"] },
+            provider: { type: "string", enum: ["adhan"] },
             model: { type: "string" },
             hasTa: { type: "boolean" },
           },

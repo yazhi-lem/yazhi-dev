@@ -123,12 +123,12 @@ export function AppShell({ breadcrumb, children }: AppShellProps) {
           : 'Head to API Keys → "Create API Key" to mint a scoped yz_live_ key for your gRPC :50051 gateway.';
     } else if (lower.includes('usage') || lower.includes('inr')) {
       reply =
-        'Your workspace has ₹12,450.00 remaining out of ₹15,000.00 INR allocation this cycle.';
+        'Usage is not connected to this preview yet, so I cannot tell you a real balance.';
     } else {
       reply =
         askLang === 'ta'
-          ? 'Yazhi Console இப்போது localhost:50051 gRPC நுழைவாயிலுடன் இணைக்கப்பட்டுள்ளது.'
-          : 'All four sovereign services (Avai, Guru, Nyaya, Yazh) are online at localhost:50051 (gRPC).';
+          ? 'இது முன்னோட்டம்; நேரடிச் சேவைகளுடன் இன்னும் இணைக்கப்படவில்லை.' // DRAFT: native review pending
+          : 'This is a preview: I am not connected to live services yet. See System Health for the gateway status.';
     }
     setAskMessages((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'assistant', text: reply }]);
     setAskInput('');
@@ -809,6 +809,12 @@ export function AppShell({ breadcrumb, children }: AppShellProps) {
               }`}
             >
               <div className="w-full flex flex-col gap-3.5">
+                {/* Until every page reads yazhi-api, say so on every page. */}
+                <p role="note" className="liquid-panel px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+                  {uiLang === 'ta'
+                    ? 'முன்னோட்டம்: இங்குள்ள சேவைகள், மாதிரிகள், பயன்பாடு, கட்டணம், குழு விவரங்கள் மாதிரித் தரவு.' // DRAFT: native review pending
+                    : 'Preview: services, models, usage, billing and team details here are sample data.'}
+                </p>
                 {children}
               </div>
             </main>
