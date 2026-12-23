@@ -28,7 +28,7 @@ import {
   TypingDots,
 } from "../kit";
 import { Icon } from "@yazhi/workspace";
-import { AskModeNote, failureText, useLiveAsk } from "../../../shared/live-ask";
+import { answersFromSamples, AskModeNote, failureText, useLiveAsk } from "../../../shared/live-ask";
 
 const LIVE_FAILED = { ta: "பதில் வரவில்லை", en: "No answer came back" };
 
@@ -178,7 +178,7 @@ export function Ask({ initial }: { initial?: string }) {
           />
         </Card>
 
-        <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} />
+        <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} onRetry={live.retry} />
 
         {turns.length === 0 ? (
           <Card labelledBy="ask-empty">
@@ -371,7 +371,7 @@ export function Ask({ initial }: { initial?: string }) {
             </Btn>
           }
         />
-        {live.mode === "sample" && <p className="bub-foot">{t(P.deviceNote)}</p>}
+        {answersFromSamples(live.mode) && <p className="bub-foot">{t(P.deviceNote)}</p>}
         {live.dialog}
       </div>
 

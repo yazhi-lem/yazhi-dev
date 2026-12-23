@@ -19,6 +19,7 @@
 
 import type { Agent, ChatChunk } from "./types";
 import {
+  CIRCLE_AGENT_IDS,
   SIGN_IN_REQUIRED_MESSAGE,
   bridgeAgentFor,
   bridgeCredential,
@@ -64,12 +65,15 @@ export async function streamFromBackend({
   messages,
   language,
   sessionToken,
+  onSessionRejected,
 }: {
   agent: Agent;
   messages: Turn[];
   language?: string;
   /** The person's Circle access token, when signed in. */
   sessionToken?: string | null;
+  /** Called when yazhi-api refuses that session (a 401 for a Circle agent). */
+  onSessionRejected?: () => Promise<void> | void;
 }): Promise<ReadableStream<Uint8Array>> {
   return streamCompletion({
     model: agent.model,
@@ -78,6 +82,7 @@ export async function streamFromBackend({
     agentId: agent.provider === "adhan" ? bridgeAgentFor(agent.id) : undefined,
     language,
     sessionToken,
+    onSessionRejected,
   });
 }
 
@@ -94,6 +99,7 @@ export async function streamCompletion({
   agentId,
   language,
   sessionToken,
+  onSessionRejected,
 }: {
   model: string;
   systemPrompt: string;
@@ -102,6 +108,7 @@ export async function streamCompletion({
   agentId?: string;
   language?: string;
   sessionToken?: string | null;
+  onSessionRejected?: () => Promise<void> | void;
 }): Promise<ReadableStream<Uint8Array>> {
   if (!YAZHI_API_URL) {
     return errorStream(
@@ -139,6 +146,10 @@ export async function streamCompletion({
 
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
+    if (upstream.status === 401 && sessionToken && agentId && CIRCLE_AGENT_IDS.has(agentId)) {
+      // The person's own session was refused: let the caller drop it.
+      await Promise.resolve(onSessionRejected?.()).catch(() => {});
+    }
     return errorStream(
       upstreamFailure({ status: upstream.status, bodyText: detail || upstream.statusText, agentId })
     );

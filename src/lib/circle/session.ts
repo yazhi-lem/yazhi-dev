@@ -18,6 +18,7 @@ import {
   type CircleTokens,
 } from "./client";
 import type { CircleAccount } from "./types";
+import { createRotator } from "./rotation";
 
 const ACCESS_COOKIE = "yz_circle_at";
 const REFRESH_COOKIE = "yz_circle_rt";
@@ -39,6 +40,21 @@ export async function writeSession(tokens: CircleTokens): Promise<void> {
 export async function getAccessToken(): Promise<string | null> {
   const jar = await cookies();
   return jar.get(ACCESS_COOKIE)?.value ?? null;
+}
+
+/** One refresh per refresh token in this process; a rejected one is null.
+    See rotation.ts for why a rejection does not clear the cookies. */
+const rotate = createRotator({
+  refresh: refreshSession,
+  isRejected: (err) => err instanceof CircleCallError && err.status === 401,
+});
+
+/** Drop only the access cookie, after yazhi-api refused it. The next request
+    then rotates through the refresh token instead of re-sending a dead
+    token until its cookie runs out. */
+export async function dropAccessToken(): Promise<void> {
+  const jar = await cookies();
+  jar.delete(ACCESS_COOKIE);
 }
 
 export async function clearSession(): Promise<void> {
@@ -66,17 +82,10 @@ export async function currentAccount(): Promise<CircleAccount | null> {
     }
   }
   if (!refresh) return null;
-  try {
-    const tokens = await refreshSession(refresh);
-    await writeSession(tokens);
-    return tokens.account;
-  } catch (err) {
-    if (err instanceof CircleCallError && err.status === 401) {
-      await clearSession();
-      return null;
-    }
-    throw err;
-  }
+  const tokens = await rotate(refresh);
+  if (!tokens) return null;
+  await writeSession(tokens);
+  return tokens.account;
 }
 
 /** A live access token to act for the signed-in person, or null.
@@ -84,7 +93,8 @@ export async function currentAccount(): Promise<CircleAccount | null> {
     The access cookie expires with the token (`maxAge: expiresIn`), so its
     presence is the cheap validity check: no extra round trip per chat turn.
     When it has lapsed, the refresh token rotates both cookies. yazhi-api
-    still verifies whatever is sent. Must run in a Route Handler, because a
+    still verifies whatever is sent; when it refuses, the chat route calls
+    `dropAccessToken` so the next turn rotates instead of resending it. Must run in a Route Handler, because a
     refresh rewrites cookies. */
 export async function sessionAccessToken(): Promise<string | null> {
   const jar = await cookies();
@@ -92,17 +102,10 @@ export async function sessionAccessToken(): Promise<string | null> {
   if (access) return access;
   const refresh = jar.get(REFRESH_COOKIE)?.value;
   if (!refresh) return null;
-  try {
-    const tokens = await refreshSession(refresh);
-    await writeSession(tokens);
-    return tokens.accessToken;
-  } catch (err) {
-    if (err instanceof CircleCallError && err.status === 401) {
-      await clearSession();
-      return null;
-    }
-    throw err;
-  }
+  const tokens = await rotate(refresh);
+  if (!tokens) return null;
+  await writeSession(tokens);
+  return tokens.accessToken;
 }
 
 /** Reject cross-site state-changing requests. SameSite=Lax already keeps

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
 import { bridgeAgentFor, CIRCLE_AGENT_IDS } from "@/lib/chat/bridge";
-import { sameOrigin, sessionAccessToken } from "@/lib/circle/session";
+import { dropAccessToken, sameOrigin, sessionAccessToken } from "@/lib/circle/session";
 import type { ChatRequest } from "@/lib/chat/types";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 
@@ -87,7 +87,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const stream = await streamFromBackend({ agent, messages: safeMessages, language, sessionToken });
+  const stream = await streamFromBackend({
+    agent,
+    messages: safeMessages,
+    language,
+    sessionToken,
+    onSessionRejected: dropAccessToken,
+  });
 
   return new Response(stream, {
     headers: {
