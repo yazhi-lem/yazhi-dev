@@ -1,0 +1,48 @@
+{
+  "provenance": {
+    "captured_at": "2026-12-17",
+    "route": "/v1/chat/completions",
+    "captured_by": "python scripts/capture_chat_contract.py",
+    "upstream": "stub gRPC servicer: deterministic, no model call and no network"
+  },
+  "request": {
+    "model": "yazhi",
+    "messages": [
+      {
+        "role": "user",
+        "content": "vanakkam"
+      }
+    ],
+    "stream": false
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "id": "run_run-contract",
+      "object": "chat.completion",
+      "created": 1797487368,
+      "model": "yazhi",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "vanakkam"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 3,
+        "total_tokens": 10
+      },
+      "yazhi": {
+        "run_id": "run-contract",
+        "agent": "yazhi",
+        "streaming_mode": "buffered"
+      }
+    }
+  }
+}
