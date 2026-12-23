@@ -190,3 +190,28 @@ export function describeUpstreamError(status: number, bodyText: string): string 
   }
   return `yazhi-api answered ${status}${detail ? `: ${detail}` : ""}`;
 }
+
+/** The sentence for a non-2xx answer, in the terms the person can act on.
+
+    A Circle agent only ever reaches yazhi-api with the person's own session
+    (see `bridgeCredential`), so a 401 there means yazhi-api no longer
+    accepts that session: revoked, rotated in another tab, or expired before
+    its cookie did. That is a sign-in, not an outage, so it becomes the same
+    sentence as a missing session and the Ask screens offer Sign in instead
+    of repeating "yazhi-api answered 401". A 403 stays as it is: the person
+    is signed in but the app does not allow this agent, and signing in again
+    would not change that. */
+export function upstreamFailure({
+  status,
+  bodyText,
+  agentId,
+}: {
+  status: number;
+  bodyText: string;
+  agentId?: string;
+}): string {
+  if (status === 401 && agentId && CIRCLE_AGENT_IDS.has(agentId)) {
+    return SIGN_IN_REQUIRED_MESSAGE;
+  }
+  return describeUpstreamError(status, bodyText);
+}
