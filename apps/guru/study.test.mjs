@@ -1,7 +1,7 @@
 // Guru's revision list and Group IV marks.  npm run test:guru-study
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { due, localDay, mark, plusDays } from "./revision.ts";
+import { due, dueQuestions, keepKnown, localDay, mark, plusDays } from "./revision.ts";
 import { GROUP_IV, standing } from "./exam-scheme.ts";
 
 const D = "2026-12-30";
@@ -55,4 +55,22 @@ test("40 right in Tamil clears the gate; 60 right overall reaches the minimum", 
 
 test("impossible counts are held to the paper's limits", () => {
   assert.equal(standing({ a: 500, b: -3, c: Number.NaN }).total, 150);
+});
+
+test("below the Part A gate, the overall gap is measured against what counts", () => {
+  // 39 right in Part A is 58.5 marks; B and C are not evaluated, so 90 is
+  // still 21 right answers away, not 0.
+  const s = standing({ a: 39, b: 75, c: 25 });
+  assert.deepEqual([s.qualifies, s.moreOverall], [false, 21]);
+});
+
+test("a question dropped from the set leaves the missed list", () => {
+  const known = (id) => id !== "gone";
+  const list = [
+    { id: "gone", streak: 0, due: D },
+    { id: "q1", streak: 0, due: D },
+  ];
+  assert.deepEqual(keepKnown(list, known), [{ id: "q1", streak: 0, due: D }]);
+  assert.equal(keepKnown([list[1]], known).length, 1);
+  assert.deepEqual(dueQuestions(list, D, known), ["q1"]);
 });

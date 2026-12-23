@@ -3,7 +3,7 @@
     what you asked last. Every row opens a real screen with the same state the
     rest of the app uses. */
 import { useState } from "react";
-import { due, localDay } from "../../revision";
+import { dueQuestions, localDay } from "../../revision";
 import { CHAPTERS, NOTEBOOKS, QUIZ, SUGGESTIONS } from "../../samples";
 import { chaptersOf, notebookOf, pagesOf } from "../data";
 import { useGuru } from "../GuruApp";
@@ -17,7 +17,7 @@ export function Home() {
   const resume = (inProgress.length > 0 ? inProgress : CHAPTERS).slice(0, 2);
   const recent = history.filter((h) => h.kind !== "quiz").slice(-3).reverse();
 
-  const dueNow = due(missed, localDay(new Date())).filter((id) => QUIZ.some((q) => q.id === id)).length;
+  const dueNow = dueQuestions(missed, localDay(new Date()), (id) => QUIZ.some((q) => q.id === id)).length;
 
   const ask = () => {
     const text = q.trim();

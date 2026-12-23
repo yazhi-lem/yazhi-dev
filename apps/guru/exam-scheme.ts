@@ -30,7 +30,9 @@ export interface Standing {
   total: number;
   /** Reached the minimum. Selection still depends on rank and vacancies. */
   qualifies: boolean;
-  /** More right answers needed in Part A, then overall. */
+  /** More right answers needed in Part A, then overall. While Part A is
+      under its gate only Part A counts, so the overall figure is measured
+      against `total`, not against a sum that ranking would not use. */
   moreInPartA: number;
   moreOverall: number;
 }
@@ -53,6 +55,6 @@ export function standing(right: RightAnswers): Standing {
     total,
     qualifies: counted && total >= overallMinimum,
     moreInPartA: Math.max(0, Math.ceil((partAMinimum - marks.a) / each)),
-    moreOverall: Math.max(0, Math.ceil((overallMinimum - sum) / each)),
+    moreOverall: Math.max(0, Math.ceil((overallMinimum - total) / each)),
   };
 }

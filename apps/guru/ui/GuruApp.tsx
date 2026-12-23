@@ -14,8 +14,8 @@ import { useStored } from "@yazhi/workspace";
 import type { Bi, LinkLike, WsLang } from "@yazhi/workspace/types";
 import { GURU_META, type GuruView } from "../meta";
 import { WORKSPACES } from "../../meta";
-import { localDay, mark, type Missed } from "../revision";
-import type { Tier } from "../samples";
+import { keepKnown, localDay, mark, type Missed } from "../revision";
+import { QUIZ, type Tier } from "../samples";
 import { pick, ShellFrame } from "@yazhi/workspace";
 import { firstGrapheme } from "@yazhi/bubble/text";
 import { SHELL } from "./copy";
@@ -28,6 +28,8 @@ import { Practice } from "./screens/Practice";
 import { Glossary } from "./screens/Glossary";
 import { Settings } from "./screens/Settings";
 import "./guru.css";
+
+const isQuizQuestion = (id: string) => QUIZ.some((q) => q.id === id);
 
 export interface GuruUpload {
   id: string;
@@ -177,9 +179,15 @@ export function GuruApp({
   }, [setHistory, setProgress, setUploads, setMissed]);
 
   const markQuestion = useCallback(
-    (id: string, correct: boolean) => setMissed((list) => mark(list, id, correct, localDay(new Date()))),
+    (id: string, correct: boolean) =>
+      setMissed((list) => mark(keepKnown(list, isQuizQuestion), id, correct, localDay(new Date()))),
     [setMissed],
   );
+
+  // Drop stored entries for questions no longer in the set (see keepKnown).
+  useEffect(() => {
+    setMissed((list) => keepKnown(list, isQuizQuestion));
+  }, [setMissed]);
 
   const addUpload = useCallback(
     (u: Omit<GuruUpload, "id" | "at">) => {

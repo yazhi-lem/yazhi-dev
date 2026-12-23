@@ -45,3 +45,15 @@ export function due(list: Missed[], today: string): string[] {
     .sort((a, b) => a.due.localeCompare(b.due))
     .map((m) => m.id);
 }
+
+/** Only the entries for questions the app can still ask. A question dropped
+    from the set would otherwise stay in the stored list for good: it can
+    never be answered, so it can never be retired. */
+export function keepKnown(list: Missed[], known: (id: string) => boolean): Missed[] {
+  return list.every((m) => known(m.id)) ? list : list.filter((m) => known(m.id));
+}
+
+/** What to ask today, among the questions the app can still ask. */
+export function dueQuestions(list: Missed[], today: string, known: (id: string) => boolean): string[] {
+  return due(list, today).filter(known);
+}

@@ -5,7 +5,7 @@
     you back to the exact page you were weakest on. */
 import { useEffect, useId, useMemo, useState } from "react";
 import { CHAPTERS, CLASS_TOPICS, PAST, QUIZ, tierLabel, type Tier } from "../../samples";
-import { due, localDay } from "../../revision";
+import { dueQuestions, localDay } from "../../revision";
 import { chapterForCite } from "../data";
 import { useGuru } from "../GuruApp";
 import { Btn, Card, Chip, Field, List, Meter, Notice, Option, Row, Sec, Seg, SourceCard, Stat, Textarea, WORDS, many } from "../kit";
@@ -51,7 +51,7 @@ export function Practice({ topic }: { topic?: string }) {
   // the due questions this round asks; fixed at the start, so answering one
   // does not reshuffle the round
   const [reviewing, setReviewing] = useState<string[] | null>(null);
-  const dueNow = due(missed, localDay(new Date())).filter((id) => QUIZ.some((q) => q.id === id));
+  const dueNow = dueQuestions(missed, localDay(new Date()), (id) => QUIZ.some((q) => q.id === id));
   const items = useMemo(() => {
     if (reviewing) return QUIZ.filter((q) => reviewing.includes(q.id));
     const pool = focus ? QUIZ.filter((q) => focus.includes(q.topic)) : QUIZ;
