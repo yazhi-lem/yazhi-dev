@@ -6,7 +6,8 @@
     What a person types here stays in component state: not in a store, not in
     the audit log. A reload forgets it (PRD N3).
 
-    Tamil and Telugu copy here is a DRAFT pending native-speaker review. */
+    Tamil copy here was signed off by Parthiban (ParthibanS2810) in his
+    review of PR 116 on 2026-12-23. Telugu has no named reviewer yet. */
 import { useId, useState, type ReactNode } from "react";
 import type { ModuleContext } from "@yazhi/workspace";
 import type { Bi } from "@yazhi/workspace/types";

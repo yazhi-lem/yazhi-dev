@@ -9,7 +9,9 @@
     nothing about credentials: the server forwards the Circle session, and a
     lapsed one comes back as `sign-in`.
 
-    Tamil and Telugu copy here is a DRAFT pending native-speaker review. */
+    Tamil copy here was signed off by Parthiban (ParthibanS2810) in his
+    review of PR 112 on 2026-12-23, except the three lines marked DRAFT below,
+    which came after it. Telugu has no named reviewer yet. */
 import { useState, type ReactNode } from "react";
 import { CircleDialog } from "@/components/circle/CircleDialog";
 import { useCircleSession } from "@/components/circle/CircleProvider";
@@ -39,6 +41,8 @@ export const LIVE_COPY = {
     te: "మీ ప్రశ్న మీ Circle ఖాతా ద్వారా Yazhiకి వెళ్తుంది.",
   },
   signIn: { ta: "உள்நுழைக", en: "Sign in", te: "సైన్ ఇన్" },
+  // DRAFT: unavailableTitle, unavailableBody and tryAgain were added after
+  // the Tamil sign-off and still need a native-speaker review.
   unavailableTitle: { ta: "இப்போதைக்கு மாதிரிப் பதில்கள்", en: "Sample answers for now", te: "ప్రస్తుతానికి నమూనా సమాధానాలు" },
   unavailableBody: {
     ta: "உங்கள் வட்ட உள்நுழைவைச் சரிபார்க்க முடியவில்லை, அதனால் மாதிரிப் பதில்கள் காட்டப்படுகின்றன.",
