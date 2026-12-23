@@ -10,6 +10,8 @@ import {
   bridgeAgentFor,
   createSseDecoder,
   describeUpstreamError,
+  upstreamFailure,
+  SIGN_IN_REQUIRED_MESSAGE,
 } from "./bridge.ts";
 
 const chunk = (delta, extra = {}) =>
@@ -125,4 +127,21 @@ test("every other agent keeps the server key", () => {
 
 test("the Circle agents are exactly the ones yazhi-api enables on the yazhi-dev app", () => {
   assert.deepEqual([...CIRCLE_AGENT_IDS].sort(), ["guru", "nyaya"]);
+});
+
+test("a rejected session is a sign-in for a Circle agent, not an outage", () => {
+  const body = JSON.stringify({ error: { code: "unauthenticated", message: "token revoked" } });
+  assert.equal(upstreamFailure({ status: 401, bodyText: body, agentId: "guru" }), SIGN_IN_REQUIRED_MESSAGE);
+  assert.equal(upstreamFailure({ status: 401, bodyText: body, agentId: "nyaya" }), SIGN_IN_REQUIRED_MESSAGE);
+  // Signed in but not allowed: signing in again would not help.
+  assert.equal(
+    upstreamFailure({ status: 403, bodyText: body, agentId: "guru" }),
+    "yazhi-api answered 403: token revoked"
+  );
+  // The shared key failing is the site's problem, never the person's sign-in.
+  assert.equal(
+    upstreamFailure({ status: 401, bodyText: body, agentId: "kural" }),
+    "yazhi-api answered 401: token revoked"
+  );
+  assert.equal(upstreamFailure({ status: 401, bodyText: "", agentId: undefined }), "yazhi-api answered 401");
 });

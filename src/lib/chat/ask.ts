@@ -84,18 +84,26 @@ async function readChatChunks(body: ReadableStream<Uint8Array>, onText: (text: s
     if (typeof chunk.error === "string" && chunk.error) throw new Error(chunk.error);
     if (typeof chunk.text === "string" && chunk.text) onText(chunk.text);
   };
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      take(buffer + decoder.decode());
-      return;
+  let finished = false;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        finished = true;
+        take(buffer + decoder.decode());
+        return;
+      }
+      buffer += decoder.decode(value, { stream: true });
+      let index: number;
+      while ((index = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, index);
+        buffer = buffer.slice(index + 1);
+        take(line);
+      }
     }
-    buffer += decoder.decode(value, { stream: true });
-    let index: number;
-    while ((index = buffer.indexOf("\n")) >= 0) {
-      const line = buffer.slice(0, index);
-      buffer = buffer.slice(index + 1);
-      take(line);
-    }
+  } finally {
+    // An `{error}` line throws mid-stream: let go of the response instead of
+    // leaving its body open until the server closes it.
+    if (!finished) reader.cancel().catch(() => {});
   }
 }

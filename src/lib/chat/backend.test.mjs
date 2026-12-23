@@ -100,6 +100,19 @@ test("an edge refusal is shown as its own sentence", async () => {
   assert.deepEqual(out, [{ error: "yazhi-api answered 400: model gemini is not served here" }]);
 });
 
+test("a session yazhi-api rejects asks the person to sign in again", async () => {
+  answer(JSON.stringify({ error: { code: "unauthenticated", message: "token revoked" } }), {
+    status: 401,
+    headers: { "content-type": "application/json" },
+  });
+  const out = await lines(
+    await streamFromBackend({ agent: { ...kural, id: "guru" }, messages: [], sessionToken: "dead-jwt" })
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(out.length, 1);
+  assert.match(out[0].error, /^Sign in to Yazhi Circle/);
+});
+
 test("a dropped connection is an error line, never a quiet done", async () => {
   answer(`data: ${JSON.stringify({ choices: [{ delta: { content: "பாதி" } }] })}\n\n`);
   const out = await lines(await streamFromBackend({ agent: kural, messages: [] }));
