@@ -113,6 +113,21 @@ test("a session yazhi-api rejects asks the person to sign in again", async () =>
   assert.match(out[0].error, /^Sign in to Yazhi Circle/);
 });
 
+test("a refused session is handed back so the route can drop it; nothing else is", async () => {
+  const refusal = JSON.stringify({ error: { code: "unauthenticated", message: "token revoked" } });
+  const run = async (agent, status, sessionToken) => {
+    let dropped = 0;
+    answer(refusal, { status, headers: { "content-type": "application/json" } });
+    await lines(
+      await streamFromBackend({ agent, messages: [], sessionToken, onSessionRejected: () => void (dropped += 1) })
+    );
+    return dropped;
+  };
+  assert.equal(await run({ ...kural, id: "guru" }, 401, "dead-jwt"), 1);
+  assert.equal(await run({ ...kural, id: "nyaya" }, 403, "jwt"), 0, "a 403 is not a dead session");
+  assert.equal(await run(kural, 401, "jwt"), 0, "the shared key failing is not the person's session");
+});
+
 test("a dropped connection is an error line, never a quiet done", async () => {
   answer(`data: ${JSON.stringify({ choices: [{ delta: { content: "பாதி" } }] })}\n\n`);
   const out = await lines(await streamFromBackend({ agent: kural, messages: [] }));
