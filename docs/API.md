@@ -192,10 +192,16 @@ The first tool is Kural's knowledge-base lookup, `kural__kb_lookup`.
   `not_configured` 503, `unauthorized` 401, `forbidden` 403, `unknown_tool`
   404, `bad_request` 400/413, `rate_limited` 429, `unavailable` 503, `timeout`
   504, `upstream_error` 502. An upstream 401/403 is this site's key, so it is
-  answered 503, never passed to the visitor. Logs carry the code only.
+  answered 503, never passed to the visitor. When yazhi-api could not explain
+  a failure, `upstream_error` also carries its log `ref`, and nothing else
+  from upstream. Logs carry the code and that ref only.
+- **Body:** at most 8 KiB, read under the cap: a declared `Content-Length`
+  over it is refused before a byte is read, and a chunked body once it
+  passes it (413).
 - **Code:** `src/lib/agent-tools/mcp.ts` (pure client, no env),
   `index.ts` (server-only env and key), `route.ts` (the gate). Tests:
-  `npm run test:agent-tools`, which needs no install.
+  `npm run test:agent-tools` (the client, and the gate with Next and the
+  Circle session stubbed), which needs no install.
 
 ```sh
 curl -s -b cookies.txt localhost:3000/api/console/agent-tools | jq '.tools[].name'
