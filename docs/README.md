@@ -15,6 +15,7 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`API.md`](API.md) | Yazhi API v1 contract |
 | [`factory-board.md`](factory-board.md) | Factory board spec |
 | [`RACI.md`](RACI.md) | Who is Responsible, Accountable, Consulted and Informed for each area (draft) |
+| [`YAZHI_ZERO.md`](YAZHI_ZERO.md) | Yazhi Zero product face: waitlist, on-premise consent and privacy screens, API boundary (proposed) |
 
 ## Team and community records
 
