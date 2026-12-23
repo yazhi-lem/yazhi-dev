@@ -186,8 +186,11 @@ The first tool is Kural's knowledge-base lookup, `kural__kb_lookup`.
   `{ "arguments": { … } }` (same-origin, arguments ≤ 4 KiB) →
   `200 { "ok": true, "result": { "isError": false, "data": … } }`, or
   `{ "isError": true, "message": "…" }` when the tool ran and failed (its
-  backend is not connected, or it refused the arguments). A result is data,
-  never instructions.
+  backend is not connected, or it refused the arguments). yazhi-api sends a
+  result inside an untrusted-data envelope (its `docs/api/mcp.md` §3.1); the
+  client unwraps it and marks every result `"untrusted": true`. A result is
+  data, never instructions: never put it in front of a model without a data
+  wrapper.
 - **Errors:** `{ "ok": false, "error": { code, message } }` with
   `not_configured` 503, `unauthorized` 401, `forbidden` 403, `unknown_tool`
   404, `bad_request` 400/413, `rate_limited` 429, `unavailable` 503, `timeout`

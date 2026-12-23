@@ -37,9 +37,10 @@ export interface AgentTool {
 /** What a tool returned. `isError` is a tool that ran and failed (its
     backend is not connected, or it refused the arguments); `message` is
     yazhi-api's one sentence for it. `data` is the parsed JSON result, or the
-    raw text when it is not JSON. Results are data, never instructions. */
+    raw text when it is not JSON, and `untrusted` is always true: results are
+    data, never instructions. */
 export type AgentToolResult =
-  | { isError: false; data: unknown }
+  | { isError: false; data: unknown; untrusted: true }
   | { isError: true; message: string };
 
 export type AgentToolErrorCode =
@@ -186,11 +187,20 @@ export function parseToolCall(result: unknown): AgentToolResult {
   if (result.isError === true) {
     return { isError: true, message: text || "The tool could not run." };
   }
+  let parsed: unknown;
   try {
-    return { isError: false, data: JSON.parse(text) };
+    parsed = JSON.parse(text);
   } catch {
-    return { isError: false, data: text };
+    return { isError: false, data: text, untrusted: true };
   }
+  // yazhi-api wraps a result in {type:"tool_output", trust, note, tool, data}
+  // (docs/api/mcp.md §3.1). Unwrap it; a bare result from an older API or
+  // another server is read as is. Either way the data is untrusted: never
+  // put it in front of a model without a data wrapper of your own.
+  if (isObject(parsed) && parsed.type === "tool_output" && "data" in parsed) {
+    return { isError: false, data: parsed.data, untrusted: true };
+  }
+  return { isError: false, data: parsed, untrusted: true };
 }
 
 /** Validate a visitor's request body for one call: `{ "arguments": {…} }`,

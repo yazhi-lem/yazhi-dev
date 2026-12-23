@@ -96,7 +96,7 @@ test("a maintainer's call reaches the tool with their arguments", async () => {
   const res = await callAgentToolRoute(post('{"arguments":{"query":"vpn"}}'), "kural__kb_lookup");
 
   assert.equal(res.status, 200);
-  assert.deepEqual((await res.json()).result, { isError: false, data: [{ article_id: "kb-1" }] });
+  assert.deepEqual((await res.json()).result, { isError: false, data: [{ article_id: "kb-1" }], untrusted: true });
   assert.deepEqual(calls[0].body.params, { name: "kural__kb_lookup", arguments: { query: "vpn" } });
 });
 
