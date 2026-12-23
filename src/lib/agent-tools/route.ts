@@ -12,14 +12,16 @@ import { NextResponse, type NextRequest } from "next/server";
 import { currentAccount, sameOrigin } from "@/lib/circle/session";
 import { CircleCallError } from "@/lib/circle/client";
 import { isMaintainer } from "@/lib/api/maintainers";
+import { readBoundedBody } from "@/lib/api/handlers/http";
 import { AgentToolError, agentToolsClient, agentToolsConfigured, parseCallBody } from "./index";
 
-/** Bodies are read with a hard cap before parsing. */
-const MAX_BODY_BYTES = 8192;
+/** Bodies are read under this cap: a declared length over it is refused
+    before a byte is read, and a chunked body once it passes it. */
+export const MAX_BODY_BYTES = 8192;
 
 function errorResponse(err: AgentToolError): NextResponse {
   return NextResponse.json(
-    { ok: false, error: { code: err.code, message: err.message } },
+    { ok: false, error: { code: err.code, message: err.message, ...(err.ref ? { ref: err.ref } : {}) } },
     { status: err.status, headers: { "Cache-Control": "no-store" } }
   );
 }
@@ -28,7 +30,7 @@ function errorResponse(err: AgentToolError): NextResponse {
 function failed(where: string, err: unknown): NextResponse {
   const error =
     err instanceof AgentToolError ? err : new AgentToolError(502, "upstream_error", "The agent tool call failed.");
-  console.error(`[agent-tools] ${where} failed:`, error.code);
+  console.error(`[agent-tools] ${where} failed:`, error.code, error.ref ? `ref=${error.ref}` : "");
   return errorResponse(error);
 }
 
@@ -73,15 +75,11 @@ export async function callAgentToolRoute(req: NextRequest, name: string): Promis
   const denied = await requireMaintainer();
   if (denied) return errorResponse(denied);
 
-  const declared = Number(req.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+  const read = await readBoundedBody(req, MAX_BODY_BYTES);
+  if (!read.ok) {
     return errorResponse(new AgentToolError(413, "bad_request", "The request body is too large."));
   }
-  const text = await req.text();
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
-    return errorResponse(new AgentToolError(413, "bad_request", "The request body is too large."));
-  }
-  const parsed = parseCallBody(text);
+  const parsed = parseCallBody(read.body);
   if (!parsed.ok) return errorResponse(parsed.error);
 
   try {
