@@ -73,3 +73,22 @@ test("outcomeForError only treats the exact sign-in sentence as sign-in", () => 
   assert.deepEqual(outcomeForError(SIGN_IN_REQUIRED_MESSAGE), { kind: "sign-in" });
   assert.equal(outcomeForError("Sign in later").kind, "error");
 });
+
+test("an error line lets go of the response body", async () => {
+  let cancelled = false;
+  globalThis.fetch = async () => {
+    const enc = new TextEncoder();
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(enc.encode(JSON.stringify({ error: "Circle is unreachable right now." }) + "\n"));
+        // left open: a server that keeps the connection after its error line
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return new Response(body, { status: 200 });
+  };
+  assert.equal((await askAgent({ agentId: "guru", question: "q" })).kind, "error");
+  assert.equal(cancelled, true);
+});
