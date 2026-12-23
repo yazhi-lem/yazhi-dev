@@ -23,7 +23,7 @@ import {
   bridgeAgentFor,
   bridgeCredential,
   createSseDecoder,
-  describeUpstreamError,
+  upstreamFailure,
   type BridgeEvent,
 } from "./bridge";
 
@@ -139,7 +139,9 @@ export async function streamCompletion({
 
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
-    return errorStream(describeUpstreamError(upstream.status, detail || upstream.statusText));
+    return errorStream(
+      upstreamFailure({ status: upstream.status, bodyText: detail || upstream.statusText, agentId })
+    );
   }
 
   const reader = upstream.body.getReader();
