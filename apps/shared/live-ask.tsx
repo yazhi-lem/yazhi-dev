@@ -3,7 +3,9 @@
 
     Signed in to Circle → the question goes to yazhi-api through /api/chat as
     that person (src/lib/chat/ask.ts). Signed out → the screen keeps its
-    sample answers and says so, with a sign-in button. The screen decides
+    sample answers and says so, with a sign-in button. When the check itself
+    fails, the screen still answers from samples, but says it could not
+    check and offers Try again, never Sign in. The screen decides
     nothing about credentials: the server forwards the Circle session, and a
     lapsed one comes back as `sign-in`.
 
@@ -12,10 +14,12 @@ import { useState, type ReactNode } from "react";
 import { CircleDialog } from "@/components/circle/CircleDialog";
 import { useCircleSession } from "@/components/circle/CircleProvider";
 import { askAgent, type AskOutcome } from "@/lib/chat/ask";
+import { askModeFor, type AskMode } from "./ask-mode";
 import type { UiLang } from "./types";
 import "./app.css";
 
-export type AskMode = "checking" | "live" | "sample";
+export type { AskMode } from "./ask-mode";
+export { answersFromSamples } from "./ask-mode";
 
 type Copy = { ta: string; en: string; te: string };
 
@@ -35,6 +39,13 @@ export const LIVE_COPY = {
     te: "మీ ప్రశ్న మీ Circle ఖాతా ద్వారా Yazhiకి వెళ్తుంది.",
   },
   signIn: { ta: "உள்நுழைக", en: "Sign in", te: "సైన్ ఇన్" },
+  unavailableTitle: { ta: "இப்போதைக்கு மாதிரிப் பதில்கள்", en: "Sample answers for now", te: "ప్రస్తుతానికి నమూనా సమాధానాలు" },
+  unavailableBody: {
+    ta: "உங்கள் வட்ட உள்நுழைவைச் சரிபார்க்க முடியவில்லை, அதனால் மாதிரிப் பதில்கள் காட்டப்படுகின்றன.",
+    en: "We couldn't check your Circle sign-in, so these are sample answers.",
+    te: "మీ Circle సైన్ ఇన్‌ను తనిఖీ చేయలేకపోయాము, కాబట్టి ఇవి నమూనా సమాధానాలు.",
+  },
+  tryAgain: { ta: "மீண்டும் முயல்க", en: "Try again", te: "మళ్ళీ ప్రయత్నించండి" },
   noAnswer: { ta: "பதில் வரவில்லை", en: "No answer came back", te: "సమాధానం రాలేదు" },
   signInAgain: {
     ta: "உங்கள் அமர்வு முடிந்துவிட்டது. மீண்டும் உள்நுழைந்து கேளுங்கள்.",
@@ -50,12 +61,12 @@ export function useLiveAsk(agentId: string): {
   mode: AskMode;
   ask: (question: string, onText?: (soFar: string) => void, signal?: AbortSignal) => Promise<AskOutcome>;
   signIn: () => void;
+  retry: () => void;
   dialog: ReactNode;
 } {
   const { state, reload } = useCircleSession();
   const [open, setOpen] = useState(false);
-  const mode: AskMode =
-    state.status === "loading" ? "checking" : state.status === "signed-in" ? "live" : "sample";
+  const mode = askModeFor(state.status);
   return {
     mode,
     ask: async (question, onText, signal) => {
@@ -65,25 +76,46 @@ export function useLiveAsk(agentId: string): {
       return outcome;
     },
     signIn: () => setOpen(true),
+    retry: () => void reload(),
     dialog: open ? <CircleDialog initialMode="signin" onClose={() => setOpen(false)} /> : null,
   };
 }
 
 /** One line telling the person which mode they are in — never a sample shown
     as if it were live, never a live answer described as staying on device. */
-export function AskModeNote({ mode, lang, onSignIn }: { mode: AskMode; lang: UiLang; onSignIn: () => void }) {
+export function AskModeNote({
+  mode,
+  lang,
+  onSignIn,
+  onRetry,
+}: {
+  mode: AskMode;
+  lang: UiLang;
+  onSignIn: () => void;
+  onRetry?: () => void;
+}) {
   if (mode === "checking") return null;
   const live = mode === "live";
+  const [title, body] =
+    mode === "live"
+      ? [LIVE_COPY.liveTitle, LIVE_COPY.liveBody]
+      : mode === "unavailable"
+        ? [LIVE_COPY.unavailableTitle, LIVE_COPY.unavailableBody]
+        : [LIVE_COPY.sampleTitle, LIVE_COPY.sampleBody];
   return (
     <div role="note" className="app-note" data-ask-mode={mode}>
       <strong aria-hidden>{live ? "●" : "i"}</strong>
       <span>
-        <b>{pick(live ? LIVE_COPY.liveTitle : LIVE_COPY.sampleTitle, lang)}.</b>{" "}
-        {pick(live ? LIVE_COPY.liveBody : LIVE_COPY.sampleBody, lang)}
+        <b>{pick(title, lang)}.</b> {pick(body, lang)}
       </span>
-      {!live && (
+      {mode === "sample" && (
         <button type="button" className="app-note__action" onClick={onSignIn}>
           {pick(LIVE_COPY.signIn, lang)}
+        </button>
+      )}
+      {mode === "unavailable" && onRetry && (
+        <button type="button" className="app-note__action" onClick={onRetry}>
+          {pick(LIVE_COPY.tryAgain, lang)}
         </button>
       )}
     </div>

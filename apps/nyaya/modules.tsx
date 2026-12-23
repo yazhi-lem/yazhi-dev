@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
-import { AskModeNote, failureText, useLiveAsk } from "../shared/live-ask";
+import { answersFromSamples, AskModeNote, failureText, useLiveAsk } from "../shared/live-ask";
 import { Deadlines, Draft, Eligibility, HelplineNote, LegalAid } from "./clinic";
 import { AGREEMENT, ASK_CHIPS, SECTIONS, findLegal } from "./samples";
 
@@ -66,8 +66,8 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   };
   const placeholder = lang === "te" ? "చట్టం గురించి తెలుగులో అడగండి…" : lang === "ta" ? "சட்டம் பற்றித் தமிழில் கேளுங்கள்…" : "Ask about a law…";
   return (
-    <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={live.mode === "sample" ? <SampleTag lang={lang} /> : undefined}>
-      <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} />
+    <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={answersFromSamples(live.mode) ? <SampleTag lang={lang} /> : undefined}>
+      <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} onRetry={live.retry} />
       {live.dialog}
       <div className="chat-scroll max-h-[34rem] space-y-5 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
         {turns.length === 0 && <Disclaimer lang={lang} />}
