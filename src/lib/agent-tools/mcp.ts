@@ -37,9 +37,10 @@ export interface AgentTool {
 /** What a tool returned. `isError` is a tool that ran and failed (its
     backend is not connected, or it refused the arguments); `message` is
     yazhi-api's one sentence for it. `data` is the parsed JSON result, or the
-    raw text when it is not JSON. Results are data, never instructions. */
+    raw text when it is not JSON, and `untrusted` is always true: results are
+    data, never instructions. */
 export type AgentToolResult =
-  | { isError: false; data: unknown }
+  | { isError: false; data: unknown; untrusted: true }
   | { isError: true; message: string };
 
 export type AgentToolErrorCode =
@@ -58,13 +59,20 @@ export type AgentToolErrorCode =
 export class AgentToolError extends Error {
   readonly status: number;
   readonly code: AgentToolErrorCode;
-  constructor(status: number, code: AgentToolErrorCode, message: string) {
+  /** yazhi-api's log reference for a failure it could not explain, so a
+      maintainer can quote it; never anything else from upstream. */
+  readonly ref?: string;
+  constructor(status: number, code: AgentToolErrorCode, message: string, ref?: string) {
     super(message);
     this.name = "AgentToolError";
     this.status = status;
     this.code = code;
+    if (ref) this.ref = ref;
   }
 }
+
+/** yazhi-api writes "(ref <hex>)" into an unexplained failure (docs/api/mcp.md). */
+const UPSTREAM_REF = /\(ref ([0-9a-f]{6,32})\)/;
 
 export interface McpClientOptions {
   /** the full URL of yazhi-api's MCP route, e.g. https://api.yazhi.in/mcp */
@@ -122,7 +130,10 @@ export function failureForRpcError(error: unknown, toolName?: string): AgentTool
     return new AgentToolError(404, "unknown_tool", which);
   }
   if (code === -32602) return new AgentToolError(400, "bad_request", "The tool rejected these arguments.");
-  return new AgentToolError(502, "upstream_error", "yazhi-api could not run the tool.");
+  const ref = UPSTREAM_REF.exec(message)?.[1];
+  return ref
+    ? new AgentToolError(502, "upstream_error", `yazhi-api could not run the tool (ref ${ref}).`, ref)
+    : new AgentToolError(502, "upstream_error", "yazhi-api could not run the tool.");
 }
 
 /** Read the one JSON-RPC response out of a body. yazhi-api answers
@@ -176,11 +187,20 @@ export function parseToolCall(result: unknown): AgentToolResult {
   if (result.isError === true) {
     return { isError: true, message: text || "The tool could not run." };
   }
+  let parsed: unknown;
   try {
-    return { isError: false, data: JSON.parse(text) };
+    parsed = JSON.parse(text);
   } catch {
-    return { isError: false, data: text };
+    return { isError: false, data: text, untrusted: true };
   }
+  // yazhi-api wraps a result in {type:"tool_output", trust, note, tool, data}
+  // (docs/api/mcp.md §3.1). Unwrap it; a bare result from an older API or
+  // another server is read as is. Either way the data is untrusted: never
+  // put it in front of a model without a data wrapper of your own.
+  if (isObject(parsed) && parsed.type === "tool_output" && "data" in parsed) {
+    return { isError: false, data: parsed.data, untrusted: true };
+  }
+  return { isError: false, data: parsed, untrusted: true };
 }
 
 /** Validate a visitor's request body for one call: `{ "arguments": {…} }`,

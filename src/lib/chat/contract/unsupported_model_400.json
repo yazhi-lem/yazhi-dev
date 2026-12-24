@@ -1,0 +1,28 @@
+{
+  "provenance": {
+    "captured_at": "2026-12-17",
+    "route": "/v1/chat/completions",
+    "captured_by": "python scripts/capture_chat_contract.py",
+    "upstream": "stub gRPC servicer: deterministic, no model call and no network"
+  },
+  "request": {
+    "model": "no-such-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "vanakkam"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "error": {
+        "code": "unsupported_model",
+        "message": "unsupported model; this API does not proxy foreign providers",
+        "retryable": false
+      }
+    }
+  }
+}

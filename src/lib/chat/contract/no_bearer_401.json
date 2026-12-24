@@ -1,0 +1,28 @@
+{
+  "provenance": {
+    "captured_at": "2026-12-17",
+    "route": "/v1/chat/completions",
+    "captured_by": "python scripts/capture_chat_contract.py",
+    "upstream": "stub gRPC servicer: deterministic, no model call and no network"
+  },
+  "request": {
+    "model": "yazhi",
+    "messages": [
+      {
+        "role": "user",
+        "content": "vanakkam"
+      }
+    ]
+  },
+  "response": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "error": {
+        "code": "invalid_api_key",
+        "message": "a bearer credential is required",
+        "retryable": false
+      }
+    }
+  }
+}
