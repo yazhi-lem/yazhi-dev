@@ -87,6 +87,9 @@ export function Ask({ initial }: { initial?: string }) {
   const [teacherFor, setTeacherFor] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const asked = useRef<string | null>(null);
+  // A question typed while the Circle check is still running waits for it,
+  // so a sample answer never appears before the screen says it is a sample.
+  const held = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textId = useId();
   const nb = notebookOf(notebook);
@@ -96,6 +99,10 @@ export function Ask({ initial }: { initial?: string }) {
     (text: string) => {
       const question = text.trim();
       if (!question) return;
+      if (live.mode === "checking") {
+        held.current = question;
+        return;
+      }
       const id = `${Date.now()}`;
       setTurns((list) => [...list, { id, q: question, pending: true }]);
       setQ("");
@@ -138,6 +145,13 @@ export function Ask({ initial }: { initial?: string }) {
     },
     [notebook, record, live, lang],
   );
+
+  useEffect(() => {
+    if (live.mode === "checking" || !held.current) return;
+    const question = held.current;
+    held.current = null;
+    ask(question);
+  }, [ask, live.mode]);
 
   useEffect(() => {
     // Wait for the Circle check, so a ?q= question goes live when it can.

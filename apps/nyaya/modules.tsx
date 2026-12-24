@@ -33,7 +33,14 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   const live = useLiveAsk("nyaya");
   const inflight = useRef<AbortController | null>(null);
   useEffect(() => () => inflight.current?.abort(), []);
+  // A question asked while the Circle check is still running waits for it,
+  // so a sample answer never appears before the screen says it is a sample.
+  const held = useRef<string | null>(null);
   const ask = (q: string) => {
+    if (live.mode === "checking") {
+      held.current = q;
+      return;
+    }
     const id = uid();
     setTurns((ts) => [...ts, { id, q, pending: true }]);
     if (live.mode === "live") {
@@ -63,6 +70,12 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
       else ctx.log(result.kind === "advice" ? "Declined: asks for advice — handed to legal aid" : "Declined: no matching Act text — handed to legal aid");
     }, 650);
   };
+  useEffect(() => {
+    if (live.mode === "checking" || !held.current) return;
+    const q = held.current;
+    held.current = null;
+    ask(q);
+  });
   const placeholder = lang === "te" ? "చట్టం గురించి తెలుగులో అడగండి…" : lang === "ta" ? "சட்டம் பற்றித் தமிழில் கேளுங்கள்…" : "Ask about a law…";
   return (
     <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={answersFromSamples(live.mode) ? <SampleTag lang={lang} /> : undefined}>
