@@ -54,7 +54,7 @@
   flex-shrink: 0;
   min-height: var(--bub-tap, 2.75rem);
   padding: 0 1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--bub-edge);
   background: var(--md-sys-color-surface-container-high, transparent);
   color: var(--bub-ink);
