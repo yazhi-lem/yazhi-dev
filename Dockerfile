@@ -35,6 +35,10 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# The deploy folder travels inside the image, root-owned. yazhi-api's deploy
+# gate copies it out and runs its release.sh, so what deploys this image is the
+# reviewed code it was built from, never a file CI sends to the server.
+COPY --from=build --chown=root:root --chmod=755 /app/deploy/e2e /deploy
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

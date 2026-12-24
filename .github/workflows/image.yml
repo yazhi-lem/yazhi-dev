@@ -41,6 +41,9 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Release script rollback test
+        run: bash deploy/e2e/release_test.sh
+
       - name: Build
         uses: docker/build-push-action@v6
         with:
