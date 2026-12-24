@@ -33,7 +33,8 @@ function save(name: string, type: string, body: string) {
   a.href = URL.createObjectURL(new Blob([body], { type }));
   a.download = name;
   a.click();
-  URL.revokeObjectURL(a.href);
+  // Revoking in the same tick can cancel the download in Firefox and Safari.
+  setTimeout(() => URL.revokeObjectURL(a.href), 0);
 }
 
 const tel = (number: string) => `tel:${number.replace(/\s/g, "")}`;

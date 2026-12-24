@@ -115,7 +115,8 @@ export const NO_FACTS: ChequeFacts = {
 export function rupees(amount: string): string | null {
   const clean = amount.replace(/[₹,\s]/g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(clean) || Number(clean) <= 0) return null;
-  return `₹${Number(clean).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  // Keep the paise as typed: a demand notice reads ₹1,25,000.50, not .5.
+  return `₹${Number(clean).toLocaleString("en-IN", { minimumFractionDigits: clean.includes(".") ? 2 : 0, maximumFractionDigits: 2 })}`;
 }
 
 /** Facts still needed; the draft shows a bracketed gap for each. */

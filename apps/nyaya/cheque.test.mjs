@@ -58,5 +58,6 @@ test("a missing fact stays a visible gap", () => {
 test("amounts are grouped the Indian way", () => {
   assert.equal(rupees("₹ 12,50,000"), "₹12,50,000");
   assert.equal(rupees("-5"), null);
+  assert.equal(rupees("125000.50"), "₹1,25,000.50", "a demand notice keeps its paise");
   assert.equal(rupees("forty"), null);
 });
