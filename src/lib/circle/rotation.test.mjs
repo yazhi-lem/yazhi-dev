@@ -2,7 +2,7 @@
 // Pure; runs with node --test alone.  npm run test:chat-bridge
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createRotator } from "./rotation.ts";
+import { ROTATION_GRACE_MS, createRotator } from "./rotation.ts";
 
 class Rejected extends Error {}
 
@@ -65,4 +65,8 @@ test("a refusal is not cached, and any other failure is thrown", async () => {
   assert.equal(await rotate("rt-x"), null);
   await assert.rejects(rotate("rt-x"), /unreachable/);
   assert.equal(calls, 2);
+});
+
+test("the grace window stays a few seconds, so an old refresh token can't be replayed for long", () => {
+  assert.ok(ROTATION_GRACE_MS <= 5_000);
 });

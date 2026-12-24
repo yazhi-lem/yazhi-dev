@@ -9,9 +9,12 @@
     had just written, and the person was signed out with nothing to act on.
 
     Now, within one server process, the second caller joins the first
-    caller's refresh and gets the same new pair, including for a short grace
-    period after it lands, so a request that was a moment late still finds
-    it. A rejected refresh returns null and the caller does NOT delete the
+    caller's refresh and gets the same new pair, including for a few seconds
+    after it lands, so a request that was a moment late still finds it. The
+    window is kept short on purpose: inside it a replayed old refresh token
+    gets the new pair without Circle seeing the reuse, so it covers only the
+    sub-second race it exists for. Tokens are held by their SHA-256, never
+    as raw strings. A rejected refresh returns null and the caller does NOT delete the
     cookies: across processes a 401 cannot be told apart from another
     request's rotation, and deleting would undo it. A refresh token that is
     really dead costs one refused call per request until the person signs
@@ -23,7 +26,12 @@ export interface RotatedTokens {
 }
 
 /** How long a finished refresh stays joinable, in milliseconds. */
-export const ROTATION_GRACE_MS = 30_000;
+export const ROTATION_GRACE_MS = 5_000;
+
+async function fingerprint(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 export function createRotator<T extends RotatedTokens>({
   refresh,
@@ -38,18 +46,19 @@ export function createRotator<T extends RotatedTokens>({
   const recent = new Map<string, Promise<T>>();
 
   return async function rotate(refreshToken: string): Promise<T | null> {
-    let pending = recent.get(refreshToken);
+    const key = await fingerprint(refreshToken);
+    let pending = recent.get(key);
     if (!pending) {
       pending = refresh(refreshToken);
-      recent.set(refreshToken, pending);
+      recent.set(key, pending);
       pending.then(
         () => {
-          const timer = setTimeout(() => recent.delete(refreshToken), graceMs);
+          const timer = setTimeout(() => recent.delete(key), graceMs);
           // Never keep a Node process alive just to forget a token.
           if (typeof timer === "object" && timer !== null && "unref" in timer) timer.unref();
         },
         // A failure is not cached: the next request may try again.
-        () => recent.delete(refreshToken)
+        () => recent.delete(key)
       );
     }
     try {
