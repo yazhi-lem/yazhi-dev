@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs ON the E2E VM: release one immutable yazhi-dev image.
 #
-#   sudo deploy/e2e/release.sh forge.yazhi.dev/yazhi-lem/yazhi-dev:sha-abc1234 < pull-token
+#   sudo deploy/e2e/release.sh forge.yazhi.internal/yazhi-lem/yazhi-dev:sha-abc1234 < pull-token
 #   sudo deploy/e2e/release.sh --rollback
 #
 # The deploy workflow ships this folder to $APP_DIR/deploy and calls it with the
