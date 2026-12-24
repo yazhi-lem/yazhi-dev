@@ -10,7 +10,7 @@ name: yazhi-dev
 
 services:
   web:
-    image: ${YAZHI_DEV_IMAGE:?set YAZHI_DEV_IMAGE to an immutable sha- tag from the E2E registry}
+    image: ${YAZHI_DEV_IMAGE:?set YAZHI_DEV_IMAGE to an immutable sha- tag from the forge registry}
     container_name: yazhi-dev-web
     restart: unless-stopped
     env_file:
