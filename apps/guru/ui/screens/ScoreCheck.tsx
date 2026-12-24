@@ -1,7 +1,9 @@
 "use client";
 /** Group IV score check: right answers in, marks out, by the Commission's own
     scheme. It shows the rule that catches people out — below 60 in Tamil, the
-    rest of the paper is not evaluated. The arithmetic is ../../exam-scheme. */
+    rest of the paper is not evaluated. The arithmetic is ../../exam-scheme.
+
+    DRAFT: the Tamil on this screen has no native-speaker sign-off yet. */
 import { useId, useState } from "react";
 import type { Bi } from "@yazhi/workspace/types";
 import { GROUP_IV, standing, type RightAnswers } from "../../exam-scheme";

@@ -1,7 +1,10 @@
 "use client";
 /** Home: one question to start, the lesson you stopped in, the shelf, and
     what you asked last. Every row opens a real screen with the same state the
-    rest of the app uses. */
+    rest of the app uses.
+
+    DRAFT: the Tamil added for the due-questions row has no native-speaker
+    sign-off yet. */
 import { useState } from "react";
 import { dueQuestions, localDay } from "../../revision";
 import { CHAPTERS, NOTEBOOKS, QUIZ, SUGGESTIONS } from "../../samples";

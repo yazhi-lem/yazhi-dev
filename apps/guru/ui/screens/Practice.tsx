@@ -2,7 +2,10 @@
 /** Practice: a quick quiz with an explanation for every answer, the questions
     missed before when they fall due, a past paper to write against, one lesson
     at three depths, and a Group IV score check. The result screen sends
-    you back to the exact page you were weakest on. */
+    you back to the exact page you were weakest on.
+
+    DRAFT: the Tamil added here for the revision list (due banner, review
+    round) has no native-speaker sign-off yet. */
 import { useEffect, useId, useMemo, useState } from "react";
 import { CHAPTERS, CLASS_TOPICS, PAST, QUIZ, tierLabel, type Tier } from "../../samples";
 import { dueQuestions, localDay } from "../../revision";
@@ -295,7 +298,14 @@ export function Practice({ topic }: { topic?: string }) {
           )}
 
           <div className="bub-pair">
-            <Btn tone="stop" onClick={() => setRound((r) => r + 1)}>
+            <Btn
+              tone="stop"
+              onClick={() => {
+                // Leave a review round for good, so Stop does not restart the same due set.
+                setReviewing(null);
+                setRound((r) => r + 1);
+              }}
+            >
               {t(P.stop)}
             </Btn>
             {checked ? (
