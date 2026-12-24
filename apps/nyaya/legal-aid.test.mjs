@@ -25,7 +25,7 @@ test("nobody is told a flat no", () => {
   assert.deepEqual(checkAid(none, "ts", false), { verdict: "ask", clauses: [] });
 });
 
-test("limits match yazhi-api agents/nyaya/eligibility.py", () => {
+test("income limits are the ones copied from yazhi-api agents/nyaya/eligibility.py at ccd47b5", () => {
   assert.deepEqual(INCOME_LIMIT_INR, { tn: 300_000, ts: 100_000 });
 });
 
