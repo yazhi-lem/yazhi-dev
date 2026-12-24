@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs ON the E2E VM: release one immutable yazhi-dev image.
 #
-#   sudo deploy/e2e/release.sh ghcr.io/yazhi-lem/yazhi-dev:sha-abc1234 < ghcr-token
+#   sudo deploy/e2e/release.sh registry.e2enetworks.net/yazhi/yazhi-dev:sha-abc1234 < pull-token
 #   sudo deploy/e2e/release.sh --rollback
 #
 # The deploy workflow ships this folder to $APP_DIR/deploy and calls it with the
-# GHCR token on stdin (read once, handed to `docker login`, never written).
+# registry pull token on stdin (read once, handed to `docker login`, never written).
 # Needs: Docker + Compose, the yazhi-front network and sites folder (made by the
 # yazhi-api release with --with front), and $APP_DIR/.env.production.
 set -euo pipefail
@@ -42,7 +42,8 @@ docker network inspect "$NETWORK" >/dev/null 2>&1 \
 if [ ! -t 0 ]; then
   token="$(cat)"
   if [ -n "$token" ]; then
-    printf '%s' "$token" | docker login ghcr.io -u "${GHCR_USER:-yazhi}" --password-stdin >/dev/null
+    # The image ref's host is the registry (E2E's, in India); a pull-only token.
+    printf '%s' "$token" | docker login "${image%%/*}" -u "${REGISTRY_USER:?REGISTRY_USER is not set}" --password-stdin >/dev/null
     unset token
   fi
 fi

@@ -3,13 +3,15 @@ name: Deploy to E2E
 # Releases the image "Site image" just published to the India VM on E2E
 # Networks (see yazhi-api docs/operations/E2E_PIPELINE.md):
 #
-#   main push -> "Build & Deploy Yazhi Site" (tests) + "Site image" (ghcr sha-<7>)
+#   main push -> "Build & Deploy Yazhi Site" (tests) + "Site image" (sha-<7> in E2E's registry)
 #             -> this workflow: check the tests passed on that commit, ship
 #                deploy/e2e to the VM, run its release.sh there.
 #
 # OFF BY DEFAULT. Nothing runs until an admin sets:
 #   secrets   E2E_HOST (user@address), E2E_SSH_KEY (deploy-only key),
-#             E2E_KNOWN_HOSTS (`ssh-keyscan -t ed25519 <address>`, checked by hand)
+#             E2E_KNOWN_HOSTS (`ssh-keyscan -t ed25519 <address>`, checked by hand),
+#             E2E_REGISTRY_PULL_USER / E2E_REGISTRY_PULL_TOKEN (pull-only token)
+#   variable  E2E_REGISTRY_PROJECT (the E2E registry project image.yml uses)
 #   variable  DEPLOY_ENABLED=true
 # and the VM has /opt/yazhi-dev/.env.production (from deploy/e2e/env.example).
 # Roll back: run this workflow by hand with an earlier commit's sha.
@@ -28,7 +30,6 @@ on:
 permissions:
   contents: read
   actions: read
-  packages: read
 
 concurrency:
   group: deploy-e2e
@@ -95,16 +96,20 @@ jobs:
       - name: Ship and release
         env:
           E2E_HOST: ${{ secrets.E2E_HOST }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GHCR_USER: ${{ github.actor }}
+          # Pull-only: the VM can fetch images but never replace one.
+          REGISTRY_USER: ${{ secrets.E2E_REGISTRY_PULL_USER }}
+          REGISTRY_TOKEN: ${{ secrets.E2E_REGISTRY_PULL_TOKEN }}
+          PROJECT: ${{ vars.E2E_REGISTRY_PROJECT }}
         run: |
           set -euo pipefail
           ssh_() { ssh -F "$RUNNER_TEMP/ssh/config" "$E2E_HOST" "$@"; }
           sudo_='if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo -n "$@"; fi'
-          image="ghcr.io/${GITHUB_REPOSITORY}:sha-${SHA::7}"
+          [ -n "$PROJECT" ] || { echo "::error::variable E2E_REGISTRY_PROJECT is not set"; exit 1; }
+          [ -n "$REGISTRY_TOKEN" ] || { echo "::error::secret E2E_REGISTRY_PULL_TOKEN is not set"; exit 1; }
+          image="registry.e2enetworks.net/${PROJECT}/yazhi-dev:sha-${SHA::7}"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
           tar -C deploy/e2e -cf - . | ssh_ "as_root() { $sudo_; }; as_root mkdir -p /opt/yazhi-dev/deploy && as_root tar -C /opt/yazhi-dev/deploy -xf -"
-          printf '%s' "$GHCR_TOKEN" | ssh_ "as_root() { $sudo_; }; as_root env GHCR_USER='$GHCR_USER' APP_DIR=/opt/yazhi-dev bash /opt/yazhi-dev/deploy/release.sh '$image'"
+          printf '%s' "$REGISTRY_TOKEN" | ssh_ "as_root() { $sudo_; }; as_root env REGISTRY_USER='$REGISTRY_USER' APP_DIR=/opt/yazhi-dev bash /opt/yazhi-dev/deploy/release.sh '$image'"
 
       - name: Summary
         if: always()
