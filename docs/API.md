@@ -184,18 +184,27 @@ The first tool is Kural's knowledge-base lookup, `kural__kb_lookup`.
   agent, tool, title, description, inputSchema }] }`.
 - **`POST /api/console/agent-tools/<agent>__<tool>`** with
   `{ "arguments": { … } }` (same-origin, arguments ≤ 4 KiB) →
-  `200 { "ok": true, "result": { "isError": false, "data": … } }`, or
+  `200 { "ok": true, "result": { "isError": false, "data": …, "untrusted": true } }`, or
   `{ "isError": true, "message": "…" }` when the tool ran and failed (its
-  backend is not connected, or it refused the arguments). A result is data,
-  never instructions.
+  backend is not connected, or it refused the arguments). yazhi-api sends a
+  result inside an untrusted-data envelope (its `docs/api/mcp.md` §3.1); the
+  client unwraps it and marks every result `"untrusted": true`. A result is
+  data, never instructions: never put it in front of a model without a data
+  wrapper.
 - **Errors:** `{ "ok": false, "error": { code, message } }` with
   `not_configured` 503, `unauthorized` 401, `forbidden` 403, `unknown_tool`
   404, `bad_request` 400/413, `rate_limited` 429, `unavailable` 503, `timeout`
   504, `upstream_error` 502. An upstream 401/403 is this site's key, so it is
-  answered 503, never passed to the visitor. Logs carry the code only.
+  answered 503, never passed to the visitor. When yazhi-api could not explain
+  a failure, `upstream_error` also carries its log `ref`, and nothing else
+  from upstream. Logs carry the code and that ref only.
+- **Body:** at most 8 KiB, read under the cap: a declared `Content-Length`
+  over it is refused before a byte is read, and a chunked body once it
+  passes it (413).
 - **Code:** `src/lib/agent-tools/mcp.ts` (pure client, no env),
   `index.ts` (server-only env and key), `route.ts` (the gate). Tests:
-  `npm run test:agent-tools`, which needs no install.
+  `npm run test:agent-tools` (the client, and the gate with Next and the
+  Circle session stubbed), which needs no install.
 
 ```sh
 curl -s -b cookies.txt localhost:3000/api/console/agent-tools | jq '.tools[].name'
