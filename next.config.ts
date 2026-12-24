@@ -6,6 +6,10 @@ import type { NextConfig } from "next";
 initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
+  // A self-contained server in .next/standalone, for the container that runs
+  // on the E2E VM (Dockerfile). The Cloudflare build (OpenNext) also builds
+  // standalone, so this changes nothing for it.
+  output: "standalone",
   // the Bubble UI library is one page now; its old sub-pages point into it
   async redirects() {
     return [

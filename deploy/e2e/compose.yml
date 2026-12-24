@@ -1,0 +1,41 @@
+# yazhi.dev on the E2E VM. Deployed by .github/workflows/deploy-e2e.yml to
+# /opt/yazhi-dev; see yazhi-api docs/operations/E2E_PIPELINE.md for the VM.
+#
+# The site joins only `yazhi-front`, the network the yazhi-api Caddy created
+# (release.sh --with tls --with front). Caddy reaches it as yazhi-dev-web:3000
+# through deploy/e2e/yazhi-dev.caddy. Nothing is published on the host, and the
+# site cannot reach Postgres or Capitol: it calls the API by its public name.
+
+name: yazhi-dev
+
+services:
+  web:
+    image: ${YAZHI_DEV_IMAGE:?set YAZHI_DEV_IMAGE to an immutable ghcr tag}
+    container_name: yazhi-dev-web
+    restart: unless-stopped
+    env_file:
+      # Written once on the VM from deploy/e2e/env.example, mode 600. Holds
+      # YAZHI_API_KEY and the registry secret; never committed, never in CI.
+      - ${APP_DIR:-/opt/yazhi-dev}/.env.production
+    networks:
+      - front
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${YAZHI_DEV_MEM:-768m}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  front:
+    external: true
+    name: ${YAZHI_FRONT_NETWORK:-yazhi-front}
