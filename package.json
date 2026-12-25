@@ -5,17 +5,23 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cloudflare": "opennextjs-cloudflare build",
+    "preview:cloudflare": "opennextjs-cloudflare build && wrangler dev",
+    "deploy:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "eslint",
-    "test:tokens": "node --test scripts/tokens.test.mjs",
+    "test:tokens": "node --test scripts/tokens.test.mjs scripts/clear-palette.test.mjs",
+    "test:circle": "node --test --test-force-exit scripts/circle-client.test.mjs",
     "i18n:check": "node scripts/i18n-extract.mjs --check",
     "i18n:extract": "node scripts/i18n-extract.mjs",
     "gen:hindi-review": "node --experimental-strip-types --import ./packages/i18n/scripts/register.mjs scripts/gen-hindi-review.mjs",
     "gen:locale-switcher": "node scripts/gen-locale-switcher.mjs",
     "api-kernel:test": "node --import ./scripts/api-kernel.hooks.mjs --test scripts/api-kernel.test.mjs",
+    "test:console": "node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/console/normalize.test.mjs scripts/console-standalone.test.mjs scripts/console-contracts.test.mjs scripts/console-claims.test.mjs",
     "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
-    "test:console": "node --test --experimental-strip-types scripts/console-shell.test.mjs scripts/console-auth.test.mjs scripts/console-elevation.test.mjs scripts/console-overview.test.mjs scripts/console-health.test.mjs scripts/console-audit.test.mjs scripts/console-corpus.test.mjs scripts/console-record.test.mjs scripts/console-i18n.test.mjs scripts/console-a11y.test.mjs scripts/console-visual.test.mjs scripts/console-header.test.mjs scripts/console-services.test.mjs",
-    "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs"
+    "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs",
+    "test:chat-bridge": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/chat/bridge.test.mjs src/lib/chat/backend.test.mjs src/lib/chat/contract.test.mjs",
+    "test:agent-tools": "node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs src/lib/agent-tools/mcp.test.mjs src/lib/agent-tools/route.test.mjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.5",
@@ -25,6 +31,7 @@
     "framer-motion": "^12.38.0",
     "gsap": "^3.12.5",
     "lenis": "^1.1.13",
+    "lucide-react": "^0.511.0",
     "next": "16.2.4",
     "protobufjs": "^7.6.6",
     "react": "19.2.4",
@@ -36,6 +43,7 @@
     "three": "^0.184.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.18.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -43,6 +51,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   }
 }

@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-16T12:54:47.965Z",
-  "filesScanned": 307,
+  "generatedAt": "2026-12-25T13:11:46.211Z",
+  "filesScanned": 351,
   "site": {
     "keys": 266,
     "hiDrafts": 266,
     "dynamicFamilies": []
   },
   "chrome": {
-    "keys": 198
+    "keys": 194
   },
   "bubble": {
     "keys": 188,

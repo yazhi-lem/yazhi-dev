@@ -72,10 +72,15 @@ function room(c: AudioContext): AudioBuffer {
   return ir;
 }
 
+/** Safari's prefixed constructor is not in lib.dom's Window. */
+interface LegacyAudioWindow extends Window {
+  webkitAudioContext?: typeof AudioContext;
+}
+
 /** Makes the audio graph. Call from a person's gesture; safe to call again. */
 export async function wake(): Promise<boolean> {
   if (typeof window === "undefined") return false;
-  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Ctor = window.AudioContext ?? (window as LegacyAudioWindow).webkitAudioContext;
   if (!Ctor) return false;
   if (!ctx) {
     ctx = new Ctor();

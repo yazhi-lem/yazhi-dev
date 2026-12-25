@@ -3,6 +3,7 @@ import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
 import { sameOrigin } from "@/lib/circle/session";
 import type { ChatRequest } from "@/lib/chat/types";
+import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,7 +69,12 @@ export async function POST(req: NextRequest) {
     .slice(-MAX_TURNS)
     .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_TURN_CHARS) }));
 
-  const stream = await streamFromBackend({ agent, messages: safeMessages });
+  // Only a language the user chose: no cookie means no preference, and the
+  // API never infers Tamil from an English default (contract §2.3).
+  const localeCookie = req.cookies.get(LOCALE_COOKIE)?.value;
+  const language = localeCookie ? readLocaleFromCookies(localeCookie) : undefined;
+
+  const stream = await streamFromBackend({ agent, messages: safeMessages, language });
 
   return new Response(stream, {
     headers: {

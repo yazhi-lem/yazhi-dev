@@ -4,7 +4,7 @@
 
 import type { ThinaiKey } from "./tinai-keys";
 
-export type Provider = "adhan" | "gemini" | "openai";
+export type Provider = "adhan";
 
 export interface Agent {
   id: string;
@@ -26,9 +26,8 @@ export interface Agent {
   tinai: ThinaiKey;
   /** a few first questions, shown before the conversation starts */
   starters: string[];
-  /** "yazhi": Yazhi's own agents, on Adhan through yazhi-api;
-      "guest": general assistants on outside models */
-  group: "yazhi" | "guest";
+  /** Yazhi's own agents, on Adhan through yazhi-api */
+  group: "yazhi";
   /** the bubble's mark; defaults to the first letter of taName */
   glyph?: string;
   /** Yazhi agents: who the agent is, in a sentence or two */
@@ -68,8 +67,10 @@ export interface ChatRequest {
   messages: Message[];
 }
 
-/** NDJSON lines streamed back to the client. */
+/** NDJSON lines streamed back to the client. `agent` names the yazhi-api
+    agent that answered (Yazhi Bridge); readers that do not know it skip it. */
 export type ChatChunk =
   | { text: string }
+  | { agent: string }
   | { error: string }
   | { done: boolean };

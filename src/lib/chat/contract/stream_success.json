@@ -1,0 +1,73 @@
+{
+  "provenance": {
+    "captured_at": "2026-12-17",
+    "route": "/v1/chat/completions",
+    "captured_by": "python scripts/capture_chat_contract.py",
+    "upstream": "stub gRPC servicer: deterministic, no model call and no network"
+  },
+  "request": {
+    "model": "yazhi",
+    "messages": [
+      {
+        "role": "user",
+        "content": "vanakkam"
+      }
+    ],
+    "stream": true
+  },
+  "response": {
+    "status": 200,
+    "content_type": "text/event-stream",
+    "frames": [
+      {
+        "id": "run_run-contract",
+        "object": "chat.completion.chunk",
+        "created": 1797487368,
+        "model": "yazhi",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": ""
+            },
+            "finish_reason": null
+          }
+        ],
+        "yazhi": {
+          "run_id": "run-contract",
+          "agent": "yazhi",
+          "streaming_mode": "buffered"
+        }
+      },
+      {
+        "id": "run_run-contract",
+        "object": "chat.completion.chunk",
+        "created": 1797487368,
+        "model": "yazhi",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "vanakkam"
+            },
+            "finish_reason": null
+          }
+        ]
+      },
+      {
+        "id": "run_run-contract",
+        "object": "chat.completion.chunk",
+        "created": 1797487368,
+        "model": "yazhi",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {},
+            "finish_reason": "stop"
+          }
+        ]
+      }
+    ]
+  }
+}

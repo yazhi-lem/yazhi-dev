@@ -36,6 +36,11 @@ export async function writeSession(tokens: CircleTokens): Promise<void> {
   jar.set(REFRESH_COOKIE, tokens.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
 }
 
+export async function getAccessToken(): Promise<string | null> {
+  const jar = await cookies();
+  return jar.get(ACCESS_COOKIE)?.value ?? null;
+}
+
 export async function clearSession(): Promise<void> {
   const jar = await cookies();
   jar.delete(ACCESS_COOKIE);

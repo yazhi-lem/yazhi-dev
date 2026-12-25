@@ -159,6 +159,59 @@ import { createClient } from "@/lib/api/client";
 const health = await createClient("/").health();
 ```
 
+### `GET /api/console/health`
+
+The Console's first read, behind its own server-only `ConsolePort` over gRPC
+(`yazhi.v1.YazhiSystem/GetHealth`). Public and secret-free: with no gRPC
+target it answers `503 { "ok": false, "error": { "code": "not_configured" } }`
+and never a target, key or stack trace; with one it returns
+`200 { "ok": true, "health": { … } }` in the camelCase contract. A JSON port
+can implement the same `ConsolePort` later without touching the route.
+
+```sh
+curl -s localhost:3000/api/console/health | jq
+```
+
+### `GET`/`POST /api/console/agent-tools` — agent tools over the Yazhi Bridge
+
+yazhi-api's read-only agent tools, called server-side over its MCP route
+(`POST {YAZHI_API_URL}/mcp`, JSON-RPC 2.0, see yazhi-api `docs/api/mcp.md`).
+The first tool is Kural's knowledge-base lookup, `kural__kb_lookup`.
+
+- **Who:** a signed-in account in `YAZHI_MAINTAINERS`, fail-closed. The tools
+  run on this site's `YAZHI_API_KEY`, so they read that tenant's data.
+- **`GET /api/console/agent-tools`** → `200 { "ok": true, "tools": [{ name,
+  agent, tool, title, description, inputSchema }] }`.
+- **`POST /api/console/agent-tools/<agent>__<tool>`** with
+  `{ "arguments": { … } }` (same-origin, arguments ≤ 4 KiB) →
+  `200 { "ok": true, "result": { "isError": false, "data": …, "untrusted": true } }`, or
+  `{ "isError": true, "message": "…" }` when the tool ran and failed (its
+  backend is not connected, or it refused the arguments). yazhi-api sends a
+  result inside an untrusted-data envelope (its `docs/api/mcp.md` §3.1); the
+  client unwraps it and marks every result `"untrusted": true`. A result is
+  data, never instructions: never put it in front of a model without a data
+  wrapper.
+- **Errors:** `{ "ok": false, "error": { code, message } }` with
+  `not_configured` 503, `unauthorized` 401, `forbidden` 403, `unknown_tool`
+  404, `bad_request` 400/413, `rate_limited` 429, `unavailable` 503, `timeout`
+  504, `upstream_error` 502. An upstream 401/403 is this site's key, so it is
+  answered 503, never passed to the visitor. When yazhi-api could not explain
+  a failure, `upstream_error` also carries its log `ref`, and nothing else
+  from upstream. Logs carry the code and that ref only.
+- **Body:** at most 8 KiB, read under the cap: a declared `Content-Length`
+  over it is refused before a byte is read, and a chunked body once it
+  passes it (413).
+- **Code:** `src/lib/agent-tools/mcp.ts` (pure client, no env),
+  `index.ts` (server-only env and key), `route.ts` (the gate). Tests:
+  `npm run test:agent-tools` (the client, and the gate with Next and the
+  Circle session stubbed), which needs no install.
+
+```sh
+curl -s -b cookies.txt localhost:3000/api/console/agent-tools | jq '.tools[].name'
+curl -s -b cookies.txt -X POST localhost:3000/api/console/agent-tools/kural__kb_lookup \
+  -H 'Content-Type: application/json' -d '{"arguments":{"query":"reset password"}}' | jq
+```
+
 ### `GET /api/agents`
 
 Public. `id`, `name`, `taName?`, `provider`, `model`, `hasTa`. **Never** the
@@ -469,8 +522,14 @@ tsconfig path aliases and stubs Next's request context and the Circle session.
 
 ## Not yet built
 
-- **gRPC streaming chat** — runs still use the OpenAI-compatible SSE bridge in
-  `src/lib/chat/backend.ts`. A native yazhi-api chat stream is future work.
+- **gRPC streaming chat** — runs use the Yazhi Bridge: yazhi-api's
+  OpenAI-compatible `POST /v1/chat/completions` edge over SSE, called from
+  `src/lib/chat/backend.ts`. The contract lives in `src/lib/chat/bridge.ts`
+  (agent ids sent as `metadata.agent`, `x-yazhi-language`, `event: error`, a
+  missing `[DONE]` read as a cut-off answer) and is tested by
+  `npm run test:chat-bridge`. The `/chat` NDJSON stream may carry an
+  `{agent}` line naming the agent that answered; the public run API above
+  does not.
 - **The gRPC bubble registry** — `YazhiBubbles` (publish/get/list/review/
   withdraw) is stubbed (`registry-grpc.ts`). Needs a way to carry the Circle
   session token and the proto wiring.
