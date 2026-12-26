@@ -59,6 +59,8 @@ export async function dropAccessToken(): Promise<void> {
 
 export async function clearSession(): Promise<void> {
   const jar = await cookies();
+  const refresh = jar.get(REFRESH_COOKIE)?.value;
+  if (refresh) await rotate.forget(refresh);
   jar.delete(ACCESS_COOKIE);
   jar.delete(REFRESH_COOKIE);
 }
