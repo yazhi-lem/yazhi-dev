@@ -15,6 +15,8 @@
     Tamil is first because yazhi.dev is Tamil-first; the rest follow the
     Schedule's own alphabetical order. */
 
+import type { BubbleVersion } from "@/lib/api/types";
+
 export interface CommunityLanguage {
   /** BCP-47 primary subtag, e.g. "ta" */
   tag: string;
@@ -68,4 +70,11 @@ export function communityLanguage(tag: string | null | undefined): CommunityLang
     page shows every language rather than an empty filter nobody chose. */
 export function hubLanguageFilter(raw: string | null | undefined): CommunityLanguage | undefined {
   return communityLanguage(raw?.trim());
+}
+
+/** The languages a registry version declares: v1 carries `languages`; a v0
+    manifest has none, so it lists nothing rather than guessing. */
+export function bubbleLanguages(version: Pick<BubbleVersion, "manifest">): string[] {
+  const m = version.manifest;
+  return m.schema === "yazhi.bubble/v1" ? m.languages : [];
 }

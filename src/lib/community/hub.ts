@@ -29,6 +29,7 @@ export async function hubBubbles(query: HubQuery): Promise<HubResult> {
     ...(query.lang ? { lang: query.lang } : {}),
     ...(query.q ? { q: query.q } : {}),
   };
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const client = createClient(
       async () => (await import("@/lib/api/ports-local")).localPort(),
@@ -36,19 +37,18 @@ export async function hubBubbles(query: HubQuery): Promise<HubResult> {
     );
     const page = await Promise.race([
       client.listBubbles(listQuery),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_MS)),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), TIMEOUT_MS);
+      }),
     ]);
     if (!page) return { state: "error", reason: "timeout" };
     const bubbles = page.bubbles.filter((b) => b.visibility === "public" && Boolean(b.manifest));
     return { state: "ok", bubbles, more: Boolean(page.nextPageToken) };
   } catch {
     return { state: "error", reason: "unavailable" };
+  } finally {
+    // one timer per request otherwise, left running after a fast answer
+    if (timer) clearTimeout(timer);
   }
 }
 
-/** The languages a version declares: v1 carries `languages`; a v0 manifest
-    has none, so it lists nothing rather than guessing. */
-export function bubbleLanguages(version: BubbleVersion): string[] {
-  const m = version.manifest;
-  return m.schema === "yazhi.bubble/v1" ? m.languages : [];
-}

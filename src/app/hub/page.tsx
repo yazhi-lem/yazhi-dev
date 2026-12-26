@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 import { LINKS } from "@/lib/content";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 import { siteCopy } from "@/lib/site-copy";
-import { bubbleLanguages, hubBubbles } from "@/lib/community/hub";
-import { COMMUNITY_LANGUAGES, communityLanguage, hubLanguageFilter } from "@/lib/community/languages";
+import { hubBubbles } from "@/lib/community/hub";
+import { bubbleLanguages, COMMUNITY_LANGUAGES, communityLanguage, hubLanguageFilter } from "@/lib/community/languages";
 import type { BubbleVersion } from "@/lib/api/types";
 
 /** /hub — the builder hub: published bubbles from the community registry,

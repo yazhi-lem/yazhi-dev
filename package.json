@@ -18,6 +18,7 @@
     "gen:locale-switcher": "node scripts/gen-locale-switcher.mjs",
     "api-kernel:test": "node --import ./scripts/api-kernel.hooks.mjs --test scripts/api-kernel.test.mjs",
     "test:console": "node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/console/normalize.test.mjs scripts/console-standalone.test.mjs scripts/console-contracts.test.mjs scripts/console-claims.test.mjs",
+    "test:community": "node --test --experimental-strip-types scripts/community.test.mjs",
     "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
     "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs",
     "test:chat-bridge": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/chat/bridge.test.mjs src/lib/chat/backend.test.mjs src/lib/chat/contract.test.mjs",
