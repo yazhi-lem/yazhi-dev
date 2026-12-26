@@ -25,6 +25,10 @@ export interface RotatedTokens {
   refreshToken: string;
 }
 
+export type Rotator<T> = ((refreshToken: string) => Promise<T | null>) & {
+  forget: (refreshToken: string) => Promise<void>;
+};
+
 /** How long a finished refresh stays joinable, in milliseconds. */
 export const ROTATION_GRACE_MS = 5_000;
 
@@ -42,10 +46,10 @@ export function createRotator<T extends RotatedTokens>({
   /** True when the failure means "this refresh token is not accepted". */
   isRejected: (err: unknown) => boolean;
   graceMs?: number;
-}): (refreshToken: string) => Promise<T | null> {
+}): Rotator<T> {
   const recent = new Map<string, Promise<T>>();
 
-  return async function rotate(refreshToken: string): Promise<T | null> {
+  async function rotate(refreshToken: string): Promise<T | null> {
     const key = await fingerprint(refreshToken);
     let pending = recent.get(key);
     if (!pending) {
@@ -67,5 +71,13 @@ export function createRotator<T extends RotatedTokens>({
       if (isRejected(err)) return null;
       throw err;
     }
-  };
+  }
+
+  /** Drop any finished refresh for this token, so sign-out ends the grace
+      window at once instead of leaving the new pair joinable. */
+  async function forget(refreshToken: string): Promise<void> {
+    recent.delete(await fingerprint(refreshToken));
+  }
+
+  return Object.assign(rotate, { forget });
 }

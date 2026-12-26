@@ -70,3 +70,12 @@ test("a refusal is not cached, and any other failure is thrown", async () => {
 test("the grace window stays a few seconds, so an old refresh token can't be replayed for long", () => {
   assert.ok(ROTATION_GRACE_MS <= 5_000);
 });
+
+test("signing out ends the grace window at once", async () => {
+  const circle = fakeCircle();
+  const rotate = createRotator({ refresh: circle.refresh, isRejected, graceMs: 1_000 });
+  await rotate("rt-0");
+  await rotate.forget("rt-0");
+  assert.equal(await rotate("rt-0"), null, "the old token no longer mints the new pair");
+  assert.equal(circle.calls.length, 2);
+});
