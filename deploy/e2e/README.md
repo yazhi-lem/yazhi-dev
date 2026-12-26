@@ -17,10 +17,11 @@ Valav turns deploys on (`DEPLOY_ENABLED=true`) after every item here is done:
 5. The repository has `E2E_HOST`, `E2E_SSH_KEY`, `E2E_KNOWN_HOSTS`,
    `REGISTRY_PULL_USER`, `REGISTRY_PULL_TOKEN`, and the variables
    `REGISTRY_HOST` and `REGISTRY_NAMESPACE`.
-6. The repository variables `CI_RUNNER_LABEL` (the forge's build runner, for
-   the tests and `Site image`) and `DEPLOY_RUNNER_LABEL=deploy` (the forge's
-   separate deploy runner, for `deploy-e2e.yml`) are set, and both runners are
-   online (yazhi-api `docs/operations/FORGE.md`, steps 4 and 7).
+6. The repository variable `CI_RUNNER_LABEL` (the forge's build runner, for
+   the tests and `Site image`) is set, and both forge runners are online,
+   including the deploy runner with the `deploy` label, the only one
+   `deploy-e2e.yml` runs on (yazhi-api `docs/operations/FORGE.md`, steps 4
+   and 7).
 7. On the forge, the deploy job's token can read commit statuses: run
    `deploy-e2e.yml` once by hand and check that the "Wait for green checks"
    step gets past its first request.
