@@ -164,22 +164,6 @@ function ndjsonOk(description: string): Json {
   };
 }
 
-function streamOk(description: string): Json {
-  return {
-    description,
-    content: {
-      "application/x-ndjson": {
-        schema: { type: "string" },
-        example: '{"text":"வணக்கம்"}\n{"done":true}\n',
-      },
-      "text/event-stream": {
-        schema: { type: "string" },
-        example: 'data: {"text":"வணக்கம்"}\n\ndata: {"done":true}\n\ndata: [DONE]\n\n',
-      },
-    },
-  };
-}
-
 const queryParameter = (name: string, description: string, schema: Json = { type: "string" }): Json => ({
   name,
   in: "query",

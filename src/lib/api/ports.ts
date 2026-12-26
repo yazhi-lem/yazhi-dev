@@ -35,7 +35,6 @@ import type {
   RunTurn,
   StreamFormat,
   TranslateEntryInput,
-  TranslateResponse,
   WithdrawInput,
   WithdrawResponse,
 } from "./types";

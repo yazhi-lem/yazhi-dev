@@ -35,7 +35,7 @@ function OnboardingForm() {
     fetch("/api/geo")
       .then((r) => r.json())
       .then((data: Geo) => setGeo(data))
-      .catch(() => setGeo({ cluster: t("onboarding.unknownRegion"), country: null }));
+      .catch(() => setGeo({ cluster: "", country: null }));
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -45,7 +45,7 @@ function OnboardingForm() {
     const user = createUser({
       yazhName,
       phone,
-      city: geo?.cluster ?? t("onboarding.unknownRegion"),
+      city: geo?.cluster || t("onboarding.unknownRegion"),
       role: isDeveloper ? "Developer" : undefined,
     });
     if (isDeveloper) {
@@ -163,7 +163,7 @@ function OnboardingForm() {
           <div className="flex items-start gap-2 text-xs font-mono text-zinc-500">
             <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-green-500" aria-hidden />
             {geo ? (
-              <span>{site("site.onboarding.nodeRegion", { region: geo.cluster })}</span>
+              <span>{site("site.onboarding.nodeRegion", { region: geo.cluster || t("onboarding.unknownRegion") })}</span>
             ) : (
               <span>{site("site.onboarding.detecting")}</span>
             )}
