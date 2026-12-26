@@ -16,6 +16,12 @@ RUN npm ci --no-audit --no-fund
 
 FROM node:${NODE_VERSION}-bookworm-slim AS build
 WORKDIR /app
+# The slim image has no CA bundle, and `next build` starts workerd through
+# initOpenNextCloudflareForDev() in next.config.ts, which refuses to start
+# without one ("No CA certificates were loaded from the system").
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_SITE_URL=https://yazhi.dev
 ARG NEXT_PUBLIC_GURU_DEMO_RUNTIME=

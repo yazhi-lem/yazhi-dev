@@ -17,7 +17,14 @@ Valav turns deploys on (`DEPLOY_ENABLED=true`) after every item here is done:
 5. The repository has `E2E_HOST`, `E2E_SSH_KEY`, `E2E_KNOWN_HOSTS`,
    `REGISTRY_PULL_USER`, `REGISTRY_PULL_TOKEN`, and the variables
    `REGISTRY_HOST` and `REGISTRY_NAMESPACE`.
-6. One `Site image` run on `main` is green.
+6. The repository variables `CI_RUNNER_LABEL` (the forge's build runner, for
+   the tests and `Site image`) and `DEPLOY_RUNNER_LABEL=deploy` (the forge's
+   separate deploy runner, for `deploy-e2e.yml`) are set, and both runners are
+   online (yazhi-api `docs/operations/FORGE.md`, steps 4 and 7).
+7. On the forge, the deploy job's token can read commit statuses: run
+   `deploy-e2e.yml` once by hand and check that the "Wait for green checks"
+   step gets past its first request.
+8. One `Site image` run on `main` is green.
 
 ## A release
 
@@ -26,10 +33,12 @@ Valav turns deploys on (`DEPLOY_ENABLED=true`) after every item here is done:
 `release yazhi-dev sha-<7>`. The gate copies `/deploy` out of that image and
 runs its `release.sh`, which:
 
-1. pulls the image and starts it;
-2. if it does not become healthy within two minutes, starts the previous
-   release again and fails the run;
-3. installs the Caddy site and reloads the front door;
+1. pulls the image, unless it is already on the server (always so for a
+   rollback, which the gate runs with no registry login), and starts it;
+2. if it does not become healthy within two minutes, starts the release that
+   was serving again and fails the run; this holds for a rollback too;
+3. records the release in `releases.log` once it is healthy, then installs the
+   Caddy site and reloads the front door;
 4. checks `https://yazhi.dev/api/health` through Caddy and fails the run if it
    does not answer.
 
