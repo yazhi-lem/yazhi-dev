@@ -29,7 +29,7 @@ function ChatSpace({ name, alt, preview }: { name: string; alt: string; preview:
               a green "online" dot here would be a claim the site can't back. */}
           <p className="flex items-center gap-1.5 text-xs text-ivory-dim">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
-            preview — Tamil, Telugu, Hindi
+            {preview}
           </p>
         </div>
       </div>

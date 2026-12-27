@@ -29,7 +29,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -70,7 +70,7 @@ const {
 } = manifestMod;
 const { compareVersion, bumpVersion, isVersion, latestVersion, versionDelta, isValidBubbleName } = bubbleMod;
 const { canonicalJson, signManifest, verifyManifest } = signingMod;
-const { InMemoryRegistry, RegistryError, canSee, memoryRegistry, encodePageToken, decodePageToken, clampPageSize } = registryMod;
+const { RegistryError, canSee, memoryRegistry, encodePageToken, decodePageToken, clampPageSize } = registryMod;
 const { API_VERSION } = typesMod;
 const sse = sseMod;
 const { openApiDocument, API_ROUTES, OPENAPI_VERSION } = openapiMod;

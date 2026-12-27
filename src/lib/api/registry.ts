@@ -27,7 +27,6 @@ import "server-only";
 
 import { globalSlot } from "../global-slot";
 import type {
-  BubbleStatus,
   BubbleVersion,
   ListBubblesQuery,
   ListBubblesResponse,

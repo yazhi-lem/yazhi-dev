@@ -72,8 +72,6 @@ export async function localPortImpl(): Promise<YazhiApiPort & { readonly kind: "
     import("./handlers/agents"),
     import("./handlers/manifest"),
   ]);
-  const { getRegistry } = await import("./registry");
-  const { signManifest } = await import("./signing");
 
   function streamOf(chunks: AsyncIterable<RunChunk>): AsyncIterable<RunChunk> {
     return chunks;
