@@ -51,7 +51,7 @@ export function AwakeningCountdown() {
   return (
     <main
       lang={locale}
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-28 text-center"
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-8 pt-20 text-center"
     >
       {/* the breathing ground: a slow radial pulse and a ring out of phase */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -61,55 +61,55 @@ export function AwakeningCountdown() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-4xl">
-        <div className="mx-auto w-full max-w-[22rem] sm:max-w-[26rem]">
+        <div className="mx-auto w-full max-w-[16rem] sm:max-w-[19rem]">
           <TinaiScope
             tinai="kurinji"
             scheme="dark"
             ground={false}
-            className="rounded-[2rem] border border-ivory/10 bg-night/40 p-4 backdrop-blur-md"
+            className="rounded-[1.5rem] border border-ivory/10 bg-night/40 p-3 backdrop-blur-md"
           >
             <HairlineFigure figure={yazh as HairlineFigureDef} play className="w-full" />
           </TinaiScope>
         </div>
 
-        <p className={`mt-8 text-xs uppercase text-ivory-dim ${latin ? "font-mono tracking-[0.35em]" : "font-serif"}`}>
+        <p className={`mt-4 text-xs uppercase text-ivory-dim ${latin ? "font-mono tracking-[0.35em]" : "font-serif"}`}>
           {t("timer.until")}
         </p>
-        <h1 className="mt-4 font-display text-5xl font-bold leading-none text-ivory sm:text-7xl lg:text-8xl">
+        <h1 className="mt-2 font-display text-4xl font-bold leading-none text-ivory sm:text-5xl lg:text-6xl">
           {t("timer.label")}
         </h1>
-        <p className={`mt-4 text-sm uppercase text-ivory-dim ${latin ? "font-mono tracking-[0.3em]" : "font-serif"}`}>
+        <p className={`mt-2 text-sm uppercase text-ivory-dim ${latin ? "font-mono tracking-[0.3em]" : "font-serif"}`}>
           {t("timer.date")}
         </p>
 
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {units.map((unit) => (
             <div
               key={unit.label}
-              className="rounded-2xl border border-ivory/10 bg-ivory/[0.03] px-4 py-6 backdrop-blur-sm"
+              className="rounded-2xl border border-ivory/10 bg-ivory/[0.03] px-4 py-4 backdrop-blur-sm"
             >
-              <div className="font-mono text-4xl tabular-nums text-ivory sm:text-5xl">
+              <div className="font-mono text-3xl tabular-nums text-ivory sm:text-4xl">
                 {unit.pad ? pad(unit.value) : unit.value}
               </div>
-              <div className={`mt-2 text-[10px] uppercase text-ivory-dim ${latin ? "font-mono tracking-[0.25em]" : "font-serif"}`}>
+              <div className={`mt-1.5 text-[10px] uppercase text-ivory-dim ${latin ? "font-mono tracking-[0.25em]" : "font-serif"}`}>
                 {unit.label}
               </div>
             </div>
           ))}
         </div>
 
-        <blockquote className="mx-auto mt-12 max-w-xl border-t border-ivory/10 pt-6">
-          <p lang="ta" className="font-display text-lg text-ivory">
+        <blockquote className="mx-auto mt-6 max-w-xl border-t border-ivory/10 pt-4">
+          <p lang="ta" className="font-display text-base text-ivory sm:text-lg">
             {t("timer.quote", undefined, { language: "ta" })}
           </p>
-          <p lang="en" className="mt-2 text-sm text-ivory-dim">
+          <p lang="en" className="mt-1.5 text-sm text-ivory-dim">
             {t("timer.quote", undefined, { language: "en" })}
           </p>
         </blockquote>
 
         <Link
           href="/about"
-          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-ivory/20 bg-night/40 px-5 text-sm text-ivory backdrop-blur transition-colors hover:border-ivory/50"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-ivory/20 bg-night/40 px-5 text-sm text-ivory backdrop-blur transition-colors hover:border-ivory/50"
         >
           {t("timer.manifestoLink")} →
         </Link>

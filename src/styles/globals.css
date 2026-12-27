@@ -14,6 +14,11 @@ html {
   color: var(--ivory);
   scroll-behavior: smooth;
 }
+/* Calibrate the desktop/tablet root size to 96% (15.36px from the 16px
+   default) while keeping mobile (<768px) at 16px. */
+@media (min-width: 768px) {
+  html { font-size: 96%; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }

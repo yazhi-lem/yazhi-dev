@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { LINKS } from "@/lib/content";
+import { CircleProvider } from "@/components/circle/CircleProvider";
+import { Navbar } from "@/components/nav/Navbar";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 import { siteCopy } from "@/lib/site-copy";
 
@@ -29,55 +31,66 @@ export default async function ContactPage() {
   const t = siteCopy(locale);
 
   return (
-    <main lang={locale} className="mx-auto max-w-prose px-6 pb-24 pt-24 text-ivory">
-      <Link href="/" className="text-sm text-ivory-dim transition-colors hover:text-ivory">
-        {t("site.about.backLink")}
-      </Link>
+    <CircleProvider>
+      <Navbar />
+      <main lang={locale} className="mx-auto w-full max-w-[110rem] px-6 pb-16 pt-24 text-ivory sm:px-8 lg:px-12">
+        <div className="max-w-3xl">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-ivory-dim transition-colors hover:text-ivory">
+            {t("site.about.backLink")}
+          </Link>
 
-      <h1 className="mt-8 font-display text-3xl font-semibold">{t("site.contact.title")}</h1>
-      <p className="mt-3 leading-relaxed text-ivory-dim">{t("site.contact.intro")}</p>
-
-      <div className="mt-8 rounded-3xl border border-ivory/10 bg-ivory/[0.03] p-6">
-        <h2 className="font-display text-lg font-semibold text-ivory">
-          {t("site.about.cta.heading")}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-ivory-dim">
-          {t("site.about.cta.body")}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a
-            href={LINKS.discord}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${ctaClass} bg-[#5865F2] text-white`}
-          >
-            {t("site.about.cta.discord")}
-          </a>
-          <a
-            href={LINKS.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${ctaClass} bg-[#25D366] text-night`}
-          >
-            {t("site.about.cta.whatsapp")}
-          </a>
+          <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+            {t("site.contact.title")}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-ivory-dim sm:text-base">{t("site.contact.intro")}</p>
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-ivory-dim">{t("site.contact.note")}</p>
-      </div>
 
-      <div className="mt-8 rounded-3xl border border-ivory/10 bg-ivory/[0.03] p-6">
-        <h2 className="font-display text-lg font-semibold text-ivory">GitHub</h2>
-        <p className="mt-2 text-sm leading-relaxed text-ivory-dim">
-          <a
-            href={LINKS.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-ivory underline decoration-ivory/30 underline-offset-4 hover:decoration-ivory"
-          >
-            github.com/yazhi-lem
-          </a>
-        </p>
-      </div>
-    </main>
+        <div className="mt-8 grid gap-5 md:grid-cols-[1.4fr_1fr]">
+          <section className="rounded-3xl border border-ivory/10 bg-ivory/[0.03] p-7">
+            <h2 className="font-display text-xl font-semibold leading-snug text-ivory">
+              {t("site.about.cta.heading")}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ivory-dim">
+              {t("site.about.cta.body")}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href={LINKS.discord}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${ctaClass} bg-[#5865F2] text-white`}
+              >
+                {t("site.about.cta.discord")}
+              </a>
+              <a
+                href={LINKS.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${ctaClass} bg-[#25D366] text-night`}
+              >
+                {t("site.about.cta.whatsapp")}
+              </a>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-ivory-dim">{t("site.contact.note")}</p>
+          </section>
+
+          <section className="flex flex-col justify-between rounded-3xl border border-ivory/10 bg-ivory/[0.03] p-7">
+            <div>
+              <h2 className="font-display text-xl font-semibold leading-snug text-ivory">GitHub</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ivory-dim">
+                <a
+                  href={LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ivory underline decoration-ivory/30 underline-offset-4 hover:decoration-ivory"
+                >
+                  github.com/yazhi-lem
+                </a>
+              </p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </CircleProvider>
   );
 }
