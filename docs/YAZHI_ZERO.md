@@ -1,6 +1,6 @@
 # Yazhi Zero — product face and waitlist
 
-Status: proposed (design only) · Owner: Vajra · Drafted: 2026-12-23
+Status: draft (design only) · Owner: Vajra · Drafted: 2026-12-23 · Scope: proposed Yazhi Zero product surfaces, waitlist flow and on-premise consent/privacy UX in yazhi-dev · Expires: 2027-01-22 (promote into #122/#123 when implemented, then archive)
 
 Yazhi Zero is a complete, helpful general AI across Indian mother tongues,
 launched as a foundation **beta with a waitlist**. It exposes both the API and
@@ -51,7 +51,7 @@ No analytics or tracking script runs on these screens.
 
 - **One active language at a time**, with a toggle, **local language first**. Never two languages side by side. The existing locale cookie (`yazhi-locale`, default `ta`) and `LocaleSwitcher` carry the choice.
 - The waitlist stores the chosen locale so the invite and notices arrive in that language.
-- **Yazhi Bubble design system** ([`../packages/bubble/`](../packages/bubble/README.md), [`../brand-kit/`](../brand-kit/README.md)): Cream `#f8f5ef` and Ink `#0a0a0a` grounds, the Cobalt `#1840d8` mark only on cream or white, and Gold `#d3b36a` for the single action on a screen. The wordmark is written **Yazhi** in Latin script, as in the brand kit.
+- **Yazhi Bubble design system** ([`../packages/bubble/`](../packages/bubble/README.md), [`../brand-kit/`](../brand-kit/README.md)): Cream `#f8f5ef` and Ink `#0a0a0a` grounds, the Cobalt `#1840d8` mark only on cream or white, and Gold `#d3b36a` for the single action on a screen. This is a deliberate choice over `--bronze` (`#c49a38`): `--gold` is the highlight accent, and the action fill uses Ink `#0a0a0a` text for 9.83:1 AA/AAA contrast. Never put white or cream text on gold, and never use gold for text, icons or focus rings on cream/white (1.85:1 / 2.01:1); use Ink or Cobalt for `:focus-visible`. The wordmark is written **Yazhi** in Latin script, as in the brand kit; the Tamil wordmark (`யாழி`) ships as `yazhi-wordmark-tamil-*.svg` and is used only where the brand kit calls for the Tamil-script lockup.
 - Tamil and other Indic copy is drafted and marked for native review before release; nothing unreviewed is presented as final.
 
 ## 5. API boundary
