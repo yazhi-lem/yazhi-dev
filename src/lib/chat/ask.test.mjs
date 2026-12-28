@@ -36,6 +36,18 @@ test("one question goes to /api/chat for that agent, and the text streams back",
   assert.deepEqual(seen, ["ஒளிச்சேர்க்கை ", "ஒளிச்சேர்க்கை (பக்கம் 94)."]);
 });
 
+test("the screen's language goes with the question when there is one", async () => {
+  reply([{ text: "Photosynthesis (page 94)." }]);
+
+  await askAgent({ agentId: "guru", question: "Photosynthesis?", language: "en" });
+
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    agentId: "guru",
+    messages: [{ role: "user", content: "Photosynthesis?" }],
+    language: "en",
+  });
+});
+
 test("the sign-in refusal is its own outcome, not an error sentence", async () => {
   reply([{ error: SIGN_IN_REQUIRED_MESSAGE }]);
   assert.deepEqual(await askAgent({ agentId: "nyaya", question: "q" }), { kind: "sign-in" });

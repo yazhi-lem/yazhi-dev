@@ -12,7 +12,7 @@
     Tamil copy here was signed off by Parthiban (ParthibanS2810) in his
     review of PR 112 on 2026-12-23, except the three lines marked DRAFT below,
     which came after it. Telugu has no named reviewer yet. */
-import { useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { CircleDialog } from "@/components/circle/CircleDialog";
 import { useCircleSession } from "@/components/circle/CircleProvider";
 import { askAgent, type AskOutcome } from "@/lib/chat/ask";
@@ -61,7 +61,10 @@ export const LIVE_COPY = {
 /** Which mode the Ask screen is in, the live call, and the sign-in dialog.
 
     Render `dialog` once in the screen; call `signIn()` from any button. */
-export function useLiveAsk(agentId: string): {
+export function useLiveAsk(
+  agentId: string,
+  lang: UiLang,
+): {
   mode: AskMode;
   ask: (question: string, onText?: (soFar: string) => void, signal?: AbortSignal) => Promise<AskOutcome>;
   signIn: () => void;
@@ -71,18 +74,21 @@ export function useLiveAsk(agentId: string): {
   const { state, reload } = useCircleSession();
   const [open, setOpen] = useState(false);
   const mode = askModeFor(state.status);
-  return {
-    mode,
-    ask: async (question, onText, signal) => {
-      const outcome = await askAgent({ agentId, question, onText, signal });
+  // The screen's language goes with each question, so the answer matches
+  // the toggle on screen rather than the site's locale cookie.
+  const ask = useCallback(
+    async (question: string, onText?: (soFar: string) => void, signal?: AbortSignal) => {
+      const outcome = await askAgent({ agentId, question, language: lang, onText, signal });
       // A lapsed session reads as signed-out from here on.
       if (outcome.kind === "sign-in") void reload();
       return outcome;
     },
-    signIn: () => setOpen(true),
-    retry: () => void reload(),
-    dialog: open ? <CircleDialog initialMode="signin" onClose={() => setOpen(false)} /> : null,
-  };
+    [agentId, lang, reload],
+  );
+  const signIn = useCallback(() => setOpen(true), []);
+  const retry = useCallback(() => void reload(), [reload]);
+  const dialog = open ? <CircleDialog initialMode="signin" onClose={() => setOpen(false)} /> : null;
+  return useMemo(() => ({ mode, ask, signIn, retry, dialog }), [mode, ask, signIn, retry, dialog]);
 }
 
 /** One line telling the person which mode they are in — never a sample shown
