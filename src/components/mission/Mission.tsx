@@ -64,7 +64,7 @@ export function MissionPlaces() {
   const PLACES = [
     { href: "/chat", name: t("mission.placeChat"), note: t("mission.placeChatNote") },
     { href: "/bubble", name: t("mission.placeBubble"), note: t("mission.placeBubbleNote") },
-    { href: "/workspaces", name: t("mission.placeWorkspaces"), note: t("mission.placeWorkspacesNote") },
+    { href: "/console", name: "Console", note: "Sovereign AI developer console" },
   ];
   return (
     <MissionSection title={t("mission.goTo")}>

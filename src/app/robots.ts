@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_ORIGIN } from "@/components/app/metadata";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 
 /** Everyone may crawl the app, the library and the workspaces; the API is
     for programs, not crawlers, and `/app?b=…&q=…` threads are per-person

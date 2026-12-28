@@ -73,11 +73,11 @@ export function BubbleGallery() {
             is removed.
           </p>
           <div className="bub-pair">
-            <Link className="bub-btn bub-btn--go" href="/guru">
-              Open Guru
+            <Link className="bub-btn bub-btn--go" href="/chat">
+              Open Yazhi Chat
             </Link>
-            <Link className="bub-btn bub-btn--soft" href="/app">
-              Open the app
+            <Link className="bub-btn bub-btn--soft" href="/console">
+              Open Console
             </Link>
           </div>
         </header>

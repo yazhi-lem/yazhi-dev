@@ -29,14 +29,13 @@ const linkClass =
 const ctaClass =
   "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold transition-transform hover:scale-[1.02]";
 
-/** Where each agent lives. The app names come from the agent registry
-    (`home`); the routes are the app's canonical entry point. */
+/** Where each agent lives. */
 const AGENT_APP_ROUTES: Record<string, string> = {
-  Avai: "/app",
-  Nyaya: "/nyaya",
-  "Kural Desk": "/kural",
-  Guru: "/guru",
-  Kadai: "/kadai",
+  Avai: "/console/catalog",
+  Nyaya: "/console/catalog",
+  "Kural Desk": "/console/catalog",
+  Guru: "/console/catalog",
+  Kadai: "/console/catalog",
 };
 
 /** The trust page: who we are, the agents we offer and the apps they live
@@ -132,7 +131,7 @@ export default async function AboutPage() {
                   <p className="mt-4 border-t border-ivory/8 pt-3 text-xs text-ivory-dim">
                     <span className="text-ivory">{t("site.about.agents.app")}:</span>{" "}
                     <a
-                      href={AGENT_APP_ROUTES[agent.home ?? ""] ?? "/app"}
+                      href={AGENT_APP_ROUTES[agent.home ?? ""] ?? "/console/catalog"}
                       className="text-ivory underline decoration-ivory/30 underline-offset-4 hover:decoration-ivory"
                     >
                       {agent.home}
