@@ -78,7 +78,7 @@ const P = {
 
 export function Ask({ initial }: { initial?: string }) {
   const { t, lang, go, notebook, record } = useGuru();
-  const live = useLiveAsk("guru");
+  const live = useLiveAsk("guru", lang);
   const inflight = useRef<AbortController | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");

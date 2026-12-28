@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
-import { bridgeAgentFor, CIRCLE_AGENT_IDS } from "@/lib/chat/bridge";
+import { answerLanguage, bridgeAgentFor, CIRCLE_AGENT_IDS } from "@/lib/chat/bridge";
 import { dropAccessToken, sameOrigin, sessionAccessToken } from "@/lib/circle/session";
 import type { ChatRequest } from "@/lib/chat/types";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
@@ -51,9 +51,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Request body too large" }, { status: 413 });
   }
 
-  let body: ChatRequest;
+  // `language` is optional and read as untrusted: answerLanguage() keeps only
+  // a language yazhi-api answers in.
+  let body: ChatRequest & { language?: unknown };
   try {
-    body = JSON.parse(rawBody) as ChatRequest;
+    body = JSON.parse(rawBody) as ChatRequest & { language?: unknown };
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
@@ -70,10 +72,15 @@ export async function POST(req: NextRequest) {
     .slice(-MAX_TURNS)
     .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_TURN_CHARS) }));
 
-  // Only a language the user chose: no cookie means no preference, and the
-  // API never infers Tamil from an English default (contract §2.3).
+  // Only a language the user chose: the Ask screen's own language when it
+  // sent one yazhi-api answers in, else the site cookie. No cookie means no
+  // preference, and the API never infers Tamil from an English default
+  // (contract §2.3).
   const localeCookie = req.cookies.get(LOCALE_COOKIE)?.value;
-  const language = localeCookie ? readLocaleFromCookies(localeCookie) : undefined;
+  const language = answerLanguage(
+    body.language,
+    localeCookie ? readLocaleFromCookies(localeCookie) : undefined,
+  );
 
   // Guru and Nyaya run as the signed-in person over Circle; their session is
   // read only for them, so no other agent's call ever carries it.

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Composer, Disclaimer, HandoffCard, PageChip, Panel, Pill, SampleTag, SourceCard, TypingDots, UploadCard, type UploadItem } from "../shared/kit";
 import { uid, useShared, type ModuleContext, type ModuleDef } from "@yazhi/workspace";
 import { answersFromSamples, AskModeNote, failureText, useLiveAsk } from "../shared/live-ask";
+import { streamingAnswer, withoutLiveTurns } from "../shared/ask-mode";
 import { Deadlines, Draft, Eligibility, HelplineNote, LegalAid } from "./clinic";
 import { AGREEMENT, ASK_CHIPS, SECTIONS, findLegal } from "./samples";
 
@@ -14,7 +15,7 @@ type Turn = {
   pending: boolean;
   result?: ReturnType<typeof findLegal>;
   /** A live answer from yazhi-api's Nyaya (signed in), streamed as it arrives. */
-  live?: { text: string; failed?: string; signIn?: boolean };
+  live?: { text: string; failed?: string; signIn?: boolean; streaming?: boolean };
 };
 
 function download(name: string, type: string, body: string) {
@@ -31,7 +32,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
   const { t, lang } = ctx;
   const [turns, setTurns] = useShared<Turn[]>("nyaya.thread", []);
   const [section, setSection] = useSection();
-  const live = useLiveAsk("nyaya");
+  const live = useLiveAsk("nyaya", lang);
   const inflight = useRef<AbortController | null>(null);
   useEffect(() => () => inflight.current?.abort(), []);
   // A question asked while the Circle check is still running waits for it,
@@ -51,7 +52,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
       const controller = new AbortController();
       inflight.current = controller;
       live
-        .ask(q, (soFar) => patch({ pending: false, live: { text: soFar } }), controller.signal)
+        .ask(q, (soFar) => patch({ pending: false, live: { text: soFar, streaming: true } }), controller.signal)
         .then((outcome) => {
           if (outcome.kind === "answer") {
             patch({ pending: false, live: { text: outcome.text } });
@@ -71,6 +72,18 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
       else ctx.log(result.kind === "advice" ? "Declined: asks for advice — handed to legal aid" : "Declined: no matching Act text — handed to legal aid");
     }, 650);
   };
+  // Live answers belong to the signed-in person: once the screen is no
+  // longer live (signed out, session lapsed), they leave the thread rather
+  // than stay in memory for whoever uses the browser next.
+  const signedOut = answersFromSamples(live.mode);
+  useEffect(() => {
+    if (!signedOut) return;
+    inflight.current?.abort();
+    setTurns(withoutLiveTurns);
+  }, [signedOut, setTurns]);
+  // While a live answer streams, the region is busy, so a screen reader
+  // reads the answer once, when it is complete, not every chunk.
+  const streaming = streamingAnswer(turns);
   useEffect(() => {
     if (live.mode === "checking" || !held.current) return;
     const q = held.current;
@@ -82,7 +95,7 @@ function Ask({ ctx }: { ctx: ModuleContext }) {
     <Panel accentEdge eyebrow="Nyaya" title={t({ ta: "சட்டத் தகவல், பிரிவுடன்", en: "Legal information, with the section", te: "చట్ట సమాచారం, సెక్షన్‌తో" })} actions={answersFromSamples(live.mode) ? <SampleTag lang={lang} /> : undefined}>
       <AskModeNote mode={live.mode} lang={lang} onSignIn={live.signIn} onRetry={live.retry} />
       {live.dialog}
-      <div className="chat-scroll max-h-[34rem] space-y-5 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite">
+      <div className="chat-scroll max-h-[34rem] space-y-5 overflow-y-auto pr-1" data-lenis-prevent aria-live="polite" aria-busy={streaming}>
         {turns.length === 0 && <Disclaimer lang={lang} />}
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-2">
