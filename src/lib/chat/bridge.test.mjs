@@ -12,6 +12,7 @@ import {
   describeUpstreamError,
   upstreamFailure,
   SIGN_IN_REQUIRED_MESSAGE,
+  answerLanguage,
 } from "./bridge.ts";
 
 const chunk = (delta, extra = {}) =>
@@ -144,4 +145,17 @@ test("a rejected session is a sign-in for a Circle agent, not an outage", () => 
     "yazhi-api answered 401: token revoked"
   );
   assert.equal(upstreamFailure({ status: 401, bodyText: "", agentId: undefined }), "yazhi-api answered 401");
+});
+
+test("the Ask screen's language wins when yazhi-api answers in it", () => {
+  assert.equal(answerLanguage("en", "ta"), "en");
+  assert.equal(answerLanguage("ta", undefined), "ta");
+  assert.equal(answerLanguage("hi", "en"), "hi");
+});
+
+test("an unsupported or missing screen language falls back to the cookie", () => {
+  assert.equal(answerLanguage("te", "ta"), "ta", "Telugu is not a yazhi-api answer language yet");
+  assert.equal(answerLanguage(undefined, "en"), "en");
+  assert.equal(answerLanguage({ toString: () => "en" }, undefined), undefined, "only a plain string is read");
+  assert.equal(answerLanguage("fr", undefined), undefined);
 });

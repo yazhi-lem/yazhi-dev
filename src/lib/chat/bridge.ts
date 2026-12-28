@@ -39,6 +39,21 @@ export function bridgeAgentFor(agentId: string): string | undefined {
     the two lists move together. */
 export const CIRCLE_AGENT_IDS: ReadonlySet<string> = new Set(["guru", "nyaya"]);
 
+/** Languages yazhi-api answers in (`x-yazhi-language`). */
+export const ANSWER_LANGUAGES: ReadonlySet<string> = new Set(["ta", "en", "hi"]);
+
+/** The language an answer is asked for: the one the Ask screen sent, when
+    yazhi-api answers in it, else the site's locale cookie, else none.
+
+    The workspace toggle (`yazhi-ws-lang`) and the site cookie
+    (`yazhi-locale`) are separate choices, and on /guru and /nyaya the screen
+    shows the toggle's language, so its choice wins. Telugu is not one of
+    yazhi-api's languages yet, so a Telugu screen falls back to the cookie. */
+export function answerLanguage(sent: unknown, cookieLocale: string | undefined): string | undefined {
+  if (typeof sent === "string" && ANSWER_LANGUAGES.has(sent)) return sent;
+  return cookieLocale;
+}
+
 export const SIGN_IN_REQUIRED_MESSAGE =
   "Sign in to Yazhi Circle to ask this agent — answers run on your own account.";
 

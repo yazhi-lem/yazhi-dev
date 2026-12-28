@@ -22,11 +22,14 @@ export type AskOutcome =
 export async function askAgent({
   agentId,
   question,
+  language,
   signal,
   onText,
 }: {
   agentId: string;
   question: string;
+  /** The language on the Ask screen; /api/chat answers in it when it can. */
+  language?: string;
   signal?: AbortSignal;
   onText?: (soFar: string) => void;
 }): Promise<AskOutcome> {
@@ -35,7 +38,11 @@ export async function askAgent({
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ agentId, messages: [{ role: "user", content: question }] }),
+      body: JSON.stringify({
+        agentId,
+        messages: [{ role: "user", content: question }],
+        ...(language ? { language } : {}),
+      }),
       signal,
     });
     if (!res.ok || !res.body) {
