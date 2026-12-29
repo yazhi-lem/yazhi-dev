@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_ORIGIN } from "@/components/app/metadata";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 
 /** The public routes of yazhi.dev, generated rather than hand-written. `/app`
     (the Bubble UI host) sits high in the list because it is the product; its
@@ -11,9 +11,7 @@ type Change = MetadataRoute.Sitemap[number]["changeFrequency"];
 
 const ROUTES: { path: string; priority: number; changeFrequency: Change }[] = [
   { path: "", priority: 1, changeFrequency: "weekly" },
-  { path: "/app", priority: 0.9, changeFrequency: "weekly" },
   { path: "/bubble", priority: 0.8, changeFrequency: "monthly" },
-  { path: "/workspaces", priority: 0.7, changeFrequency: "monthly" },
   { path: "/chat", priority: 0.7, changeFrequency: "monthly" },
   { path: "/repos", priority: 0.5, changeFrequency: "monthly" },
   { path: "/services", priority: 0.5, changeFrequency: "monthly" },

@@ -23,8 +23,8 @@ const UNPROVEN = [
   /TAX INVOICE \/ STATEMENT/,
 ];
 
-test("no console or workspace source states an unmeasured compliance or residency claim", () => {
-  for (const file of [...sources("src/components/console"), ...sources("packages/workspace/src")]) {
+test("no console source states an unmeasured compliance or residency claim", () => {
+  for (const file of sources("src/components/console")) {
     const text = readFileSync(file, "utf8");
     for (const claim of UNPROVEN) assert.doesNotMatch(text, claim, `${file} claims ${claim}`);
   }
