@@ -30,7 +30,7 @@ import {
 import { Icon } from "@yazhi/workspace";
 import { answersFromSamples, AskModeNote, failureText, useLiveAsk } from "../../../shared/live-ask";
 
-const LIVE_FAILED = { ta: "பதில் வரவில்லை", en: "No answer came back" };
+const LIVE_FAILED = { ta: "பதில் வரவில்லை", en: "No answer came back", te: "సమాధానం రాలేదు" };
 
 interface Turn {
   id: string;
