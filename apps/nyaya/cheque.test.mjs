@@ -11,7 +11,12 @@ const FACTS = {
 test("reproduces the dates the Supreme Court worked out in Saketh India", () => {
   // Fifteen days ended 14-10-1995; the month ran 16-10-1995 to 15-11-1995.
   const { dates } = chequeDates("1995-09-10", "1995-09-29");
-  assert.deepEqual(dates.afterNotice, { payBy: "1995-10-14", fileFrom: "1995-10-15", fileBy: "1995-11-15" });
+  assert.deepEqual(dates.afterNotice, {
+    payBy: "1995-10-14",
+    fileFrom: "1995-10-15",
+    fileBy: "1995-11-15",
+    receivedAfterNoticeBy: false,
+  });
 });
 
 test("notice is due thirty days after the bank's memo, not counting that day", () => {
@@ -26,6 +31,17 @@ test("a complaint can never start inside the drawer's fifteen days", () => {
     assert.equal(daysBetween(received, afterNotice.fileFrom), 16);
     assert.ok(daysBetween(afterNotice.fileFrom, afterNotice.fileBy) >= 28);
   }
+});
+
+test("a notice received after the last day to give it is flagged, not refused", () => {
+  // Memo 01-12-2027: notice is due by 31-12-2027.
+  const onTime = chequeDates("2027-12-01", "2027-12-31").dates.afterNotice;
+  assert.equal(onTime.receivedAfterNoticeBy, false);
+  const late = chequeDates("2027-12-01", "2028-01-02").dates.afterNotice;
+  assert.equal(late.receivedAfterNoticeBy, true);
+  // The later dates still follow from the receipt, so a notice sent in time
+  // keeps its real deadlines.
+  assert.equal(late.payBy, "2028-01-17");
 });
 
 test("a month from the 31st ends on the shorter month's last day", () => {

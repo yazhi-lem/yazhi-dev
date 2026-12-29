@@ -7,7 +7,9 @@
     the audit log. A reload forgets it (PRD N3).
 
     Tamil copy here was signed off by Parthiban (ParthibanS2810) in his
-    review of PR 116 on 2026-12-23. Telugu has no named reviewer yet. */
+    review of PR 116 on 2026-12-23, except the late-receipt line
+    (`LATE_RECEIPT`), which is a DRAFT added after it. Telugu has no named
+    reviewer yet. */
 import { useId, useState, type ReactNode } from "react";
 import type { ModuleContext } from "@yazhi/workspace";
 import type { Bi } from "@yazhi/workspace/types";
@@ -15,6 +17,15 @@ import { Panel, Pill, SampleTag } from "../shared/kit";
 import { NO_FACTS, chequeDates, daysBetween, draftNotice, indian, isDay, missingFacts, type ChequeFacts, type Day } from "./cheque";
 import { AID_CATEGORIES, AID_CONTACTS, CONTACTS_CHECKED, INCOME_LIMIT_INR, checkAid, type AidState } from "./legal-aid";
 import { SAMPLE_CHEQUE } from "./samples";
+
+/** Shown when the notice arrived after the last day to give it. DRAFT: the
+    Tamil and Telugu need a named native reviewer, and an advocate should
+    confirm the wording before release. */
+const LATE_RECEIPT: Bi = {
+  ta: "அறிவிப்பு 30 நாள் கெடுவுக்குப் பிறகு கிடைத்துள்ளது. 30 நாட்களுக்குள் அனுப்பியிருந்தால் சரி; அஞ்சல் அல்லது கூரியர் ரசீதில் உள்ள தேதியைச் சரிபாருங்கள். தாமதமாக அனுப்பியிருந்தால், உடனே ஒரு வழக்கறிஞரிடம் பேசுங்கள்.",
+  en: "The notice arrived after the 30-day deadline. That is fine if it was sent within the 30 days: check the date on your postal or courier receipt. If it was sent late, speak to an advocate now.",
+  te: "నోటీసు 30 రోజుల గడువు తర్వాత అందింది. 30 రోజుల్లో పంపి ఉంటే సరిపోతుంది; పోస్టు లేదా కొరియర్ రసీదులో తేదీ సరిచూడండి. ఆలస్యంగా పంపి ఉంటే, వెంటనే న్యాయవాదితో మాట్లాడండి.",
+};
 
 type T = ModuleContext["t"];
 
@@ -220,6 +231,11 @@ export function Deadlines({ ctx }: { ctx: ModuleContext }) {
                 </>
               )}
             </ol>
+            {after?.receivedAfterNoticeBy && (
+              <p role="alert" className="mt-3 rounded-lg border bub-edge-accent bub-bg-accent-soft p-3 text-sm bub-ink">
+                {t(LATE_RECEIPT)}
+              </p>
+            )}
             {((!after && late) || (after && daysBetween(now, after.fileBy) < 0)) && (
               <p role="alert" className="mt-3 rounded-lg border bub-edge-accent bub-bg-accent-soft p-3 text-sm bub-ink">
                 {after

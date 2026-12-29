@@ -73,6 +73,11 @@ export interface ChequeDates {
     fileFrom: Day;
     /** Last day to file without asking the court to excuse delay — s.142(1)(b). */
     fileBy: Day;
+    /** The drawer received the notice after the last day to give it. That is
+        not proof the notice was late: s.138(b) counts to the day it was given
+        (sent), not received, so the screen asks the person to check the send
+        date rather than telling them they are too late. */
+    receivedAfterNoticeBy: boolean;
   };
 }
 
@@ -87,7 +92,12 @@ export function chequeDates(memoReceived: Day, noticeReceived?: Day): { dates: C
     if (daysBetween(memoReceived, noticeReceived) < 0) return { problem: "received-before-return" };
     const payBy = addDays(noticeReceived, 15);
     const fileFrom = addDays(payBy, 1);
-    dates.afterNotice = { payBy, fileFrom, fileBy: addMonth(fileFrom) };
+    dates.afterNotice = {
+      payBy,
+      fileFrom,
+      fileBy: addMonth(fileFrom),
+      receivedAfterNoticeBy: daysBetween(dates.noticeBy, noticeReceived) > 0,
+    };
   }
   return { dates };
 }
