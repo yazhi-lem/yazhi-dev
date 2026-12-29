@@ -5,7 +5,8 @@
     marks; Part B General Studies 75 and Part C Aptitude and Mental Ability 25
     questions, 150 marks together; 3 hours; minimum qualifying marks 90 for all
     communities. 6.1: Parts B and C are evaluated only if Part A reaches 40%
-    (60 marks), and all three are added for ranking.
+    (60 marks), and all three are added for ranking. The 90-mark minimum is a
+    total-only floor: section 6 sets no separate minimum for Parts B or C.
 
     Check each new notification before changing the year shown on screen. */
 export const GROUP_IV = {
