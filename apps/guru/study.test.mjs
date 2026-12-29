@@ -1,7 +1,7 @@
 // Guru's revision list and Group IV marks.  npm run test:guru-study
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { due, dueQuestions, keepKnown, localDay, mark, plusDays } from "./revision.ts";
+import { due, dueQuestions, isMissed, keepKnown, localDay, mark, plusDays } from "./revision.ts";
 import { GROUP_IV, standing } from "./exam-scheme.ts";
 
 const D = "2026-12-30";
@@ -73,4 +73,29 @@ test("a question dropped from the set leaves the missed list", () => {
   assert.deepEqual(keepKnown(list, known), [{ id: "q1", streak: 0, due: D }]);
   assert.equal(keepKnown([list[1]], known).length, 1);
   assert.deepEqual(dueQuestions(list, D, known), ["q1"]);
+});
+
+test("a malformed stored entry is dropped, never thrown on", () => {
+  const known = () => true;
+  const good = { id: "q1", streak: 1, due: D };
+  const list = [
+    good,
+    { id: "q2", streak: 0, due: "not-a-day" },
+    { id: "q3", streak: 0, due: "2026-02-31" },
+    { id: "q4", streak: 0, due: null },
+    { id: "q5", streak: 9, due: D },
+    null,
+    "q6",
+  ];
+  assert.deepEqual(keepKnown(list, known), [good]);
+  assert.deepEqual(due(list, D), ["q1"]);
+  assert.deepEqual(keepKnown({ not: "a list" }, known), []);
+  assert.equal(isMissed(good), true);
+  // Marking a broken entry right starts it fresh rather than reading its date.
+  assert.doesNotThrow(() => mark([{ id: "q2", streak: 0, due: "bad" }], "q2", true, D));
+});
+
+test("plusDays refuses a day that is not a calendar day", () => {
+  assert.throws(() => plusDays("2026-13-01", 1), RangeError);
+  assert.equal(plusDays("2026-12-31", 1), "2027-01-01");
 });
