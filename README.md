@@ -144,7 +144,7 @@ See [`docs/SITE.md`](docs/SITE.md) §5 and `scripts/deploy.sh`.
 
 If you're building AI for your own mother tongue, you're welcome here.
 
-1. **Join the conversation** on [Discord](https://discord.gg/yazhi), or use the site's "Join as a developer" path (`/onboarding?track=developer`).
+1. **Join the conversation** on [Discord](https://discord.gg/z3Fba8T8d5), or use the site's "Join as a developer" path (`/onboarding?track=developer`).
 2. **Read [`CONTRIBUTING.md`](CONTRIBUTING.md)** to find where things live and what help is needed right now.
 3. **Pick a repo and run its quick start** before you propose changes. In this repo, help is welcome on content, the onboarding and community flows, the 3D experience and `/chat`.
 

@@ -8,7 +8,7 @@ Before you do anything else, read the [Code of Conduct](CODE_OF_CONDUCT.md). Eve
 ## 1. Where to start
 
 1. **Join the community** at **circle.yazhi.dev**, which launches 18 Oct 2026. Until then, the existing Discord
-   ([discord.gg/yazhi](https://discord.gg/yazhi)) is where builders talk.
+   ([discord.gg/z3Fba8T8d5](https://discord.gg/z3Fba8T8d5)) is where builders talk.
 2. **Pick a repo** from the index below and read its README. Every repo has quick-start commands. Run them before you
    propose a change.
 3. **Pick an issue** labelled `good first issue`, or ask in the community for one. Comment on the issue to say you are
