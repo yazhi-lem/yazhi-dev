@@ -206,7 +206,6 @@ const MIGRATED = [
   "src/components/sections/Thinai.tsx",
   "src/components/sections/Community.tsx",
   "src/components/ui/SectionHeading.tsx",
-  "src/components/ui/LaunchTimer.tsx",
   "src/components/ui/WhatsAppButton.tsx",
   "src/components/ui/LogoMark.tsx",
   "src/components/circle/JoinCircle.tsx",
