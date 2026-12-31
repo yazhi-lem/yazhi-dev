@@ -590,71 +590,40 @@ body {
 }
 .home-talk .fluid-marks,
 .home-talk .home-chat-panel {
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
+}
+/* the trio dissolves into the ocean and sinks deeper so the chat takes the space */
+.home-talk .fluid-marks {
+  width: clamp(8.5rem, 22vmin, 11rem);
+  opacity: 0.16;
+  filter: saturate(0.45) brightness(0.62) blur(1.4px);
+  transform: translateY(1.75rem) scale(0.78);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+}
+.home-talk .fluid-marks:focus-within {
+  opacity: 0.55;
+  filter: saturate(0.7) brightness(0.85) blur(0.3px);
+}
+.home-talk:not(.is-ready) .fluid-marks,
+.home-talk:not(.is-ready) .home-chat-panel {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+/* the Talk chat panel: one bordered, glassy card holding the log and composer */
+.home-chat-panel {
   display: flex;
   width: min(54rem, 100%);
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  padding: 0;
-  border: 3px solid color-mix(in oklab, var(--ivory) 30%, transparent);
+  gap: clamp(1rem, 2.4vh, 1.6rem);
+  padding: clamp(1.25rem, 3.2vh, 2.25rem) clamp(1.25rem, 3vw, 2.25rem);
+  border: 3px solid color-mix(in oklab, var(--ivory) 34%, transparent);
   border-radius: clamp(1.5rem, 3.5vh, 2.25rem);
-  background: color-mix(in oklab, var(--ocean-deep) 55%, transparent);
-  box-shadow:
-    0 30px 80px -36px rgba(0, 0, 0, 0.8),
-    0 6px 24px -12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 color-mix(in oklab, var(--ivory) 12%, transparent);
-  backdrop-filter: blur(18px);
-}
-/* the chat window bar: avatar, name, connection line */
-.home-chat-header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.85rem 1.35rem;
-  border-bottom: 1px solid color-mix(in oklab, var(--ivory) 12%, transparent);
-  background: color-mix(in oklab, var(--ivory) 4%, transparent);
-  text-align: left;
-}
-.home-chat-header__avatar {
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  place-items: center;
-  border: 1px solid color-mix(in oklab, var(--ivory) 14%, transparent);
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--ocean-deep) 65%, transparent);
-}
-.home-chat-header__meta {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-.home-chat-header__name {
-  color: var(--ivory);
-  font-family: var(--font-serif);
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.home-chat-header__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--ivory-dim);
-  font-size: 0.76rem;
-  line-height: 1.4;
-}
-.home-chat-header__dot {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: #7bd88f;
-  box-shadow: 0 0 8px rgba(123, 216, 143, 0.7);
+  background: color-mix(in oklab, var(--ocean-deep) 46%, transparent);
+  box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.65), inset 0 1px 0 color-mix(in oklab, var(--ivory) 12%, transparent);
+  backdrop-filter: blur(14px);
 }
 .home-dialogue {
   display: flex;
@@ -663,41 +632,24 @@ body {
   max-height: none;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.85rem;
   overflow-y: auto;
-  padding: 1rem 1.35rem 1.25rem;
+  padding: 0.5rem 0.5rem 0.75rem;
   text-align: left;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--ivory) 22%, transparent) transparent;
+  scrollbar-width: none;
 }
-.home-dialogue::-webkit-scrollbar { width: 6px; }
-.home-dialogue::-webkit-scrollbar-track { background: transparent; }
-.home-dialogue::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ivory) 18%, transparent);
-}
-.home-chat-day {
-  align-self: center;
-  padding: 0.22rem 0.85rem;
-  border: 1px solid color-mix(in oklab, var(--ivory) 10%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ocean-deep) 45%, transparent);
-  color: var(--ivory-dim);
-  font-size: 0.72rem;
-  line-height: 1.5;
-}
+.home-dialogue::-webkit-scrollbar { display: none; }
 .home-line {
   max-width: 84%;
   overflow-wrap: anywhere;
   margin: 0;
-  padding: 0.8rem 1.15rem;
+  padding: 0.85rem 1.25rem;
   border: 1px solid color-mix(in oklab, var(--ivory) 14%, transparent);
-  border-radius: 1.15rem;
-  background: color-mix(in oklab, var(--ocean-deep) 68%, transparent);
-  box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.75);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--ocean-deep) 55%, transparent);
   backdrop-filter: blur(10px);
   color: var(--ivory);
-  font-size: clamp(0.95rem, 1.7vmin, 1.08rem);
+  font-size: clamp(0.95rem, 1.7vmin, 1.1rem);
   line-height: 1.7;
   letter-spacing: normal;
 }
@@ -719,18 +671,17 @@ body {
   height: 22px;
   opacity: 0.85;
 }
-.home-line--mark { align-self: flex-start; border-bottom-left-radius: 0.3rem; }
+.home-line--mark { align-self: flex-start; border-bottom-left-radius: 0.35rem; }
 .home-line--you {
   align-self: flex-end;
-  border-color: color-mix(in oklab, var(--neytal) 42%, transparent);
-  border-bottom-right-radius: 0.3rem;
-  background: color-mix(in oklab, var(--neytal) 36%, var(--ocean-deep));
+  border-color: color-mix(in oklab, var(--ivory) 24%, transparent);
+  border-bottom-right-radius: 0.35rem;
+  background: color-mix(in oklab, var(--ivory) 13%, transparent);
 }
 .home-composer {
   display: flex;
-  width: calc(100% - 2rem);
+  width: 100%;
   min-height: 4.1rem;
-  margin: 0 1rem 1rem;
   flex: none;
   align-items: center;
   gap: 0.75rem;
