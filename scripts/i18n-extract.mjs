@@ -207,7 +207,7 @@ const MIGRATED = [
   "src/components/sections/Community.tsx",
   "src/components/ui/SectionHeading.tsx",
   "src/components/ui/WhatsAppButton.tsx",
-  "src/components/ui/LogoMark.tsx",
+  "src/components/ui/YazhiMark.tsx",
   "src/components/circle/JoinCircle.tsx",
   "src/components/circle/CircleDialog.tsx",
   "src/components/mission/Mission.tsx",

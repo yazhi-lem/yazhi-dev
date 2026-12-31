@@ -1,0 +1,6 @@
+Package {
+    name: "yazhi-ocean"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["ocean_render"] }
+    deps: [Dep { name: "noise", source: .Blood }]
+}

@@ -1,0 +1,204 @@
+/// The deep-ocean motion on the Yazhi home canvas, in Blood.
+/// One exported function paints a whole RGBA frame into a caller buffer:
+/// domain-warped fBm drives the current, four drifting metaballs pool
+/// light, ridged noise makes caustics, and sine shafts lean down from the
+/// surface. Deep at the bottom (v = 0), shallow at the top (v = 1).
+/// The palette is passed packed as 0xRRGGBB so the JS host can read it
+/// straight from the CSS ocean tokens.
+namespace ocean
+
+@derive(Copy)
+struct Rgb { r: f32, g: f32, b: f32 }
+
+@inline
+fn unpack(c: u32) -> Rgb {
+    Rgb {
+        r: ((c >> 16u32) & 0xFFu32).to_f32() / 255.0
+        g: ((c >> 8u32) & 0xFFu32).to_f32() / 255.0
+        b: (c & 0xFFu32).to_f32() / 255.0
+    }
+}
+
+@inline
+fn mix(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+@inline
+fn mix3(a: Rgb, b: Rgb, t: f32) -> Rgb {
+    Rgb { r: mix(a.r, b.r, t), g: mix(a.g, b.g, t), b: mix(a.b, b.b, t) }
+}
+
+@inline
+fn clamp01(x: f32) -> f32 {
+    if !(x > 0.0) { 0.0 } else if x > 1.0 { 1.0 } else { x }
+}
+
+@inline
+fn smooth(edge0: f32, edge1: f32, x: f32) -> f32 {
+    let t = clamp01((x - edge0) / (edge1 - edge0))
+    t * t * (3.0 - 2.0 * t)
+}
+
+@inline
+fn to_byte(x: f32) -> u8 {
+    (clamp01(x) * 255.0).to_u32().to_u8()
+}
+
+/// One metaball contribution at pixel (px, py) from a centre (cx, cy).
+@inline
+fn blob(px: f32, py: f32, cx: f32, cy: f32, radius: f32) -> f32 {
+    let dx = px - cx
+    let dy = py - cy
+    (radius * radius) / (dx * dx + dy * dy + 0.012)
+}
+
+@export("ocean_render")
+pub fn ocean_render(
+    mut out: [u8],
+    width: u32,
+    height: u32,
+    time_ms: u32,
+    deep_c: u32,
+    mid_c: u32,
+    shallow_c: u32,
+    accent_c: u32,
+) {
+    if width == 0u32 || height == 0u32 { return }
+    let wu: u64 = width.to_u64()
+    let hu: u64 = height.to_u64()
+    if out.len < wu * hu * 4u64 { return }
+
+    let deep = unpack(deep_c)
+    let mid = unpack(mid_c)
+    let shallow = unpack(shallow_c)
+    let accent = unpack(accent_c)
+    let deep_dark = Rgb { r: deep.r * 0.72, g: deep.g * 0.72, b: deep.b * 0.72 }
+    let pool_tint = mix3(accent, shallow, 0.45)
+    let caustic_tint = mix3(shallow, accent, 0.35)
+
+    let wf: f32 = width.to_f32()
+    let hf: f32 = height.to_f32()
+    let aspect = wf / hf
+    let t = time_ms.to_f32() / 1000.0
+
+    let n = noise.Noise { seed: 17 }
+    let spec = noise.Fractal {
+        basis: noise.Basis.Perlin
+        kind: noise.Sum.Fbm
+        octaves: 2u32
+        lacunarity: 2.0
+        gain: 0.5
+    }
+
+    // blob centres move on slow Lissajous paths; independent of pixel
+    let c0x = 0.30 * aspect + std.f32.sin(t * 0.23 + 0.0) * 0.16
+    let c0y = 0.38 + std.f32.cos(t * 0.19 + 0.0 * 1.7) * 0.12
+    let c1x = 0.72 * aspect + std.f32.sin(t * 0.23 + 1.9) * 0.16
+    let c1y = 0.62 + std.f32.cos(t * 0.19 + 1.9 * 1.7) * 0.12
+    let c2x = 0.52 * aspect + std.f32.sin(t * 0.23 + 3.4) * 0.16
+    let c2y = 0.24 + std.f32.cos(t * 0.19 + 3.4 * 1.7) * 0.12
+    let c3x = 0.18 * aspect + std.f32.sin(t * 0.23 + 5.1) * 0.16
+    let c3y = 0.78 + std.f32.cos(t * 0.19 + 5.1 * 1.7) * 0.12
+
+    let y: u64 = 0
+    while y < hu {
+        let uvy = 1.0 - y.to_f32() / hf
+        let depth = smooth(0.0, 1.0, uvy)
+        let depth_mid = smooth(0.0, 0.55, depth)
+        let depth_shallow = smooth(0.45, 1.0, depth) * 0.85
+        let pool_depth = smooth(0.15, 0.85, depth)
+        let caustic_depth = smooth(0.35, 1.0, depth)
+        let shaft_depth = smooth(0.10, 0.95, depth)
+
+        let base0 = mix3(deep, mid, depth_mid)
+        let base = mix3(base0, shallow, depth_shallow)
+        let current_tint = mix3(mid, shallow, depth)
+        let col_scale = 0.70
+
+        let x: u64 = 0
+        while x < wu {
+            let uvx = x.to_f32() / wf
+            let px = uvx * aspect
+            let py = uvy
+
+            // two-pass domain warp of fBm: the fluid current
+            let qx = 0.5 + 0.5 * n.fractal2(px * 1.7 + t * 0.045, py * 1.7 - t * 0.030, spec).value
+            let qy = 0.5 + 0.5 * n.fractal2(px * 1.7 + 5.2 - t * 0.035, py * 1.7 + 1.3 + t * 0.040, spec).value
+            let rx = 0.5 + 0.5 * n.fractal2(px * 2.1 + 3.0 * qx + 1.7 + t * 0.030, py * 2.1 + 3.0 * qy + 9.2, spec).value
+            let ry = 0.5 + 0.5 * n.fractal2(px * 2.1 + 3.0 * qx + 8.3 - t * 0.025, py * 2.1 + 3.0 * qy + 2.8, spec).value
+            let f = 0.5 + 0.5 * n.fractal2(px * 1.5 + 2.4 * rx, py * 1.5 + 2.4 * ry, spec).value
+
+            // metaball field: four drifting pools of light
+            let field = blob(px, py, c0x, c0y, 0.36)
+                + blob(px, py, c1x, c1y, 0.42)
+                + blob(px, py, c2x, c2y, 0.30)
+                + blob(px, py, c3x, c3y, 0.26)
+            let pool = smooth(0.35, 1.4, field) * 0.30 * pool_depth
+
+            // caustics: ridges of noise near the lit surface
+            let ridge_n = 0.5 + 0.5 * n.fractal2(px * 3.2 + 2.0 * qx + t * 0.05, py * 3.2 + 2.0 * qy, spec).value
+            let ridge = clamp01(1.0 - (2.0 * ridge_n - 1.0).abs())
+            let r2 = ridge * ridge
+            let caustic = r2 * r2 * r2 * caustic_depth * 0.42
+
+            // slow shafts of surface light
+            let shaft_wave = std.f32.sin(uvx * 9.0 + qx * 4.0 + t * 0.12)
+            let shaft = smooth(0.82, 1.0, shaft_wave) * shaft_depth * 0.14
+
+            // fold the current
+            let fold = (f - 0.5) * col_scale
+            let cr = base.r + current_tint.r * fold
+            let cg = base.g + current_tint.g * fold
+            let cb = base.b + current_tint.b * fold
+
+            // pool the light of the blobs
+            cr = mix(cr, pool_tint.r, pool)
+            cg = mix(cg, pool_tint.g, pool)
+            cb = mix(cb, pool_tint.b, pool)
+
+            // caustics and shafts lift the water toward the shallows
+            cr += caustic_tint.r * caustic + shallow.r * shaft
+            cg += caustic_tint.g * caustic + shallow.g * shaft
+            cb += caustic_tint.b * caustic + shallow.b * shaft
+
+            // settle the edges into the trench
+            let ex = uvx - 0.5
+            let ey = uvy - 0.5
+            let len = std.f32.hypot(ex * 1.05, ey * 1.25)
+            let vig = 1.0 - smooth(0.25, 0.95, len)
+            cr = mix(deep_dark.r, cr, vig)
+            cg = mix(deep_dark.g, cg, vig)
+            cb = mix(deep_dark.b, cb, vig)
+
+            let oi = (y * wu + x) * 4u64
+            out[oi] = to_byte(cr)
+            out[oi + 1u64] = to_byte(cg)
+            out[oi + 2u64] = to_byte(cb)
+            out[oi + 3u64] = 255u8
+            x += 1
+        }
+        y += 1
+    }
+}
+
+test "unpack reads packed RGB channels" {
+    let c = unpack(0x0d3350u32)
+    assert to_byte(c.r) == 13u8
+    assert to_byte(c.g) == 51u8
+    assert to_byte(c.b) == 80u8
+}
+
+test "clamp01 and smooth hold their bounds" {
+    assert clamp01(-2.0) == 0.0
+    assert clamp01(2.0) == 1.0
+    assert smooth(0.0, 1.0, 0.0) == 0.0
+    assert smooth(0.0, 1.0, 1.0) == 1.0
+    assert to_byte(0.5) == 127u8
+}
+
+test "ocean_render writes an opaque frame within bounds" {
+    let buf = Vec.filled<u8>(4u64 * 4u64 * 4u64, 0u8)
+    ocean_render(mut buf, 4u32, 4u32, 0u32, 0x020a17u32, 0x061c34u32, 0x0d3350u32, 0x4a8ab5u32)
+    assert buf.len() == 64u64
+    assert buf[3u64] == 255u8
+    assert buf[63u64] == 255u8
+}

@@ -1,0 +1,417 @@
+"use client";
+import Link from "next/link";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
+import { LOCALES, LOCALE_META, graphemes, isLocale } from "@yazhi/i18n";
+import { FluidMarks } from "@/components/home/FluidMarks";
+import { YazhiMark } from "@/components/ui/YazhiMark";
+import { switcherText } from "@/components/ui/locale-switcher-strings";
+import { parseColor } from "@/components/home/fireworks";
+import { runOcean } from "@/components/home/ocean";
+import { kurinjiHum, periYazh, vilYazh, wake } from "@/components/sound/yazhVoice";
+import { bubbleT } from "@yazhi/bubble/locales";
+import {
+  HOME_COMPOSER_LABEL,
+  HOME_COMPOSER_PLACEHOLDER,
+  HOME_INTRO_LABEL,
+  HOME_KICKER,
+  HOME_MARK_LABEL,
+  HOME_OPEN_CHAT,
+  HOME_QUOTE,
+  HOME_QUOTE_ATTRIBUTION,
+  HOME_SCROLL,
+  HOME_SEND,
+  HOME_TALK_LINES,
+  HOME_TALK_TITLE,
+  homeReply,
+  type TalkLine,
+} from "@/lib/home-intro";
+import { useLocale } from "@/lib/i18n";
+
+/** Each bubble of the mark is a yazh: small to large, the bees' Kurinji,
+    the bow yazh, the great yazh (see yazhVoice). */
+const VOICES = [
+  { key: "kurinji", play: kurinjiHum, ms: 900 },
+  { key: "vilyazh", play: vilYazh, ms: 1000 },
+  { key: "periyazh", play: periYazh, ms: 1000 },
+] as const;
+
+
+type ChatLine = { id: number; role: "mark" | "you"; text: string };
+type CurrentLine = TalkLine & { id: number; kind: "script" | "reply" };
+
+function subscribeReduced(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
+}
+
+/** Counts graphemes forward — one Tamil akshara per step, never a code unit. */
+function useTypedCount(total: number, speed: number, delay: number, reduced: boolean): number {
+  const key = reduced ? `reduced:${total}` : `typing:${total}`;
+  const [state, setState] = useState<{ key: string; count: number }>({
+    key: reduced ? `reduced:${total}` : "idle",
+    count: 0,
+  });
+  const count = state.key === key ? state.count : reduced ? total : 0;
+
+  useEffect(() => {
+    if (reduced || total === 0) return;
+    let i = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      i = Math.min(total, i + 1);
+      setState({ key, count: i });
+      if (i < total) timer = setTimeout(tick, speed);
+    };
+    timer = setTimeout(tick, delay);
+    return () => clearTimeout(timer);
+  }, [key, total, speed, delay, reduced]);
+
+  return count;
+}
+
+/** The home experience: a deep-ocean background painted by Blood (ocean.ts)
+    with two scroll stages on top.
+
+    Intro starts with the Puranaanooru line, typed akshara by akshara, over
+    the three fluid marks; a scroll cue leads down.
+    Talk brings the same marks back as feeling characters: they type their
+    Tamil greeting one turn at a time, then wait behind a long pill composer
+    to type a question. Each bubble still sounds its yazh when tapped. */
+export function YazhiCanvas() {
+  const { locale, setLocale } = useLocale();
+  const voiceLabels = useMemo(() => VOICES.map((v) => bubbleT(`bubble.sound.${v.key}`, locale)), [locale]);
+  const experienceRef = useRef<HTMLElement>(null);
+  const sea = useRef<HTMLCanvasElement>(null);
+  const talkRef = useRef<HTMLElement>(null);
+  const dialogueRef = useRef<HTMLDivElement>(null);
+  const nextId = useRef(1);
+  const composingRef = useRef(false);
+
+  // intro quote typing
+  const reduced = useReducedMotion();
+  const quoteChars = useMemo(() => graphemes(HOME_QUOTE), []);
+  const quoteCount = useTypedCount(quoteChars.length, 78, 550, reduced);
+  const quoteDone = quoteCount >= quoteChars.length;
+
+  // talk stage
+  const [talkSeen, setTalkSeen] = useState(false);
+  const [speaker, setSpeaker] = useState<number | null>(null);
+  const [history, setHistory] = useState<ChatLine[]>([]);
+  const [current, setCurrent] = useState<CurrentLine | null>(null);
+  const [queueIndex, setQueueIndex] = useState(0);
+  const [draft, setDraft] = useState("");
+  const [typed, setTyped] = useState<{ id: number; count: number }>({ id: -1, count: 0 });
+
+  const currentChars = useMemo(() => (current ? graphemes(current.text) : []), [current]);
+  const shown =
+    current === null
+      ? 0
+      : typed.id === current.id
+        ? typed.count
+        : reduced
+          ? currentChars.length
+          : 0;
+  const typing = current !== null && shown < currentChars.length;
+  const busy = current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length;
+
+  // scroll depth: 0 at Intro, 1 at Talk — darkens the ocean and wakes the bubbles
+  useEffect(() => {
+    const root = experienceRef.current;
+    if (!root) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight || 1;
+      const progress = Math.min(1, Math.max(0, window.scrollY / vh));
+      root.style.setProperty("--home-depth", progress.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sea.current) return;
+    const css = getComputedStyle(document.documentElement);
+    const token = (name: string) => parseColor(css.getPropertyValue(name));
+    return runOcean(
+      sea.current,
+      {
+        deep: token("--ocean-deep"),
+        mid: token("--ocean-mid"),
+        shallow: token("--ocean-shallow"),
+        accent: token("--neytal"),
+      },
+      { reducedMotion: reduced },
+    );
+  }, [reduced]);
+
+  useEffect(() => {
+    const el = talkRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const fallback = setTimeout(() => setTalkSeen(true), 0);
+      return () => clearTimeout(fallback);
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setTalkSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // start the next scripted turn when the stage is free
+  useEffect(() => {
+    if (!talkSeen || current || queueIndex >= HOME_TALK_LINES.length) return;
+    const line = HOME_TALK_LINES[queueIndex];
+    const id = nextId.current++;
+    const start = setTimeout(() => {
+      setCurrent({ id, kind: "script", ...line });
+      setSpeaker(line.speaker);
+    }, 0);
+    return () => clearTimeout(start);
+  }, [talkSeen, current, queueIndex]);
+
+  // type the current turn, grapheme by grapheme
+  useEffect(() => {
+    if (!current || reduced) return;
+    let i = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      i = Math.min(currentChars.length, i + 1);
+      setTyped({ id: current.id, count: i });
+      if (i < currentChars.length) timer = setTimeout(tick, 42);
+    };
+    timer = setTimeout(tick, current.kind === "reply" ? 520 : 260);
+    return () => clearTimeout(timer);
+  }, [current, currentChars, reduced]);
+
+  // finish the turn after the last akshara lands
+  useEffect(() => {
+    if (!current || shown < currentChars.length) return;
+    const done = setTimeout(
+      () => {
+        const finished = current;
+        setHistory((h) => [...h, { id: finished.id, role: "mark", text: finished.text }]);
+        setSpeaker(null);
+        setCurrent(null);
+        if (finished.kind === "script") setQueueIndex((i) => i + 1);
+      },
+      reduced ? 0 : 480,
+    );
+    return () => clearTimeout(done);
+  }, [current, currentChars.length, shown, reduced]);
+
+  // keep the newest line in view
+  useEffect(() => {
+    const el = dialogueRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+  }, [history.length, current, shown, reduced]);
+
+  const sound = async (i: number) => {
+    // the AudioContext must be made inside this press, or the browser blocks it
+    if (!(await wake())) return;
+    VOICES[i].play();
+  };
+
+  const scrollToTalk = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    talkRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text || busy || composingRef.current) return;
+    setDraft("");
+    const id = nextId.current++;
+    setHistory((h) => [...h, { id, role: "you", text }]);
+    const reply = homeReply(text);
+    setSpeaker(reply.speaker);
+    setCurrent({ id: nextId.current++, kind: "reply", ...reply });
+  };
+
+  const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Tamil keyboards confirm letters with Enter; never send half a word.
+    if (e.key === "Enter" && (e.nativeEvent.isComposing || composingRef.current)) {
+      e.preventDefault();
+    }
+  };
+
+  return (
+    <main ref={experienceRef} className="home-experience">
+      <canvas ref={sea} className="home-ocean" aria-hidden="true" />
+      <div className="home-depth" aria-hidden="true" />
+      <div className="home-bubbles" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} />
+        ))}
+      </div>
+      <header className={`home-nav${talkSeen ? " is-visible" : ""}`}>
+        <Link href="/" className="home-nav__brand" aria-label={HOME_MARK_LABEL}>
+          <YazhiMark size={28} />
+          <span lang="ta">யாழி</span>
+        </Link>
+        <Link href="/chat" className="home-nav__link" lang="ta">
+          {HOME_OPEN_CHAT}
+        </Link>
+      </header>
+      <div className={`home-lang${talkSeen ? " is-visible" : ""}`}>
+        <label className="sr-only" htmlFor="home-lang-select" lang={locale}>
+          {switcherText("locale.regionLabel", locale)}
+        </label>
+        <select
+          id="home-lang-select"
+          className="home-lang__select"
+          value={locale}
+          onChange={(e) => {
+            if (isLocale(e.target.value)) setLocale(e.target.value);
+          }}
+          aria-label={switcherText("locale.regionLabel", locale)}
+        >
+          {LOCALES.map((option) => (
+            <option key={option} value={option} lang={option}>
+              {LOCALE_META[option].nativeName}
+            </option>
+          ))}
+        </select>
+        <svg className="home-lang__caret" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+      </div>
+
+      <section className="home-intro" aria-labelledby="home-quote">
+        <div className="home-intro__marks">
+          <FluidMarks
+            variant="intro"
+            speaker={typing ? speaker : null}
+            labels={voiceLabels}
+            markLabel={HOME_MARK_LABEL}
+            onBubble={(i) => void sound(i)}
+          />
+        </div>
+        <p className="home-kicker">
+          <span className="home-kicker__ta" lang="ta">{HOME_KICKER}</span>
+          <span className="home-kicker__en" lang="en">{HOME_INTRO_LABEL}</span>
+        </p>
+        <h1 id="home-quote" className="home-quote" lang="ta" aria-label={HOME_QUOTE}>
+          <span aria-hidden="true">{quoteChars.slice(0, quoteCount).join("")}</span>
+          {!quoteDone && <span className="home-cursor" aria-hidden="true" />}
+        </h1>
+        <p className={`home-quote-attr${quoteDone ? " is-visible" : ""}`} lang="ta">
+          — {HOME_QUOTE_ATTRIBUTION}
+        </p>
+        <a className="home-scroll-cue" href="#talk" onClick={scrollToTalk}>
+          <span lang="ta">{HOME_SCROLL}</span>
+          <span className="home-scroll-cue__arrows" aria-hidden="true">
+            <svg viewBox="0 0 20 12"><path d="M3 2l7 7 7-7" /></svg>
+            <svg viewBox="0 0 20 12"><path d="M3 2l7 7 7-7" /></svg>
+          </span>
+        </a>
+      </section>
+
+      <section
+        id="talk"
+        ref={talkRef}
+        className={`home-talk${talkSeen ? " is-ready" : ""}`}
+        aria-labelledby="talk-title"
+      >
+        <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
+        <FluidMarks
+          variant="talk"
+          speaker={typing ? speaker : null}
+          labels={voiceLabels}
+          markLabel={HOME_MARK_LABEL}
+          onBubble={(i) => void sound(i)}
+        />
+        <div
+          ref={dialogueRef}
+          className="home-dialogue"
+          role="log"
+          aria-live="polite"
+          aria-label={HOME_TALK_TITLE}
+        >
+          {history.map((line) => (
+            <p key={line.id} className={`home-line home-line--${line.role}`} lang="ta">
+              {line.text}
+            </p>
+          ))}
+          {current && (
+            <p className="home-line home-line--mark" lang="ta">
+              {currentChars.slice(0, shown).join("")}
+              <span className="home-cursor" aria-hidden="true" />
+            </p>
+          )}
+        </div>
+        <form className="home-composer" onSubmit={submit}>
+          <label className="sr-only" htmlFor="home-composer-input" lang="ta">
+            {HOME_COMPOSER_LABEL}
+          </label>
+          <input
+            id="home-composer-input"
+            lang="ta"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onInputKeyDown}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              composingRef.current = false;
+            }}
+            placeholder={HOME_COMPOSER_PLACEHOLDER}
+            autoComplete="off"
+            enterKeyHint="send"
+            aria-busy={busy}
+          />
+          <button
+            type="submit"
+            className="home-composer__send"
+            disabled={busy || !draft.trim()}
+            aria-label={HOME_SEND}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </form>
+        <Link href="/chat" className="home-full-chat" lang="ta">
+          {HOME_OPEN_CHAT} →
+        </Link>
+      </section>
+    </main>
+  );
+}
