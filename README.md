@@ -69,7 +69,7 @@ A Next.js 16 (App Router) site with React 19, Tailwind CSS 4, and three.js throu
 
 | Route | What it does |
 |---|---|
-| `/` | Countdown to the Yazhi Awakening (1 January 2027) |
+| `/` | Blank canvas with the Yazhi mark floating in the middle |
 | `/about` | About Yazhi, the full manifesto, and community CTAs |
 | `/services`, `/contact` | Products and services; contact channels |
 | `/privacy` | Privacy notice |

@@ -94,6 +94,34 @@ body {
   .awakening-glow, .awakening-ring { animation: none; }
 }
 
+/* ── the home canvas: the Yazhi mark ──────────────────────────────────
+   An empty ink page with the mark's three bubbles floating in the middle.
+   The whole mark breathes and drifts as one, so the bubbles keep their
+   ratio and equal gaps (brand-kit rules): uniform scale only, solid cream,
+   no glow. The canvas covers the viewport, so the ambient thinai glow on
+   <body> stays out of it. */
+.home-canvas {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--night);
+}
+.home-mark {
+  display: block;
+  width: clamp(5.5rem, 16vmin, 9rem);
+  height: auto;
+  animation: home-mark-float 8s ease-in-out infinite;
+}
+@keyframes home-mark-float {
+  0%, 100% { transform: translateY(0.25rem) scale(0.97); }
+  50% { transform: translateY(-0.25rem) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-mark { animation: none; }
+}
+
 /* mobile: keep page bottom clear of the fixed thinai dot bar */
 @media (max-width: 1023px) {
   body { padding-bottom: 4.5rem; }
