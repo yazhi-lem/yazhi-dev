@@ -8,7 +8,7 @@
 
 export type MarkEmotion = "calm" | "joy" | "curious" | "think" | "warm";
 
-export const HOME_KICKER = "யாழி · அறிமுகம்";
+export const HOME_KICKER = "யாழி · அறிமுகம் · தொடக்கம்";
 export const HOME_INTRO_LABEL = "Intro";
 export const HOME_QUOTE = "யாதும் ஊரே யாவரும் கேளிர்";
 export const HOME_QUOTE_ATTRIBUTION = "கணியன் பூங்குன்றனார் · புறநானூறு 192";
@@ -16,7 +16,7 @@ export const HOME_SCROLL = "யாழி ஆரம்பம்";
 export const HOME_MARK_LABEL = "யாழியின் மூன்று குறிகள்";
 export const HOME_TALK_TITLE = "யாழியுடன் பேசுங்கள்";
 export const HOME_COMPOSER_LABEL = "தமிழில் எழுதுங்கள்";
-export const HOME_COMPOSER_PLACEHOLDER = "தமிழில் எழுதுங்கள்…";
+export const HOME_COMPOSER_PLACEHOLDER = "உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்...";
 export const HOME_SEND = "அனுப்பு";
 export const HOME_OPEN_CHAT = "முழு உரையாடல்";
 
@@ -28,9 +28,9 @@ export type TalkLine = {
 
 /** The marks' opening turns, typed one after another when Talk scrolls in. */
 export const HOME_TALK_LINES: readonly TalkLine[] = [
-  { speaker: 1, emotion: "joy", text: "வணக்கம்! நாங்கள் யாழி. உங்களைப் பார்த்ததில் மகிழ்ச்சி." },
-  { speaker: 0, emotion: "curious", text: "எதைப் பற்றிப் பேசுவோம்?" },
-  { speaker: 2, emotion: "warm", text: "கீழே உள்ள பெட்டியில் தமிழில் எழுதுங்கள்…" },
+  { speaker: 1, emotion: "joy", text: "வணக்கம்! இது யாழி — நம் தாய்மொழிக்கான செயற்கை நுண்ணறிவு." },
+  { speaker: 0, emotion: "curious", text: "தமிழ், இலக்கியம், எங்கள் படைப்புகள் — எதைப் பற்றிப் பேசலாம்?" },
+  { speaker: 2, emotion: "warm", text: "உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்..." },
 ];
 
 /** A small local reply script for the intro composer. It is a welcome

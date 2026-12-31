@@ -11,39 +11,26 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { LOCALES, LOCALE_META, graphemes, isLocale } from "@yazhi/i18n";
-import { FluidMarks } from "@/components/home/FluidMarks";
 import { YazhiMark } from "@/components/ui/YazhiMark";
+import { FluidMarks } from "@/components/home/FluidMarks";
+import { readNdjson } from "@yazhi/bubble/lib/runtime";
 import { switcherText } from "@/components/ui/locale-switcher-strings";
 import { parseColor } from "@/components/home/fireworks";
 import { runOcean } from "@/components/home/ocean";
-import { kurinjiHum, periYazh, vilYazh, wake } from "@/components/sound/yazhVoice";
-import { bubbleT } from "@yazhi/bubble/locales";
 import {
   HOME_COMPOSER_LABEL,
   HOME_COMPOSER_PLACEHOLDER,
-  HOME_INTRO_LABEL,
   HOME_KICKER,
   HOME_MARK_LABEL,
-  HOME_OPEN_CHAT,
   HOME_QUOTE,
   HOME_QUOTE_ATTRIBUTION,
   HOME_SCROLL,
   HOME_SEND,
   HOME_TALK_LINES,
   HOME_TALK_TITLE,
-  homeReply,
   type TalkLine,
 } from "@/lib/home-intro";
 import { useLocale } from "@/lib/i18n";
-
-/** Each bubble of the mark is a yazh: small to large, the bees' Kurinji,
-    the bow yazh, the great yazh (see yazhVoice). */
-const VOICES = [
-  { key: "kurinji", play: kurinjiHum, ms: 900 },
-  { key: "vilyazh", play: vilYazh, ms: 1000 },
-  { key: "periyazh", play: periYazh, ms: 1000 },
-] as const;
-
 
 type ChatLine = { id: number; role: "mark" | "you"; text: string };
 type CurrentLine = TalkLine & { id: number; kind: "script" | "reply" };
@@ -97,7 +84,6 @@ function useTypedCount(total: number, speed: number, delay: number, reduced: boo
     to type a question. Each bubble still sounds its yazh when tapped. */
 export function YazhiCanvas() {
   const { locale, setLocale } = useLocale();
-  const voiceLabels = useMemo(() => VOICES.map((v) => bubbleT(`bubble.sound.${v.key}`, locale)), [locale]);
   const experienceRef = useRef<HTMLElement>(null);
   const sea = useRef<HTMLCanvasElement>(null);
   const talkRef = useRef<HTMLElement>(null);
@@ -113,12 +99,16 @@ export function YazhiCanvas() {
 
   // talk stage
   const [talkSeen, setTalkSeen] = useState(false);
-  const [speaker, setSpeaker] = useState<number | null>(null);
   const [history, setHistory] = useState<ChatLine[]>([]);
   const [current, setCurrent] = useState<CurrentLine | null>(null);
   const [queueIndex, setQueueIndex] = useState(0);
   const [draft, setDraft] = useState("");
   const [typed, setTyped] = useState<{ id: number; count: number }>({ id: -1, count: 0 });
+  const [streaming, setStreaming] = useState(false);
+  const [streamText, setStreamText] = useState("");
+  const abortStream = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortStream.current?.abort(), []);
 
   const currentChars = useMemo(() => (current ? graphemes(current.text) : []), [current]);
   const shown =
@@ -129,8 +119,16 @@ export function YazhiCanvas() {
         : reduced
           ? currentChars.length
           : 0;
-  const typing = current !== null && shown < currentChars.length;
-  const busy = current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length;
+  const busy = current !== null || streaming || !talkSeen || queueIndex < HOME_TALK_LINES.length;
+  let lastMarkId: number | null = null;
+  if (!current && !streaming) {
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === "mark") {
+        lastMarkId = history[i].id;
+        break;
+      }
+    }
+  }
 
   // scroll depth: 0 at Intro, 1 at Talk — darkens the ocean and wakes the bubbles
   useEffect(() => {
@@ -199,7 +197,6 @@ export function YazhiCanvas() {
     const id = nextId.current++;
     const start = setTimeout(() => {
       setCurrent({ id, kind: "script", ...line });
-      setSpeaker(line.speaker);
     }, 0);
     return () => clearTimeout(start);
   }, [talkSeen, current, queueIndex]);
@@ -225,7 +222,6 @@ export function YazhiCanvas() {
       () => {
         const finished = current;
         setHistory((h) => [...h, { id: finished.id, role: "mark", text: finished.text }]);
-        setSpeaker(null);
         setCurrent(null);
         if (finished.kind === "script") setQueueIndex((i) => i + 1);
       },
@@ -241,27 +237,63 @@ export function YazhiCanvas() {
     el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
   }, [history.length, current, shown, reduced]);
 
-  const sound = async (i: number) => {
-    // the AudioContext must be made inside this press, or the browser blocks it
-    if (!(await wake())) return;
-    VOICES[i].play();
-  };
-
   const scrollToTalk = (e: ReactMouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     talkRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const text = draft.trim();
     if (!text || busy || composingRef.current) return;
     setDraft("");
     const id = nextId.current++;
+    const turns = [...history, { id, role: "you" as const, text }].map((line) => ({
+      role: line.role === "mark" ? ("assistant" as const) : ("user" as const),
+      content: line.text,
+    }));
     setHistory((h) => [...h, { id, role: "you", text }]);
-    const reply = homeReply(text);
-    setSpeaker(reply.speaker);
-    setCurrent({ id: nextId.current++, kind: "reply", ...reply });
+    setStreaming(true);
+    setStreamText("");
+    const controller = new AbortController();
+    abortStream.current = controller;
+    let acc = "";
+    try {
+      const res = await fetch("/api/yazhi/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: turns }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) {
+        const detail = await res.text().catch(() => "");
+        let message = detail;
+        try {
+          message = JSON.parse(detail).error ?? detail;
+        } catch {
+          // plain-text error body
+        }
+        throw new Error(message || `Request failed (${res.status})`);
+      }
+      await readNdjson(res.body, (chunk) => {
+        acc += chunk;
+        setStreamText(acc);
+      });
+      if (!acc.trim()) acc = "மன்னிக்கவும் — பதில் இல்லாமல் போனது.";
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") {
+        acc = `மன்னிக்கவும் — ${(err as Error).message}`;
+        setStreamText(acc);
+      }
+    } finally {
+      if (acc.trim()) {
+        const replyId = nextId.current++;
+        setHistory((h) => [...h, { id: replyId, role: "mark", text: acc }]);
+      }
+      setStreamText("");
+      setStreaming(false);
+      abortStream.current = null;
+    }
   };
 
   const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -284,9 +316,6 @@ export function YazhiCanvas() {
         <Link href="/" className="home-nav__brand" aria-label={HOME_MARK_LABEL}>
           <YazhiMark size={28} />
           <span lang="ta">யாழி</span>
-        </Link>
-        <Link href="/chat" className="home-nav__link" lang="ta">
-          {HOME_OPEN_CHAT}
         </Link>
       </header>
       <div className={`home-lang${talkSeen ? " is-visible" : ""}`}>
@@ -317,15 +346,13 @@ export function YazhiCanvas() {
         <div className="home-intro__marks">
           <FluidMarks
             variant="intro"
-            speaker={typing ? speaker : null}
-            labels={voiceLabels}
+            interactive={false}
+            labels={[HOME_MARK_LABEL, HOME_MARK_LABEL, HOME_MARK_LABEL]}
             markLabel={HOME_MARK_LABEL}
-            onBubble={(i) => void sound(i)}
           />
         </div>
         <p className="home-kicker">
           <span className="home-kicker__ta" lang="ta">{HOME_KICKER}</span>
-          <span className="home-kicker__en" lang="en">{HOME_INTRO_LABEL}</span>
         </p>
         <h1 id="home-quote" className="home-quote" lang="ta" aria-label={HOME_QUOTE}>
           <span aria-hidden="true">{quoteChars.slice(0, quoteCount).join("")}</span>
@@ -334,7 +361,7 @@ export function YazhiCanvas() {
         <p className={`home-quote-attr${quoteDone ? " is-visible" : ""}`} lang="ta">
           — {HOME_QUOTE_ATTRIBUTION}
         </p>
-        <a className="home-scroll-cue" href="#talk" onClick={scrollToTalk}>
+        <a className="home-scroll-cue" href="#chat" onClick={scrollToTalk}>
           <span lang="ta">{HOME_SCROLL}</span>
           <span className="home-scroll-cue__arrows" aria-hidden="true">
             <svg viewBox="0 0 20 12"><path d="M3 2l7 7 7-7" /></svg>
@@ -344,19 +371,12 @@ export function YazhiCanvas() {
       </section>
 
       <section
-        id="talk"
+        id="chat"
         ref={talkRef}
         className={`home-talk${talkSeen ? " is-ready" : ""}`}
         aria-labelledby="talk-title"
       >
         <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
-        <FluidMarks
-          variant="talk"
-          speaker={typing ? speaker : null}
-          labels={voiceLabels}
-          markLabel={HOME_MARK_LABEL}
-          onBubble={(i) => void sound(i)}
-        />
         <div
           ref={dialogueRef}
           className="home-dialogue"
@@ -364,16 +384,39 @@ export function YazhiCanvas() {
           aria-live="polite"
           aria-label={HOME_TALK_TITLE}
         >
-          {history.map((line) => (
-            <p key={line.id} className={`home-line home-line--${line.role}`} lang="ta">
-              {line.text}
-            </p>
-          ))}
+          {history.map((line) =>
+            line.role === "mark" ? (
+              <div key={line.id} className="home-line-row">
+                {line.id === lastMarkId && (
+                  <YazhiMark size={22} className="home-line__avatar" />
+                )}
+                <p className="home-line home-line--mark" lang="ta">
+                  {line.text}
+                </p>
+              </div>
+            ) : (
+              <p key={line.id} className="home-line home-line--you" lang="ta">
+                {line.text}
+              </p>
+            ),
+          )}
           {current && (
-            <p className="home-line home-line--mark" lang="ta">
-              {currentChars.slice(0, shown).join("")}
-              <span className="home-cursor" aria-hidden="true" />
-            </p>
+            <div className="home-line-row">
+              <YazhiMark size={22} className="home-line__avatar" />
+              <p className="home-line home-line--mark" lang="ta">
+                {currentChars.slice(0, shown).join("")}
+                <span className="home-cursor" aria-hidden="true" />
+              </p>
+            </div>
+          )}
+          {streaming && (
+            <div className="home-line-row">
+              <YazhiMark size={22} className="home-line__avatar" />
+              <p className="home-line home-line--mark" lang="ta">
+                {streamText}
+                <span className="home-cursor" aria-hidden="true" />
+              </p>
+            </div>
           )}
         </div>
         <form className="home-composer" onSubmit={submit}>
@@ -403,14 +446,9 @@ export function YazhiCanvas() {
             disabled={busy || !draft.trim()}
             aria-label={HOME_SEND}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <YazhiMark size={18} tone="currentColor" />
           </button>
         </form>
-        <Link href="/chat" className="home-full-chat" lang="ta">
-          {HOME_OPEN_CHAT} →
-        </Link>
       </section>
     </main>
   );

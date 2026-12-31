@@ -15,12 +15,14 @@ export function FluidMarks({
   markLabel,
   variant = "talk",
   onBubble,
+  interactive = true,
 }: {
   speaker?: number | null;
   labels: readonly string[];
   markLabel?: string;
   variant?: "intro" | "talk";
   onBubble?: (index: number) => void;
+  interactive?: boolean;
 }) {
   const [pop, setPop] = useState<PopState>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -61,19 +63,27 @@ export function FluidMarks({
           height: `${(b.r * 2).toFixed(2)}%`,
         };
         const phase = pop?.index === i ? pop.phase : null;
+        const className = [
+          "fluid-mark",
+          `fluid-mark--${i}`,
+          speaker === i ? "is-speaking" : "",
+          phase === "pop" ? "is-popping" : "",
+          phase === "reborn" ? "is-reborn" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        if (!interactive) {
+          return (
+            <span key={b.r} className={className} style={style} aria-hidden="true">
+              <span className="fluid-mark__blob" aria-hidden="true" />
+            </span>
+          );
+        }
         return (
           <button
             key={b.r}
             type="button"
-            className={[
-              "fluid-mark",
-              `fluid-mark--${i}`,
-              speaker === i ? "is-speaking" : "",
-              phase === "pop" ? "is-popping" : "",
-              phase === "reborn" ? "is-reborn" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            className={className}
             style={style}
             aria-label={labels[i] ?? `யாழ் ${i + 1}`}
             onClick={() => popBubble(i)}
