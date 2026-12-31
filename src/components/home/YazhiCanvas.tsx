@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -13,7 +14,6 @@ import {
 import { LOCALES, LOCALE_META, graphemes, isLocale } from "@yazhi/i18n";
 import { YazhiMark } from "@/components/ui/YazhiMark";
 import { FluidMarks } from "@/components/home/FluidMarks";
-import { readNdjson } from "@yazhi/bubble/lib/runtime";
 import { switcherText } from "@/components/ui/locale-switcher-strings";
 import { parseColor } from "@/components/home/fireworks";
 import { runOcean } from "@/components/home/ocean";
@@ -84,6 +84,7 @@ function useTypedCount(total: number, speed: number, delay: number, reduced: boo
     to type a question. Each bubble still sounds its yazh when tapped. */
 export function YazhiCanvas() {
   const { locale, setLocale } = useLocale();
+  const router = useRouter();
   const experienceRef = useRef<HTMLElement>(null);
   const sea = useRef<HTMLCanvasElement>(null);
   const talkRef = useRef<HTMLElement>(null);
@@ -104,11 +105,15 @@ export function YazhiCanvas() {
   const [queueIndex, setQueueIndex] = useState(0);
   const [draft, setDraft] = useState("");
   const [typed, setTyped] = useState<{ id: number; count: number }>({ id: -1, count: 0 });
-  const [streaming, setStreaming] = useState(false);
-  const [streamText, setStreamText] = useState("");
-  const abortStream = useRef<AbortController | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => abortStream.current?.abort(), []);
+  useEffect(
+    () => () => {
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
 
   const currentChars = useMemo(() => (current ? graphemes(current.text) : []), [current]);
   const shown =
@@ -119,9 +124,9 @@ export function YazhiCanvas() {
         : reduced
           ? currentChars.length
           : 0;
-  const busy = current !== null || streaming || !talkSeen || queueIndex < HOME_TALK_LINES.length;
+  const busy = current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length || leaving;
   let lastMarkId: number | null = null;
-  if (!current && !streaming) {
+  if (!current) {
     for (let i = history.length - 1; i >= 0; i--) {
       if (history[i].role === "mark") {
         lastMarkId = history[i].id;
@@ -242,58 +247,15 @@ export function YazhiCanvas() {
     talkRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const text = draft.trim();
     if (!text || busy || composingRef.current) return;
     setDraft("");
-    const id = nextId.current++;
-    const turns = [...history, { id, role: "you" as const, text }].map((line) => ({
-      role: line.role === "mark" ? ("assistant" as const) : ("user" as const),
-      content: line.text,
-    }));
-    setHistory((h) => [...h, { id, role: "you", text }]);
-    setStreaming(true);
-    setStreamText("");
-    const controller = new AbortController();
-    abortStream.current = controller;
-    let acc = "";
-    try {
-      const res = await fetch("/api/yazhi/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: turns }),
-        signal: controller.signal,
-      });
-      if (!res.ok || !res.body) {
-        const detail = await res.text().catch(() => "");
-        let message = detail;
-        try {
-          message = JSON.parse(detail).error ?? detail;
-        } catch {
-          // plain-text error body
-        }
-        throw new Error(message || `Request failed (${res.status})`);
-      }
-      await readNdjson(res.body, (chunk) => {
-        acc += chunk;
-        setStreamText(acc);
-      });
-      if (!acc.trim()) acc = "மன்னிக்கவும் — பதில் இல்லாமல் போனது.";
-    } catch (err) {
-      if ((err as Error).name !== "AbortError") {
-        acc = `மன்னிக்கவும் — ${(err as Error).message}`;
-        setStreamText(acc);
-      }
-    } finally {
-      if (acc.trim()) {
-        const replyId = nextId.current++;
-        setHistory((h) => [...h, { id: replyId, role: "mark", text: acc }]);
-      }
-      setStreamText("");
-      setStreaming(false);
-      abortStream.current = null;
-    }
+    setLeaving(true);
+    const target = `/chat?q=${encodeURIComponent(text)}`;
+    const delay = reduced ? 0 : 1100;
+    leaveTimer.current = setTimeout(() => router.push(target), delay);
   };
 
   const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -343,6 +305,11 @@ export function YazhiCanvas() {
       </div>
 
       <section className="home-intro" aria-labelledby="home-quote">
+        <div className="home-cosmos" aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => (
+            <span key={i} />
+          ))}
+        </div>
         <div className="home-intro__marks">
           <FluidMarks
             variant="intro"
@@ -410,15 +377,6 @@ export function YazhiCanvas() {
                 </p>
               </div>
             )}
-            {streaming && (
-              <div className="home-line-row">
-                <YazhiMark size={22} className="home-line__avatar" />
-                <p className="home-line home-line--mark" lang="ta">
-                  {streamText}
-                  <span className="home-cursor" aria-hidden="true" />
-                </p>
-              </div>
-            )}
           </div>
           <form className="home-composer" onSubmit={submit}>
             <label className="sr-only" htmlFor="home-composer-input" lang="ta">
@@ -452,6 +410,23 @@ export function YazhiCanvas() {
           </form>
         </div>
       </section>
+
+      {leaving && (
+        <div className="home-transition" aria-hidden="true">
+          <div className="home-transition__cosmos">
+            {Array.from({ length: 16 }, (_, i) => (
+              <span key={i} />
+            ))}
+          </div>
+          <div className="home-transition__marks">
+            <FluidMarks
+              variant="intro"
+              interactive={false}
+              labels={[HOME_MARK_LABEL, HOME_MARK_LABEL, HOME_MARK_LABEL]}
+            />
+          </div>
+        </div>
+      )}
     </main>
   );
 }

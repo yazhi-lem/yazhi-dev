@@ -71,11 +71,11 @@ export function YazhiChat() {
     if (messages.length > 1) end.current?.scrollIntoView({ block: "end" });
   }, [messages.length, last]);
 
-  const send = async () => {
-    const text = draft.trim();
+  const send = async (override?: string) => {
+    const text = (override ?? draft).trim();
     if (!text || streaming) return;
-    setDraft("");
-    const session = activeSession ?? store.createSession(agent);
+    if (override === undefined) setDraft("");
+    const session = override !== undefined ? store.createSession(agent) : activeSession ?? store.createSession(agent);
     const now = clock();
     const runtime = online ? "cloud" : "device";
     const user: ChatTurn = { id: uid(), role: "user", content: text, createdAt: now };
@@ -113,6 +113,22 @@ export function YazhiChat() {
       abort.current = null;
     }
   };
+
+  // a question handed off from the home composer (?q=…) is sent once here
+  const queryHandled = useRef(false);
+  useEffect(() => {
+    if (!store.loaded || queryHandled.current) return;
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (!q || !q.trim()) return;
+    queryHandled.current = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    const timer = setTimeout(() => void send(q), 0);
+    return () => clearTimeout(timer);
+    // send closes over the current store/agent; the guard keeps this one-shot
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.loaded]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

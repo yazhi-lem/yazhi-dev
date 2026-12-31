@@ -199,7 +199,70 @@ body {
   gap: clamp(0.85rem, 2.2vh, 1.45rem);
   padding-bottom: clamp(5.5rem, 12vh, 8rem);
 }
-.home-intro__marks { display: grid; place-items: center; }
+.home-intro__marks {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* intro: three marks zoom in through a field of cosmic bubbles */
+.home-cosmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:is(.home-cosmos, .home-transition__cosmos) span {
+  --sz: 1.2rem;
+  position: absolute;
+  width: var(--sz);
+  height: var(--sz);
+  border: 1px solid color-mix(in oklab, var(--ivory) 34%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    color-mix(in oklab, var(--ivory) 52%, transparent),
+    transparent 42%,
+    color-mix(in oklab, var(--neytal) 30%, transparent) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 20px color-mix(in oklab, var(--neytal) 32%, transparent);
+  opacity: 0.55;
+}
+.home-cosmos span {
+  animation:
+    cosmic-bubble-in 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0s) both,
+    cosmic-drift 11s ease-in-out calc(var(--delay, 0s) + 1.8s) infinite;
+}
+@keyframes cosmic-bubble-in {
+  0% { transform: scale(0.15) translateY(14px); opacity: 0; }
+  60% { opacity: 0.75; }
+  100% { transform: scale(1) translateY(0); opacity: 0.5; }
+}
+@keyframes cosmic-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 8px -14px; }
+}
+.home-cosmos span:nth-child(1) { left: 8%; top: 16%; --sz: 0.6rem; --delay: 0.05s; }
+.home-cosmos span:nth-child(2) { left: 16%; top: 68%; --sz: 1.3rem; --delay: 0.18s; }
+.home-cosmos span:nth-child(3) { left: 24%; top: 32%; --sz: 0.45rem; --delay: 0.32s; }
+.home-cosmos span:nth-child(4) { left: 31%; top: 78%; --sz: 0.9rem; --delay: 0.12s; }
+.home-cosmos span:nth-child(5) { left: 39%; top: 14%; --sz: 1.6rem; --delay: 0.24s; }
+.home-cosmos span:nth-child(6) { left: 46%; top: 86%; --sz: 0.55rem; --delay: 0.42s; }
+.home-cosmos span:nth-child(7) { left: 54%; top: 10%; --sz: 0.8rem; --delay: 0.08s; }
+.home-cosmos span:nth-child(8) { left: 61%; top: 74%; --sz: 1.1rem; --delay: 0.3s; }
+.home-cosmos span:nth-child(9) { left: 69%; top: 22%; --sz: 0.5rem; --delay: 0.2s; }
+.home-cosmos span:nth-child(10) { left: 76%; top: 60%; --sz: 1.5rem; --delay: 0.36s; }
+.home-cosmos span:nth-child(11) { left: 84%; top: 34%; --sz: 0.7rem; --delay: 0.14s; }
+.home-cosmos span:nth-child(12) { left: 91%; top: 78%; --sz: 0.45rem; --delay: 0.44s; }
+.home-cosmos span:nth-child(13) { left: 12%; top: 44%; --sz: 0.35rem; --delay: 0.5s; }
+.home-cosmos span:nth-child(14) { left: 36%; top: 54%; --sz: 0.5rem; --delay: 0.28s; }
+.home-cosmos span:nth-child(15) { left: 64%; top: 44%; --sz: 0.4rem; --delay: 0.52s; }
+.home-cosmos span:nth-child(16) { left: 88%; top: 14%; --sz: 0.95rem; --delay: 0.22s; }
+.home-cosmos span:nth-child(17) { left: 20%; top: 88%; --sz: 0.4rem; --delay: 0.4s; }
+.home-cosmos span:nth-child(18) { left: 70%; top: 90%; --sz: 0.7rem; --delay: 0.16s; }
 
 /* the three fluid marks: morphing bubbles, no faces */
 .fluid-marks {
@@ -210,9 +273,17 @@ body {
 }
 .fluid-marks--intro { width: clamp(15rem, 58vmin, 30rem); }
 .fluid-marks--intro .fluid-mark {
-  animation: none;
+  animation: mark-zoom-in 1.15s cubic-bezier(0.2, 0.85, 0.25, 1.08) var(--zoom-delay, 0s) both;
   cursor: default;
   pointer-events: none;
+}
+.fluid-marks--intro .fluid-mark--0 { --zoom-delay: 0.15s; }
+.fluid-marks--intro .fluid-mark--1 { --zoom-delay: 0.05s; }
+.fluid-marks--intro .fluid-mark--2 { --zoom-delay: 0.25s; }
+@keyframes mark-zoom-in {
+  0% { scale: 0.1; opacity: 0; }
+  60% { opacity: 1; }
+  100% { scale: 1; opacity: 1; }
 }
 .fluid-marks--intro .fluid-mark__blob { animation-duration: 12s; }
 .fluid-marks--talk { width: clamp(11.5rem, 36vmin, 16rem); }
@@ -515,7 +586,7 @@ body {
   justify-content: flex-start;
   gap: clamp(0.75rem, 2vh, 1.25rem);
   padding-top: clamp(4rem, 8vh, 5.5rem);
-  padding-bottom: clamp(2rem, 5vh, 3rem);
+  padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
 }
 .home-talk .fluid-marks,
 .home-talk .home-chat-panel {
@@ -542,7 +613,7 @@ body {
 /* the Talk chat panel: one bordered, glassy card holding the log and composer */
 .home-chat-panel {
   display: flex;
-  width: min(46rem, 100%);
+  width: min(54rem, 100%);
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
@@ -611,23 +682,32 @@ body {
   display: flex;
   width: 100%;
   min-height: 3.6rem;
+  flex: none;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0.4rem 0.35rem 1.5rem;
-  border: 1px solid color-mix(in oklab, var(--ivory) 22%, transparent);
+  padding: 0.4rem 0.45rem 0.4rem 1.6rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 24%, transparent);
   border-radius: 999px;
-  background: color-mix(in oklab, var(--ocean-deep) 58%, transparent);
-  backdrop-filter: blur(14px);
+  background: color-mix(in oklab, var(--ocean-deep) 72%, transparent);
+  backdrop-filter: blur(16px);
   transition: border-color 0.25s ease, background 0.25s ease;
+}
+.home-talk:not(.is-ready) .home-composer {
+  opacity: 0;
+  pointer-events: none;
+}
+.home-talk.is-ready .home-composer {
+  opacity: 1;
+  pointer-events: auto;
 }
 .home-composer:focus-within {
   border-color: var(--gold);
   background: color-mix(in oklab, var(--ocean-deep) 70%, transparent);
 }
 .home-composer input {
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 0;
-  padding: 0.65rem 0;
+  padding: 0.75rem 0;
   border: 0;
   outline: none;
   background: transparent;
@@ -664,6 +744,70 @@ body {
 }
 .home-full-chat:hover { color: var(--ivory); border-bottom-color: var(--gold); }
 
+/* home → /chat transition: the three marks zoom through cosmic bubbles */
+.home-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--neytal) 30%, transparent), transparent 52%),
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--ocean-mid) 60%, transparent), color-mix(in oklab, var(--ocean-deep) 92%, #000) 78%);
+  animation: home-transition-in 0.3s ease both;
+}
+@keyframes home-transition-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.home-transition__cosmos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.home-transition__cosmos span {
+  animation: transition-bubble 1.1s cubic-bezier(0.2, 0.7, 0.25, 1) var(--delay, 0s) both;
+}
+@keyframes transition-bubble {
+  0% { scale: 0.2; opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { scale: 3.2; opacity: 0; }
+}
+.home-transition__cosmos span:nth-child(1) { left: 14%; top: 22%; --sz: 0.8rem; --delay: 0.02s; }
+.home-transition__cosmos span:nth-child(2) { left: 24%; top: 70%; --sz: 1.3rem; --delay: 0.1s; }
+.home-transition__cosmos span:nth-child(3) { left: 34%; top: 34%; --sz: 0.6rem; --delay: 0.18s; }
+.home-transition__cosmos span:nth-child(4) { left: 42%; top: 82%; --sz: 1.1rem; --delay: 0.06s; }
+.home-transition__cosmos span:nth-child(5) { left: 52%; top: 16%; --sz: 1.6rem; --delay: 0.14s; }
+.home-transition__cosmos span:nth-child(6) { left: 58%; top: 76%; --sz: 0.7rem; --delay: 0.22s; }
+.home-transition__cosmos span:nth-child(7) { left: 66%; top: 26%; --sz: 0.9rem; --delay: 0.08s; }
+.home-transition__cosmos span:nth-child(8) { left: 74%; top: 64%; --sz: 1.4rem; --delay: 0.16s; }
+.home-transition__cosmos span:nth-child(9) { left: 82%; top: 38%; --sz: 0.55rem; --delay: 0.24s; }
+.home-transition__cosmos span:nth-child(10) { left: 90%; top: 74%; --sz: 0.85rem; --delay: 0.12s; }
+.home-transition__cosmos span:nth-child(11) { left: 10%; top: 48%; --sz: 0.5rem; --delay: 0.2s; }
+.home-transition__cosmos span:nth-child(12) { left: 30%; top: 54%; --sz: 0.45rem; --delay: 0.26s; }
+.home-transition__cosmos span:nth-child(13) { left: 48%; top: 48%; --sz: 0.4rem; --delay: 0.04s; }
+.home-transition__cosmos span:nth-child(14) { left: 62%; top: 52%; --sz: 0.6rem; --delay: 0.1s; }
+.home-transition__cosmos span:nth-child(15) { left: 78%; top: 18%; --sz: 0.5rem; --delay: 0.18s; }
+.home-transition__cosmos span:nth-child(16) { left: 20%; top: 86%; --sz: 0.4rem; --delay: 0.14s; }
+.home-transition__marks {
+  position: relative;
+  z-index: 1;
+  animation: transition-zoom 1.05s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.home-transition__marks .fluid-marks--intro {
+  width: clamp(13rem, 46vmin, 24rem);
+}
+.home-transition__marks .fluid-mark {
+  animation: none;
+}
+@keyframes transition-zoom {
+  0% { scale: 0.32; opacity: 0; filter: blur(10px); }
+  30% { opacity: 1; }
+  70% { scale: 1.4; opacity: 1; }
+  100% { scale: 2.8; opacity: 0; filter: blur(3px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fluid-mark,
   .fluid-mark__blob,
@@ -683,6 +827,10 @@ body {
   .home-quote-attr { opacity: 0.9; }
   .home-talk:not(.is-ready) .fluid-marks,
   .home-talk:not(.is-ready) .home-chat-panel { opacity: 1; transform: none; }
+  .home-talk:not(.is-ready) .home-composer { opacity: 1; pointer-events: auto; }
+  .home-cosmos span,
+  .home-transition__cosmos span,
+  .home-transition__marks { animation: none !important; }
   .home-bubbles span { animation: none !important; }
   .home-bubbles { display: none; }
 }
