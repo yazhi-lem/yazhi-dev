@@ -16,7 +16,7 @@ export const MARK_BUBBLES = [
   { cx: 47.2, cy: 67.4, r: 22 },
 ] as const;
 
-export function LogoMark({
+export function YazhiMark({
   size = 36,
   className = "",
   tone = "ivory",

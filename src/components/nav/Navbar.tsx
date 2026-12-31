@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LangToggle } from "@/components/ui/LangToggle";
-import { LogoMark } from "@/components/ui/LogoMark";
+import { YazhiMark } from "@/components/ui/YazhiMark";
 import { JoinCircle } from "@/components/circle/JoinCircle";
 import { MissionMenu } from "@/components/mission/Mission";
 import { useLocale, useSiteT } from "@/lib/i18n";
@@ -56,7 +56,7 @@ export function Navbar() {
         }`}
       >
         <Link href="/" className="flex shrink-0 items-center gap-2.5 md:justify-self-start" aria-label={t("site.nav.home")}>
-          <LogoMark size={28} />
+          <YazhiMark size={28} />
           <span lang={tongue} className="font-serif text-lg font-black">
             {t("site.identity.name")}
           </span>
