@@ -14,6 +14,11 @@ html {
   color: var(--ivory);
   scroll-behavior: smooth;
 }
+/* Calibrate the desktop/tablet root size to 96% (15.36px from the 16px
+   default) while keeping mobile (<768px) at 16px. */
+@media (min-width: 768px) {
+  html { font-size: 96%; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
@@ -87,6 +92,561 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .awakening-glow, .awakening-ring { animation: none; }
+}
+
+/* ── the home experience: Intro and Talk over deep water ───────────────
+   A deep-ocean page in two scroll stages. The ocean is the Blood wasm
+   (ocean.ts) painted fixed behind both; the gradient here is the fallback
+   when the wasm is unavailable. Intro starts with the Puranaanooru line
+   typed over the three fluid marks and a scroll cue. Talk brings the marks
+   back as feeling characters that type their Tamil turns above a long pill
+   composer. The mark fill stays solid ivory; the faces use the trench ink. */
+.home-experience {
+  position: relative;
+  min-height: 200dvh;
+  margin: 0;
+  color: var(--ivory);
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--ocean-shallow) 75%, transparent), transparent 62%),
+    linear-gradient(to bottom, var(--ocean-mid), var(--ocean-deep) 72%);
+}
+.home-ocean {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* scroll depth: a darkening veil over the ocean and serene rising bubbles */
+.home-depth {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 50% 0%, color-mix(in oklab, var(--ocean-deep) 72%, transparent), transparent 65%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ocean-deep) 78%, transparent), var(--ocean-deep) 78%);
+  opacity: calc(var(--home-depth, 0) * 0.82);
+}
+.home-bubbles {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: calc(var(--home-depth, 0) * 0.95);
+}
+.home-bubbles span {
+  --size: 0.4rem;
+  --rise: 26s;
+  --blink: 5s;
+  --drift: 10px;
+  position: absolute;
+  bottom: -2rem;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in oklab, var(--ivory) 92%, transparent),
+    color-mix(in oklab, var(--neytal) 34%, transparent) 48%,
+    transparent 72%
+  );
+  box-shadow: 0 0 6px color-mix(in oklab, var(--neytal) 40%, transparent);
+  animation: home-bubble-rise var(--rise) linear infinite, home-bubble-blink var(--blink) ease-in-out infinite;
+  will-change: transform, opacity, filter;
+}
+.home-bubbles span:nth-child(1) { left: 6%; --size: 0.42rem; --rise: 25s; --blink: 4.8s; --drift: 12px; animation-delay: -4s, -1s; }
+.home-bubbles span:nth-child(2) { left: 14%; --size: 0.7rem; --rise: 31s; --blink: 5.6s; --drift: -14px; animation-delay: -16s, -3s; }
+.home-bubbles span:nth-child(3) { left: 22%; --size: 0.35rem; --rise: 23s; --blink: 4.2s; --drift: 8px; animation-delay: -9s, -0.5s; }
+.home-bubbles span:nth-child(4) { left: 31%; --size: 0.85rem; --rise: 35s; --blink: 6.4s; --drift: -18px; animation-delay: -22s, -2s; }
+.home-bubbles span:nth-child(5) { left: 39%; --size: 0.5rem; --rise: 27s; --blink: 5s; --drift: 10px; animation-delay: -12s, -3.8s; }
+.home-bubbles span:nth-child(6) { left: 47%; --size: 0.32rem; --rise: 21s; --blink: 3.8s; --drift: -8px; animation-delay: -2s, -1.6s; }
+.home-bubbles span:nth-child(7) { left: 55%; --size: 0.65rem; --rise: 33s; --blink: 5.8s; --drift: 16px; animation-delay: -27s, -4.4s; }
+.home-bubbles span:nth-child(8) { left: 63%; --size: 0.46rem; --rise: 24s; --blink: 4.6s; --drift: -10px; animation-delay: -7s, -2.6s; }
+.home-bubbles span:nth-child(9) { left: 71%; --size: 0.9rem; --rise: 37s; --blink: 6.8s; --drift: 20px; animation-delay: -19s, -5s; }
+.home-bubbles span:nth-child(10) { left: 79%; --size: 0.38rem; --rise: 22s; --blink: 4s; --drift: -6px; animation-delay: -11s, -0.8s; }
+.home-bubbles span:nth-child(11) { left: 87%; --size: 0.56rem; --rise: 29s; --blink: 5.2s; --drift: -12px; animation-delay: -23s, -2.2s; }
+.home-bubbles span:nth-child(12) { left: 94%; --size: 0.34rem; --rise: 20s; --blink: 3.6s; --drift: 8px; animation-delay: -5s, -1.4s; }
+@keyframes home-bubble-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+  10% { opacity: 0.55; }
+  50% { transform: translate3d(calc(var(--drift) * 0.6), -52dvh, 0) scale(1); opacity: 0.42; }
+  88% { opacity: 0.4; }
+  100% { transform: translate3d(var(--drift), -108dvh, 0) scale(1.05); opacity: 0; }
+}
+@keyframes home-bubble-blink {
+  0%, 100% { filter: brightness(0.55); }
+  45% { filter: brightness(1.75); }
+  60% { filter: brightness(1.15); }
+}
+
+.home-intro,
+.home-talk {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vh, 3rem) 1.25rem;
+  text-align: center;
+}
+.home-intro {
+  gap: clamp(0.85rem, 2.2vh, 1.45rem);
+  padding-bottom: clamp(5.5rem, 12vh, 8rem);
+}
+.home-intro__marks { display: grid; place-items: center; }
+
+/* the three fluid marks: morphing bubbles, no faces */
+.fluid-marks {
+  position: relative;
+  aspect-ratio: 1;
+  flex: none;
+  font-size: clamp(0.85rem, 2.4vmin, 1.15rem);
+}
+.fluid-marks--intro { width: clamp(8rem, 24vmin, 11rem); }
+.fluid-marks--talk { width: clamp(11.5rem, 36vmin, 16rem); }
+.fluid-mark {
+  --bob-delay: 0s;
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: mark-bob 5.8s ease-in-out var(--bob-delay) infinite;
+  transform-origin: 50% 60%;
+  scale: 1;
+}
+.fluid-mark--0 { --bob-delay: -1.4s; }
+.fluid-mark--1 { --bob-delay: -3.1s; }
+.fluid-mark--2 { --bob-delay: -4.7s; }
+.fluid-mark:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+.fluid-mark__blob {
+  position: absolute;
+  inset: 0;
+  background: var(--ivory);
+  border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%;
+  animation: fluid-morph 9s ease-in-out infinite;
+  will-change: border-radius, transform;
+}
+.fluid-mark--1 .fluid-mark__blob { animation-duration: 10s; animation-delay: -3.4s; }
+.fluid-mark--2 .fluid-mark__blob { animation-duration: 14s; animation-delay: -6.2s; }
+@keyframes fluid-morph {
+  0%, 100% { border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%; transform: rotate(0deg) scale(1); }
+  25% { border-radius: 42% 58% 45% 55% / 58% 42% 57% 43%; transform: rotate(-5deg) scale(1.04, 0.96); }
+  50% { border-radius: 62% 38% 52% 48% / 40% 60% 42% 58%; transform: rotate(4deg) scale(0.97, 1.03); }
+  75% { border-radius: 46% 54% 40% 60% / 56% 44% 58% 42%; transform: rotate(-2deg) scale(1.015, 0.985); }
+}
+@keyframes mark-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3.5%) rotate(1.5deg); }
+}
+/* the speak scale uses the independent `scale`/`rotate` properties so
+   the bob transform never restarts */
+.fluid-mark.is-speaking {
+  animation:
+    mark-bob 5.8s ease-in-out var(--bob-delay) infinite,
+    mark-talk 0.42s ease-in-out infinite alternate;
+}
+@keyframes mark-talk {
+  from { scale: 1; rotate: -2deg; }
+  to { scale: 1.03; rotate: 2deg; }
+}
+/* a tap pops the bubble: the blob swells, shrinks to nothing with an
+   expanding ring, then a fresh bubble grows back in the same spot */
+.fluid-mark__ring {
+  position: absolute;
+  inset: -7%;
+  border: 1px solid color-mix(in oklab, var(--ivory) 65%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.fluid-mark.is-popping { pointer-events: none; }
+.fluid-mark.is-popping .fluid-mark__blob { animation: mark-pop 0.42s cubic-bezier(0.22, 0.75, 0.3, 1) forwards; }
+.fluid-mark.is-popping .fluid-mark__ring { animation: mark-ring 0.5s ease-out forwards; }
+@keyframes mark-pop {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(1.14) rotate(-2deg); }
+  70% { transform: scale(1.2) rotate(3deg); opacity: 0.7; }
+  100% { transform: scale(0.08) rotate(-10deg); opacity: 0; }
+}
+@keyframes mark-ring {
+  0% { transform: scale(0.85); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.fluid-mark.is-reborn { pointer-events: none; }
+.fluid-mark.is-reborn .fluid-mark__blob { animation: mark-reborn 0.68s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+@keyframes mark-reborn {
+  0% { transform: scale(0.08); opacity: 0; border-radius: 62% 38% 52% 48% / 40% 60% 42% 58%; }
+  55% { transform: scale(1.1); opacity: 1; }
+  78% { transform: scale(0.95); }
+  100% { transform: scale(1); opacity: 1; border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%; }
+}
+
+/* the compact home nav: a small Yazhi mark in the corner on the Talk stage */
+.home-nav {
+  position: fixed;
+  top: clamp(0.75rem, 2.5vh, 1.25rem);
+  left: clamp(0.75rem, 2.5vw, 1.25rem);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.55rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 12%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ocean-deep) 55%, transparent);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.5rem);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.home-nav.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.home-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ivory);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+/* the language end of the talk nav: a compact pill opposite the brand */
+.home-lang {
+  position: fixed;
+  top: clamp(0.75rem, 2.5vh, 1.25rem);
+  right: clamp(0.75rem, 2.5vw, 1.25rem);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 12%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ocean-deep) 55%, transparent);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.5rem);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.home-lang.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.home-lang__select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.42rem 1.75rem 0.42rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  outline: none;
+  background: transparent;
+  color: var(--ivory);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.home-lang__select option {
+  background: var(--ocean-deep);
+  color: var(--ivory);
+}
+.home-lang__select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.home-lang__caret {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.home-nav__link {
+  margin-left: 0.35rem;
+  padding-left: 0.6rem;
+  border-left: 1px solid color-mix(in oklab, var(--ivory) 14%, transparent);
+  color: var(--ivory-dim);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+.home-nav__link:hover { color: var(--ivory); }
+.home-nav__brand:focus-visible,
+.home-nav__link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 999px; }
+
+/* intro: kicker, typed quote, attribution, scroll cue */
+.home-kicker {
+  display: inline-flex;
+  margin: 0;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ocean-deep) 45%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ivory-dim);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.home-kicker__ta { color: var(--ivory); }
+.home-kicker__en {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+}
+.home-quote {
+  max-width: 17ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 6.4vw, 4.4rem);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+.home-quote-attr {
+  margin: 0;
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  line-height: 1.7;
+  color: var(--ivory-dim);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.home-quote-attr.is-visible { opacity: 0.9; }
+.home-cursor {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.95em;
+  margin-left: 0.08em;
+  border-radius: 1px;
+  background: var(--gold);
+  vertical-align: -0.12em;
+  animation: home-caret 1s steps(1) infinite;
+}
+@keyframes home-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.home-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.4rem, 4.5vh, 2.75rem);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  color: var(--ivory-dim);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-decoration: none;
+  transform: translateX(-50%);
+  transition: color 0.25s ease, background 0.25s ease;
+}
+.home-scroll-cue:hover {
+  color: var(--ivory);
+  background: color-mix(in oklab, var(--ivory) 7%, transparent);
+}
+.home-scroll-cue__arrows {
+  display: flex;
+  height: 1.15rem;
+  flex-direction: column;
+  align-items: center;
+}
+.home-scroll-cue__arrows svg {
+  width: 1.1rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: scroll-chev 1.8s ease-in-out infinite;
+}
+.home-scroll-cue__arrows svg:nth-child(2) { margin-top: -0.28rem; animation-delay: 0.28s; }
+@keyframes scroll-chev {
+  0%, 100% { transform: translateY(0); opacity: 0.25; }
+  45% { transform: translateY(4px); opacity: 1; }
+  70% { transform: translateY(4px); opacity: 0.7; }
+}
+
+/* talk: dialogue log and the long pill composer */
+.home-talk {
+  height: 100dvh;
+  min-height: 100dvh;
+  justify-content: flex-start;
+  gap: clamp(0.75rem, 2vh, 1.25rem);
+  padding-top: clamp(4rem, 8vh, 5.5rem);
+  padding-bottom: clamp(2rem, 5vh, 3rem);
+}
+.home-talk .fluid-marks,
+.home-talk .home-dialogue,
+.home-talk .home-composer,
+.home-talk .home-full-chat {
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
+}
+/* the trio dissolves into the ocean and sinks deeper so the chat takes the space */
+.home-talk .fluid-marks {
+  width: clamp(8.5rem, 22vmin, 11rem);
+  opacity: 0.16;
+  filter: saturate(0.45) brightness(0.62) blur(1.4px);
+  transform: translateY(1.75rem) scale(0.78);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+}
+.home-talk .fluid-marks:focus-within {
+  opacity: 0.55;
+  filter: saturate(0.7) brightness(0.85) blur(0.3px);
+}
+.home-talk:not(.is-ready) .fluid-marks,
+.home-talk:not(.is-ready) .home-dialogue,
+.home-talk:not(.is-ready) .home-composer,
+.home-talk:not(.is-ready) .home-full-chat {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+.home-talk:not(.is-ready) .home-composer { transition-delay: 0.08s; }
+.home-talk:not(.is-ready) .home-full-chat { transition-delay: 0.14s; }
+.home-dialogue {
+  display: flex;
+  width: min(40rem, 92vw);
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.25rem 0.35rem;
+  text-align: left;
+  scrollbar-width: none;
+}
+.home-dialogue::-webkit-scrollbar { display: none; }
+.home-line {
+  max-width: 84%;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 14%, transparent);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--ocean-deep) 55%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--ivory);
+  font-size: clamp(0.95rem, 1.7vmin, 1.1rem);
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+.home-line--mark { align-self: flex-start; border-bottom-left-radius: 0.35rem; }
+.home-line--you {
+  align-self: flex-end;
+  border-color: color-mix(in oklab, var(--ivory) 24%, transparent);
+  border-bottom-right-radius: 0.35rem;
+  background: color-mix(in oklab, var(--ivory) 13%, transparent);
+}
+.home-composer {
+  display: flex;
+  width: min(46rem, 92vw);
+  min-height: 3.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem 0.35rem 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ocean-deep) 58%, transparent);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.home-composer:focus-within {
+  border-color: var(--gold);
+  background: color-mix(in oklab, var(--ocean-deep) 70%, transparent);
+}
+.home-composer input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ivory);
+  font: inherit;
+  font-size: clamp(1rem, 1.8vmin, 1.12rem);
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+.home-composer input::placeholder { color: var(--ivory-dim); opacity: 0.72; }
+.home-composer__send {
+  display: grid;
+  width: 2.85rem;
+  height: 2.85rem;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ocean-deep);
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.home-composer__send:hover:not(:disabled) { transform: scale(1.05); }
+.home-composer__send:disabled { opacity: 0.35; cursor: default; }
+.home-composer__send:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+.home-full-chat {
+  color: var(--ivory-dim);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.home-full-chat:hover { color: var(--ivory); border-bottom-color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fluid-mark,
+  .fluid-mark__blob,
+  .fluid-mark__ring,
+  .home-cursor,
+  .home-scroll-cue__arrows svg { animation: none !important; }
+  .home-line,
+  .home-composer,
+  .home-quote-attr,
+  .home-full-chat,
+  .home-nav,
+  .home-lang,
+  .home-talk .fluid-marks,
+  .home-talk .home-dialogue,
+  .home-talk .home-composer,
+  .home-talk .home-full-chat { transition: none; }
+  .home-quote-attr { opacity: 0.9; }
+  .home-talk:not(.is-ready) .fluid-marks,
+  .home-talk:not(.is-ready) .home-dialogue,
+  .home-talk:not(.is-ready) .home-composer,
+  .home-talk:not(.is-ready) .home-full-chat { opacity: 1; transform: none; }
+  .home-bubbles span { animation: none !important; }
+  .home-bubbles { display: none; }
 }
 
 /* mobile: keep page bottom clear of the fixed thinai dot bar */
@@ -222,3 +782,26 @@ body {
   border-radius: 999px;
 }
 .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ── New Year 2027 on the home canvas ─────────────────────────────────
+   Fireworks (NewYearBursts, fireworks.ts) on a full-screen canvas that
+   takes no taps. The layer fades away when the
+   show ends. NewYearBursts mounts none of this under reduced motion; the
+   rule below is the second guard. */
+.ny-show {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+.ny-show.is-ending { opacity: 0; }
+.ny-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-show { display: none; }
+}

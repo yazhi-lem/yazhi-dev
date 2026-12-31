@@ -1,14 +1,14 @@
-import { Navbar } from "@/components/nav/Navbar";
-import { AwakeningCountdown } from "@/components/home/AwakeningCountdown";
-import { CircleProvider } from "@/components/circle/CircleProvider";
+import { YazhiCanvas } from "@/components/home/YazhiCanvas";
+import { NewYearBursts } from "@/components/home/NewYearBursts";
 
-/** The home screen is one thing now: the countdown to the Yazhi Awakening.
-    The bar stays for About, Services and Contact. */
+/** The home screen is the Yazhi intro and talk stages, with the New Year
+    bursts over them in early January 2027. About, Services and Contact
+    keep their own routes. */
 export default function Home() {
   return (
-    <CircleProvider>
-      <Navbar />
-      <AwakeningCountdown />
-    </CircleProvider>
+    <>
+      <YazhiCanvas />
+      <NewYearBursts />
+    </>
   );
 }

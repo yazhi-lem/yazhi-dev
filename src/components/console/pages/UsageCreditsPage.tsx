@@ -171,9 +171,7 @@ export function UsageCreditsPage() {
   const [defaultPayId, setDefaultPayId] = useState('upi');
   const [gstin, setGstin] = useState('29AAACR5055K1Z5');
   const [billingEmail, setBillingEmail] = useState('billing@yazhi.ai');
-  const [billingEntity, setBillingEntity] = useState(
-    isCompany ? 'Yazhi Labs Pvt Ltd' : 'Aarav Krishnan'
-  );
+  const billingEntity = isCompany ? 'Yazhi Labs Pvt Ltd' : 'Aarav Krishnan';
 
   const [history, setHistory] = useState<HistoryItem[]>(INITIAL_HISTORY);
   const [topUpOpen, setTopUpOpen] = useState(false);

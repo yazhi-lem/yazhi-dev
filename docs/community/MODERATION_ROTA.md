@@ -11,7 +11,7 @@
 
 The Yazhi community spans multiple public and semi-public spaces:
 - **Code Repositories:** [`yazhi-lem/adhan`](https://github.com/yazhi-lem/adhan), [`yazhi-lem/open-sangam`](https://github.com/yazhi-lem/open-sangam), [`yazhi-lem/illakiya`](https://github.com/yazhi-lem/illakiya), [`yazhi-lem/yazh-unity`](https://github.com/yazhi-lem/yazh-unity), [`yazhi-lem/yazhi-dev`](https://github.com/yazhi-lem/yazhi-dev), and [`yazhi-lem/yazhi-skills`](https://github.com/yazhi-lem/yazhi-skills).
-- **Community Platforms:** `circle.yazhi.dev` and Discord (`discord.gg/yazhi`).
+- **Community Platforms:** `circle.yazhi.dev` and Discord (`discord.gg/z3Fba8T8d5`).
 - **Events & Working Groups:** Virtual Dev Space sessions, sprint calls, and physical hackathons/meetups.
 
 To ensure our [Code of Conduct](../../CODE_OF_CONDUCT.md) is actively and fairly upheld, moderation is governed by a **structured weekly rota**. Every slot has a dedicated **Primary Moderator** and a **Backup Moderator** to prevent burnout, eliminate single points of failure, and guarantee swift response times for community safety.
@@ -128,7 +128,7 @@ Record the case in the internal confidential log with:
 
 To satisfy the constraint **"Code of conduct in place before anyone joins"**, all community entry points must enforce explicit agreement:
 
-### A. Discord (`discord.gg/yazhi`)
+### A. Discord (`discord.gg/z3Fba8T8d5`)
 1. Enable **Community Server Settings** → **Membership Screening** (Rule Screening).
 2. Insert the summary text from `CODE_OF_CONDUCT.md` ("Our Pledge & Expected Behaviour").
 3. Require members to tick the agreement checkbox: *"I have read and agree to follow the Yazhi Code of Conduct."* before permissions are granted to send messages or react.

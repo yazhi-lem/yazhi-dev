@@ -11,7 +11,6 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const shell = read("packages/bubble/styles/shell.css");
 const ui = read("packages/bubble/src/ui/ui.css");
-const frame = read("packages/workspace/src/ShellFrame.tsx");
 
 const PAIR = /(--clear-[a-z-]+):\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/g;
 const pairs = (body) => Object.fromEntries([...body.matchAll(PAIR)].map(([, n, day, night]) => [n, { day, night }]));
@@ -38,13 +37,6 @@ test("every --clear-* name the styles read is set", () => {
   const used = new Set([...`${shell}${ui}`.matchAll(/var\((--clear-[a-z-]+)/g)].map((m) => m[1]));
   assert.ok(used.size > 0);
   assert.deepEqual([...used].filter((name) => !base[name]), []);
-});
-
-test("every theme an app can open in is defined", () => {
-  const body = frame.match(/function themeFor[\s\S]*?\n\}/)[0];
-  const returned = new Set([...body.matchAll(/return "(\w+)"/g)].map((m) => m[1]));
-  assert.ok(returned.size > 1);
-  assert.deepEqual([...returned].filter((name) => !themes[name]), []);
 });
 
 const TEXT = [

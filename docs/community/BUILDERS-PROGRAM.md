@@ -21,10 +21,9 @@ Yazhi began with Tamil. The tools it is built on work for any Indian language: A
 | Circle sign-in (httpOnly cookies, gRPC) | Built; yazhi-api side on a branch | `/api/circle/*`, `src/lib/circle/` |
 | Manifest v1 with `languages` (BCP-47), `domain`, `forkedFrom` | Built | `packages/bubble/src/lib/manifest.ts` |
 | Registry API: publish, browse, review, withdraw | Built (local store; gRPC port to yazhi-api `YazhiBubbles`) | `/api/bubbles*`, `docs/API.md` |
-| Bubble UI host and tray | Built | `/app` |
+| Bubble UI host and tray | Removed from `main` (`bdb8394`); a bubble cannot be opened from the site today | — |
 | **Builder hub**: browse published bubbles by language and search | **New in this change** | `/hub`, `src/lib/community/` |
 | **Language list**: the 22 languages of the Eighth Schedule, plus English | **New in this change** | `src/lib/community/languages.ts` |
-| **Deep link** `/app?b=<registry id>` | **Fixed in this change.** It used to fall back to the default bubble. | `src/app/app/page.tsx` |
 | Builder profiles, review queue UI, Spaces | Not built | v3 Phases B and C |
 
 ## 3. The builder's path
@@ -34,7 +33,7 @@ Yazhi began with Tamil. The tools it is built on work for any Indian language: A
 3. **Build:** write a `yazhi.bubble/v1` manifest. Use `/bubble` for UI and `POST /api/manifest/validate` to check it.
 4. **Publish:** `POST /api/bubbles`. The version enters `in_review`.
 5. **Review:** a maintainer approves it. The maintainer is never the bubble's author; the store enforces this.
-6. **Listed:** the bubble appears on `/hub`, and `/app?b=<id>` opens it.
+6. **Listed:** the bubble appears on `/hub`. Opening it from the site waits for a bubble host route; `/app` was removed from `main`.
 7. **Grow:** forks record `forkedFrom`. Language Spaces (v3 Phase C) group the builders who work on one language.
 
 ## 4. Language circles: how a language gets started
@@ -63,7 +62,7 @@ Proposed order: Tamil (active) → Telugu (already in the tray filter and the ro
 | Languages with at least one published bubble | breadth: the core claim |
 | Languages with a named steward | whether reviews can happen at all |
 | Median days from publish to review | the funnel leaked here before (see the PR triage of 2026-11-09) |
-| `/hub` → `/app?b=` opens per bubble | whether listed bubbles get used |
+| Opens per listed bubble (once a host route exists again) | whether listed bubbles get used |
 
 ## 7. Open decisions
 

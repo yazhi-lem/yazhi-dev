@@ -108,7 +108,6 @@ async function translateMisses(
     return { results, warnings };
   }
 
-  seenProviderFailure = false;
   const generated = await callProvider(config, locale, misses);
   if (!generated) {
     results.push(...fallbackResults(misses));
@@ -120,9 +119,6 @@ async function translateMisses(
 }
 
 /* ── the provider ─────────────────────────────────────────────────────── */
-
-/** Latched per request; reset at the start of each provider call. */
-let seenProviderFailure = false;
 
 const TARGET_LANGUAGE: Record<Locale, string> = { ta: "Tamil", en: "English", hi: "Hindi" };
 

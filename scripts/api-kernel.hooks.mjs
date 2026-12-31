@@ -41,15 +41,6 @@ function firstExisting(candidates) {
   return null;
 }
 
-/** A directory import ("./foo") means "./foo.ts" or "./foo/index.ts". */
-function withExtension(url) {
-  if (!url.startsWith("file:")) return url;
-  const file = fileURLToPath(url);
-  if (path.extname(file)) return url;
-  const resolved = firstExisting([`${file}.ts`, `${file}.tsx`, `${file}.mjs`, `${file}.js`, file]);
-  return resolved ? pathToFileURL(resolved).href : url;
-}
-
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/lib/circle/session" || specifier === "@/lib/circle/client") {

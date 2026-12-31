@@ -179,7 +179,7 @@ export const GUARDIAN = {
     "Yazh is a guardian creature carved onto temple pillars across the Dravidian south — it stands at the doorway and keeps what is inside safe. Yazh is that guardian, drawn small enough for a four-year-old to talk to. He listens, answers in the child's mother tongue, and never asks them to read or type. Voice in, voice out — no app, no typing, on the phone families already own. Folk stories plus Maths, Science and English through conversation.",
   ctaTa: "தொடங்குக",
   ctaEn: "Get started",
-  ctaHref: "/onboarding",
+  ctaHref: "/contact",
   whatsappCtaTa: "WhatsApp-இல் உரையாடுக",
   whatsappCtaEn: "Chat on WhatsApp",
   whatsappNoteTa: "தற்போது ஹைதராபாத் சுற்றுவட்டாரத்தில் உள்ள 30-க்கும் மேற்பட்ட முன்னோடிக் குடும்பங்களுடன் தனிப்பட்ட முன்னோட்டத்தில் இருக்கிறோம் — திறக்கும்போது அறிய WhatsApp சமூகத்தில் இணையுங்கள்.",
@@ -246,11 +246,11 @@ export const SERVICES = [
 ];
 
 export const LINKS = {
-  discord: "https://discord.gg/yazhi",
+  discord: "https://discord.gg/z3Fba8T8d5",
   github: "https://github.com/yazhi-lem",
   adhanRepo: "https://github.com/yazhi-lem/adhan",
   whatsapp: "https://chat.whatsapp.com/G0sWRof4Z4cFXXY6Gmavmu",
-  onboarding: "/onboarding",
+  onboarding: "/console/login",
 };
 
 export const NAV_GROUPS = [
@@ -274,7 +274,7 @@ export const NAV_GROUPS = [
   {
     ta: "சமூகம்", en: "Community",
     items: [
-      { ta: "வலையமைப்பில் இணையுங்கள்", en: "Join the Network", href: "/onboarding" },
+      { ta: "வலையமைப்பில் இணையுங்கள்", en: "Join the Network", href: "/contact" },
       { ta: "Discord", en: "Discord", href: LINKS.discord },
       { ta: "GitHub", en: "GitHub", href: LINKS.github },
       { ta: "களஞ்சியங்கள்", en: "Repositories", href: "/repos" }, // Tamil: DRAFT, native review pending
@@ -303,8 +303,8 @@ export const COMMUNITY = {
   chatAgeTa: "உரையாடல் தளங்கள் (WhatsApp, Discord) 13 வயதும் அதற்கு மேலும் உள்ளவர்களுக்கு — குழந்தைகள் பெற்றோருடன் இணையுங்கள்.",
   chatAgeEn: "Chat platforms (WhatsApp, Discord) require age 13+ — kids, join with a parent.",
   cards: [
-    { ta: "வலையமைப்பில் இணையுங்கள்", en: "Join the Network", bodyTa: "பங்களிப்பாளர்கள், விளக்கமிடுபவர்கள், உருவாக்குநர்களுக்கான நுழைவு.", bodyEn: "Onboarding for contributors, annotators, and builders.", href: "/onboarding", label: "/onboarding →", external: false },
-    { ta: "Discord", en: "Discord", bodyTa: "அன்றாட உரையாடல் — தமிழ்ச் செயற்கை நுண்ணறிவு உருவாக்குநர்கள், ஆய்வாளர்கள், எழுத்தாளர்கள்.", bodyEn: "The daily conversation — Tamil AI builders, researchers, and writers.", href: "https://discord.gg/yazhi", label: "discord.gg/yazhi →", external: true },
+    { ta: "வலையமைப்பில் இணையுங்கள்", en: "Join the Network", bodyTa: "பங்களிப்பாளர்கள், விளக்கமிடுபவர்கள், உருவாக்குநர்களுக்கான நுழைவு.", bodyEn: "Onboarding for contributors, annotators, and builders.", href: "/contact", label: "/contact →", external: false },
+    { ta: "Discord", en: "Discord", bodyTa: "அன்றாட உரையாடல் — தமிழ்ச் செயற்கை நுண்ணறிவு உருவாக்குநர்கள், ஆய்வாளர்கள், எழுத்தாளர்கள்.", bodyEn: "The daily conversation — Tamil AI builders, researchers, and writers.", href: LINKS.discord, label: "discord.gg/z3Fba8T8d5 →", external: true },
     { ta: "GitHub", en: "GitHub", bodyTa: "திறந்த பணி — மாதிரிகள், கருவிகள், மதிப்பீட்டுத் தொகுப்புகள்.", bodyEn: "The open work — models, tooling, and evaluation suites.", href: "https://github.com/yazhi-lem", label: "github.com/yazhi-lem →", external: true },
   ],
 };
@@ -321,7 +321,7 @@ export const DEVELOPERS = {
   plainTa: "இந்தியா முழுவதும் உள்ள உருவாக்குநர்கள் தங்கள் தாய்மொழிகளுக்காகச் செயற்கை நுண்ணறிவுக் கருவிகளை உருவாக்குகிறார்கள் — நீங்களும் இணையலாம்.",
   plainEn: "Developers across India building AI tools for their own mother tongues — you're welcome to join in.",
   ctaTa: "உருவாக்குநராக இணையுங்கள்", ctaEn: "Join as a developer",
-  ctaHref: "/onboarding?track=developer",
+  ctaHref: "/console/login",
   discordCtaTa: "Discord-இல் இணையுங்கள்", discordCtaEn: "Join the Discord",
 };
 
@@ -690,7 +690,6 @@ export const SITE_PAIRS: SitePair = {
   "site.hub.results": ["{count} குமிழிகள்", "{count} bubbles"],
   "site.hub.resultsIn": ["{language} மொழியில் {count} குமிழிகள்", "{count} bubbles in {language}"],
   "site.hub.more": ["மேலும் உள்ளன — தேடலைக் குறுக்குங்கள்.", "There are more — narrow the search."],
-  "site.hub.open": ["திறந்து பயன்படுத்துங்கள் →", "Open in the app →"],
   "site.hub.version": ["பதிப்பு {version}", "Version {version}"],
   "site.hub.verified": ["பதிவகம் கையொப்பமிட்டது", "Signed by the registry"],
   "site.hub.unsigned": ["கையொப்பம் இல்லை", "Unsigned"],

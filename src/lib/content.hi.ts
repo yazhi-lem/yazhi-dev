@@ -424,7 +424,6 @@ const hi: Record<string, TranslationEntry> = {
   "site.hub.results": mt("{count} बबल"),
   "site.hub.resultsIn": mt("{language} में {count} बबल"),
   "site.hub.more": mt("और भी हैं — खोज को सीमित करें।"),
-  "site.hub.open": mt("ऐप में खोलें →"),
   "site.hub.version": mt("संस्करण {version}"),
   "site.hub.verified": mt("रजिस्ट्री द्वारा हस्ताक्षरित"),
   "site.hub.unsigned": mt("अहस्ताक्षरित"),

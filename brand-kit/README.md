@@ -1,7 +1,7 @@
 # Yazhi (யாழி) Brand Kit
 
 Generated from the live design tokens (`../src/styles/tokens.css`) and the
-existing mark (`../src/components/ui/LogoMark.tsx`), brought into compliance
+existing mark (`../src/components/ui/YazhiMark.tsx`), brought into compliance
 with the Brand Identity System v1.1 (`Yazhi Brand Kit.pdf`, May 2026):
 three floating bubbles at ratio 1.00:0.74:0.56 with equal edge gaps, solid
 Cobalt/Cream fill (no gradient), and Playfair Display headings over a

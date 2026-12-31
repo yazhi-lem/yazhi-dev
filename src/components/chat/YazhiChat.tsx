@@ -8,7 +8,7 @@ import type { Agent, Message } from "@/lib/chat/types";
 import { useChatStore } from "@/lib/chat/useChatStore";
 import { useUiT } from "@/lib/i18n";
 import { DEFAULT_DEVICE_ENDPOINT, getDeviceEndpoint, setDeviceEndpoint } from "@yazhi/bubble/lib/runtime";
-import { LogoMark } from "@/components/ui/LogoMark";
+import { YazhiMark } from "@/components/ui/YazhiMark";
 import { CircleProvider } from "@/components/circle/CircleProvider";
 import { MissionAccount, MissionButton, MissionPlaces } from "@/components/mission/Mission";
 import { MissionHeader, MissionSection } from "@/components/mission/MissionControl";
@@ -247,7 +247,7 @@ function ChatRoom() {
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-full p-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[color:var(--env-hi)]" aria-label={t("chat.homeLabel")}>
             <span style={{ ["--ivory" as string]: "var(--env-text)" }}>
-              <LogoMark size={30} />
+              <YazhiMark size={30} />
             </span>
             <span className="hidden font-display text-lg font-semibold tracking-tight sm:inline">
               {t("chat.brand")} <span className="font-normal text-[color:var(--env-text-dim)]">{t("chat.brandSuffix")}</span>

@@ -69,7 +69,7 @@ A Next.js 16 (App Router) site with React 19, Tailwind CSS 4, and three.js throu
 
 | Route | What it does |
 |---|---|
-| `/` | Countdown to the Yazhi Awakening (1 January 2027) |
+| `/` | Blank canvas with the Yazhi mark floating in the middle |
 | `/about` | About Yazhi, the full manifesto, and community CTAs |
 | `/services`, `/contact` | Products and services; contact channels |
 | `/privacy` | Privacy notice |
@@ -144,7 +144,7 @@ See [`docs/SITE.md`](docs/SITE.md) §5 and `scripts/deploy.sh`.
 
 If you're building AI for your own mother tongue, you're welcome here.
 
-1. **Join the conversation** on [Discord](https://discord.gg/yazhi), or use the site's "Join as a developer" path (`/onboarding?track=developer`).
+1. **Join the conversation** on [Discord](https://discord.gg/z3Fba8T8d5), or use the site's "Join as a developer" path (`/onboarding?track=developer`).
 2. **Read [`CONTRIBUTING.md`](CONTRIBUTING.md)** to find where things live and what help is needed right now.
 3. **Pick a repo and run its quick start** before you propose changes. In this repo, help is welcome on content, the onboarding and community flows, the 3D experience and `/chat`.
 

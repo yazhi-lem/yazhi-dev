@@ -221,13 +221,8 @@ function BubbleCard({ version, t }: { version: BubbleVersion; t: ReturnType<type
       {forkedFrom && (
         <p className="mt-1 text-xs text-ivory-dim/80">{t("site.hub.forkedFrom", { name: forkedFrom.id })}</p>
       )}
-
-      <Link
-        href={`/app?b=${encodeURIComponent(m.id)}`}
-        className="mt-auto pt-4 text-sm text-[color:var(--accent)] hover:underline"
-      >
-        {t("site.hub.open")}
-      </Link>
+      {/* No "open" link: /app was removed from main (bdb8394). A card gains
+          one when a bubble host route exists again. */}
     </li>
   );
 }

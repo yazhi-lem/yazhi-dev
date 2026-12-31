@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:ocean": "bash scripts/build-ocean-blood.sh",
     "build:cloudflare": "opennextjs-cloudflare build",
     "preview:cloudflare": "opennextjs-cloudflare build && wrangler dev",
     "deploy:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "eslint",
+    "test": "npm run test:tokens && npm run test:circle && npm run api-kernel:test && npm run test:console && npm run test:bubble && npm run test:chat-bridge && npm run test:agent-tools",
     "test:tokens": "node --test scripts/tokens.test.mjs scripts/clear-palette.test.mjs",
     "test:circle": "node --test --test-force-exit scripts/circle-client.test.mjs",
     "i18n:check": "node scripts/i18n-extract.mjs --check",
@@ -20,15 +22,12 @@
     "test:console": "node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/console/normalize.test.mjs scripts/console-standalone.test.mjs scripts/console-contracts.test.mjs scripts/console-claims.test.mjs",
     "test:community": "node --test --experimental-strip-types scripts/community.test.mjs",
     "test:bubble": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs packages/bubble/src/locales/catalogue.test.mjs",
-    "test:guru-demo": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs apps/guru/demo-retrieval.test.mjs",
     "test:chat-bridge": "node --test --experimental-strip-types --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/chat/bridge.test.mjs src/lib/chat/backend.test.mjs src/lib/chat/contract.test.mjs",
     "test:agent-tools": "node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs src/lib/agent-tools/mcp.test.mjs src/lib/agent-tools/route.test.mjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.5",
     "@grpc/proto-loader": "^0.8.1",
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
     "framer-motion": "^12.38.0",
     "gsap": "^3.12.5",
     "lenis": "^1.1.13",
@@ -39,9 +38,7 @@
     "react-dom": "19.2.4",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "server-only": "^0.0.1",
-    "simplex-noise": "^4.0.3",
-    "three": "^0.184.0"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.18.1",

@@ -31,7 +31,7 @@
  *   - a migrated file still has bare English JSX text.
  */
 
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -206,9 +206,8 @@ const MIGRATED = [
   "src/components/sections/Thinai.tsx",
   "src/components/sections/Community.tsx",
   "src/components/ui/SectionHeading.tsx",
-  "src/components/ui/LaunchTimer.tsx",
   "src/components/ui/WhatsAppButton.tsx",
-  "src/components/ui/LogoMark.tsx",
+  "src/components/ui/YazhiMark.tsx",
   "src/components/circle/JoinCircle.tsx",
   "src/components/circle/CircleDialog.tsx",
   "src/components/mission/Mission.tsx",

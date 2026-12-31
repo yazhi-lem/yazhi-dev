@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-26T08:09:45.793Z",
-  "filesScanned": 351,
+  "generatedAt": "2026-12-31T23:24:57.592Z",
+  "filesScanned": 256,
   "site": {
-    "keys": 266,
-    "hiDrafts": 266,
+    "keys": 265,
+    "hiDrafts": 265,
     "dynamicFamilies": []
   },
   "chrome": {
     "keys": 194
   },
   "bubble": {
-    "keys": 188,
-    "hiDrafts": 188,
+    "keys": 192,
+    "hiDrafts": 192,
     "calls": 0,
     "files": 18
   },
@@ -51,28 +51,10 @@
       "site.about.who.p3",
       "site.about.who.p4",
       "site.about.who.q",
-      "site.adhan.body",
-      "site.adhan.cta",
-      "site.adhan.eyebrow",
-      "site.adhan.tokenTax.label",
-      "site.adhan.tokenTax.source",
-      "site.community.chatAge",
       "site.contact.description",
       "site.contact.intro",
       "site.contact.note",
       "site.contact.title",
-      "site.developers.body",
-      "site.developers.cta",
-      "site.developers.discordCta",
-      "site.developers.eyebrow",
-      "site.developers.title",
-      "site.hero.eyebrow",
-      "site.hero.landscapesLabel",
-      "site.hero.openChatCta",
-      "site.hero.scrollCue",
-      "site.hero.skipIntro",
-      "site.hero.talkCta",
-      "site.hero.yazhCaption",
       "site.hub.allLanguages",
       "site.hub.buildTitle",
       "site.hub.discord",
@@ -87,7 +69,6 @@
       "site.hub.languagesNote",
       "site.hub.metadataTitle",
       "site.hub.more",
-      "site.hub.open",
       "site.hub.results",
       "site.hub.resultsIn",
       "site.hub.retry",
@@ -99,19 +80,10 @@
       "site.hub.unsigned",
       "site.hub.verified",
       "site.hub.version",
-      "site.identity.copyright",
-      "site.identity.footer",
-      "site.identity.heroLine",
       "site.identity.name",
-      "site.identity.tagline",
-      "site.languageRoadmap.foot",
-      "site.languageRoadmap.title",
-      "site.nav.backToTop",
-      "site.nav.fiveLandscapes",
       "site.nav.home",
       "site.nav.label",
       "site.nav.menu",
-      "site.nav.thinaiItem",
       "site.privacy.changes.p",
       "site.privacy.changes.q",
       "site.privacy.children.p",
@@ -131,53 +103,19 @@
       "site.repos.allIssues",
       "site.repos.goodFirst",
       "site.repos.intro",
-      "site.repos.link",
       "site.repos.note",
       "site.repos.reference",
       "site.repos.title",
-      "site.sangam.body",
-      "site.sangam.cta",
-      "site.sangam.eyebrow",
-      "site.sangam.source",
-      "site.services.asideLabel",
-      "site.services.comingSoon",
       "site.services.cta",
       "site.services.description",
       "site.services.intro",
-      "site.services.label",
-      "site.services.title",
-      "site.thinai.eyebrow",
-      "site.thinai.foot",
-      "site.thinai.title",
-      "site.yazh.artAlt",
-      "site.yazh.body",
-      "site.yazh.caption",
-      "site.yazh.cta",
-      "site.yazh.eyebrow",
-      "site.yazh.markAlt",
-      "site.yazh.whatsappCta",
-      "site.yazh.whatsappNote",
-      "site.yazhi.body",
-      "site.yazhi.chatAlt",
-      "site.yazhi.preview"
+      "site.services.title"
     ],
     "chrome": [
       "chat.metadataDescription",
       "chat.metadataTitle"
     ],
     "dynamic": [
-      {
-        "template": "site.adhan.tokenTax.row.${i}",
-        "matches": 4
-      },
-      {
-        "template": "site.community.card.${i}.body",
-        "matches": 6
-      },
-      {
-        "template": "site.community.card.${i}.title",
-        "matches": 6
-      },
       {
         "template": "site.hub.build.${i}",
         "matches": 4
@@ -187,59 +125,31 @@
         "matches": 1
       },
       {
-        "template": "site.languageRoadmap.step.${i}.body",
-        "matches": 12
-      },
-      {
-        "template": "site.languageRoadmap.step.${i}.lang",
-        "matches": 12
-      },
-      {
-        "template": "site.languageRoadmap.step.${i}.stage",
-        "matches": 12
-      },
-      {
-        "template": "site.nav.groups.${gi}.items.${ii}",
-        "matches": 17
-      },
-      {
-        "template": "site.nav.groups.${gi}.label",
-        "matches": 17
-      },
-      {
         "template": "site.repos.what.${index}",
         "matches": 7
-      },
-      {
-        "template": "site.sangam.pillar.${i}",
-        "matches": 3
-      },
-      {
-        "template": "site.section.${item.section}.landscape",
-        "matches": 10
-      },
-      {
-        "template": "site.services.${i}",
-        "matches": 13
-      },
-      {
-        "template": "site.thinai.landscape.${i}.body",
-        "matches": 15
-      },
-      {
-        "template": "site.thinai.landscape.${i}.mood",
-        "matches": 15
-      },
-      {
-        "template": "site.thinai.landscape.${i}.name",
-        "matches": 15
       }
     ]
   },
   "migrated": {
-    "files": 31,
+    "files": 30,
     "findings": {}
   },
   "errors": [],
-  "warnings": []
+  "warnings": [
+    "migrated file not found: src/components/nav/ThinaiRail.tsx",
+    "migrated file not found: src/components/footer/Footer.tsx",
+    "migrated file not found: src/components/hero/Hero.tsx",
+    "migrated file not found: src/components/hero/ThinaiIntro.tsx",
+    "migrated file not found: src/components/sections/Yazhi.tsx",
+    "migrated file not found: src/components/sections/Adhan.tsx",
+    "migrated file not found: src/components/sections/Guardian.tsx",
+    "migrated file not found: src/components/sections/Sangam.tsx",
+    "migrated file not found: src/components/sections/Thinai.tsx",
+    "migrated file not found: src/components/sections/Community.tsx",
+    "migrated file not found: src/components/ui/WhatsAppButton.tsx",
+    "migrated file not found: src/components/workspace/WorkspaceRoute.tsx",
+    "migrated file not found: src/app/onboarding/page.tsx",
+    "migrated file not found: src/app/profile/edit/page.tsx",
+    "migrated file not found: src/app/profile/[id]/page.tsx"
+  ]
 }

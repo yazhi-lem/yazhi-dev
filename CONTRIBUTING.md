@@ -8,7 +8,7 @@ Before you do anything else, read the [Code of Conduct](CODE_OF_CONDUCT.md). Eve
 ## 1. Where to start
 
 1. **Join the community** at **circle.yazhi.dev**, which launches 18 Oct 2026. Until then, the existing Discord
-   ([discord.gg/yazhi](https://discord.gg/yazhi)) is where builders talk.
+   ([discord.gg/z3Fba8T8d5](https://discord.gg/z3Fba8T8d5)) is where builders talk.
 2. **Pick a repo** from the index below and read its README. Every repo has quick-start commands. Run them before you
    propose a change.
 3. **Pick an issue** labelled `good first issue`, or ask in the community for one. Comment on the issue to say you are
@@ -38,6 +38,7 @@ git clone https://github.com/yazhi-lem/yazhi-dev.git
 cd yazhi-dev
 npm install
 npm run dev      # http://localhost:3000
+npm test         # run the existing unit suites before you open a PR
 npm run lint     # run before you open a PR
 npm run build    # make sure the production build passes
 ```
@@ -64,7 +65,7 @@ Check any page you change at phone width as well as desktop.
   to Tamil text, because it breaks grapheme clusters.
 - **Protect people's data.** Don't commit personal data, API keys or secrets. Don't add code that sends users' data to a
   third-party service without discussing it in an issue first.
-- **Tests and lint pass.** Run the repo's lint, tests and build before you ask for review.
+- **Tests and lint pass.** Run `npm test`, `npm run lint` and `npm run build` before you ask for review.
 
 ## 6. Other ways to help
 
