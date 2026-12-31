@@ -175,6 +175,10 @@ export const hiBubbleCatalogue: Catalogue = {
   "bubble.sound.ariaOff": mt("याझ ध्वनि बंद है। तार सुनने के लिए चालू करें"),
   "bubble.sound.titleOn": mt("ध्वनि चालू"),
   "bubble.sound.titleOff": mt("याझ की ध्वनि चालू करें"),
+  "bubble.sound.marks": mt("याझ की तीन ध्वनियाँ"),
+  "bubble.sound.periyazh": mt("पेरि याझ: तीन थापों में इक्कीस तार"),
+  "bubble.sound.vilyazh": mt("विल् याझ: उँगली से छेड़ा गया धनुष का एक तार"),
+  "bubble.sound.kurinji": mt("कुरिंजि पण्: भौंरों का गुंजन"),
 
   // ---------------------------------------------------------------- tinai
   "bubble.tinai.palai": mt("पालै"),

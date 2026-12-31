@@ -98,8 +98,10 @@ body {
    An empty ink page with the mark's three bubbles floating in the middle.
    The whole mark breathes and drifts as one, so the bubbles keep their
    ratio and equal gaps (brand-kit rules): uniform scale only, solid cream,
-   no glow. The canvas covers the viewport, so the ambient thinai glow on
-   <body> stays out of it. */
+   no glow. Each bubble is a button that sounds a yazh (HomeCanvas); a
+   sounding bubble dims and returns, and its focus ring sits in the gap.
+   The canvas covers the viewport, so the ambient thinai glow on <body>
+   stays out of it. */
 .home-canvas {
   position: fixed;
   inset: 0;
@@ -110,16 +112,27 @@ body {
 }
 .home-mark {
   display: block;
-  width: clamp(5.5rem, 16vmin, 9rem);
+  width: clamp(9rem, 26vmin, 11rem);
   height: auto;
+  overflow: visible;
   animation: home-mark-float 8s ease-in-out infinite;
 }
 @keyframes home-mark-float {
   0%, 100% { transform: translateY(0.25rem) scale(0.97); }
   50% { transform: translateY(-0.25rem) scale(1.03); }
 }
+.home-bubble { cursor: pointer; outline: none; }
+.home-bubble-reach { fill: transparent; stroke: transparent; stroke-width: 1.2; }
+.home-bubble:focus-visible .home-bubble-reach { stroke: var(--gold); }
+.home-bubble-fill { fill: var(--ivory); transition: opacity 0.6s ease; }
+.home-bubble.is-ringing .home-bubble-fill { animation: home-bubble-ring 0.9s ease-in-out; }
+@keyframes home-bubble-ring {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.55; }
+}
 @media (prefers-reduced-motion: reduce) {
   .home-mark { animation: none; }
+  .home-bubble.is-ringing .home-bubble-fill { animation: none; }
 }
 
 /* mobile: keep page bottom clear of the fixed thinai dot bar */
