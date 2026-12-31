@@ -257,74 +257,24 @@ body {
 .chat-scroll::-webkit-scrollbar-track { background: transparent; }
 
 /* ── New Year 2027 on the home canvas ─────────────────────────────────
-   Five silent bursts of bubbles, one per thinai in its own hue (the
-   component sets --ny-hue, --ny-delay, --ny-angle), each popping out from
-   a bright bead, its name rising faintly with it. The layer takes no taps.
-   NewYearBursts mounts none of this under reduced motion; the rule below
-   is the second guard. */
-.ny-bursts {
+   Fireworks over the five thinai (NewYearBursts, fireworks.ts), on two
+   full-screen canvases that take no taps. The layer fades away when the
+   show ends. NewYearBursts mounts none of this under reduced motion; the
+   rule below is the second guard. */
+.ny-show {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  overflow: hidden;
+  transition: opacity 1.4s ease;
 }
-.ny-burst {
+.ny-show.is-ending { opacity: 0; }
+.ny-layer {
   position: absolute;
-  width: 0;
-  height: 0;
-}
-.ny-burst::before {
-  content: "";
-  position: absolute;
-  left: -0.4rem;
-  top: -0.4rem;
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: var(--radius-pill);
-  background: var(--ny-hue);
-  opacity: 0;
-  animation: ny-bead 0.9s ease-out var(--ny-delay) both;
-}
-.ny-spark {
-  position: absolute;
-  left: -0.25rem;
-  top: -0.25rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--ny-hue);
-  background: color-mix(in oklab, var(--ny-hue) 35%, transparent);
-  opacity: 0;
-  animation: ny-pop 1.6s cubic-bezier(0.15, 0.7, 0.3, 1) var(--ny-delay) both;
-}
-.ny-name {
-  position: absolute;
-  left: 50%;
-  top: 2.2rem;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  color: color-mix(in oklab, var(--ny-hue) 75%, var(--ivory));
-  opacity: 0;
-  animation: ny-name 2.4s ease-out var(--ny-delay) both;
-}
-@keyframes ny-bead {
-  0% { transform: scale(0.2); opacity: 0; }
-  30% { transform: scale(1.4); opacity: 1; }
-  100% { transform: scale(0.1); opacity: 0; }
-}
-@keyframes ny-pop {
-  0% { transform: rotate(var(--ny-angle)) translateX(0) scale(0.3); opacity: 0; }
-  12% { opacity: 1; }
-  70% { opacity: 0.9; }
-  100% { transform: rotate(var(--ny-angle)) translateX(clamp(3rem, 11vmin, 6rem)) scale(1.3); opacity: 0; }
-}
-@keyframes ny-name {
-  0%, 15% { transform: translate(-50%, 0.4rem); opacity: 0; }
-  40% { transform: translate(-50%, 0); opacity: 0.85; }
-  100% { transform: translate(-50%, -0.2rem); opacity: 0; }
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ny-bursts { display: none; }
+  .ny-show { display: none; }
 }

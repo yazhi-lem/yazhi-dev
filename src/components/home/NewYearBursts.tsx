@@ -1,36 +1,28 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { THINAI } from "@/lib/content";
 import { useLocale } from "@/lib/i18n";
+import { parseColor, runShow, type Stage, type ThinaiShowKey } from "./fireworks";
 
 /** Shown from the page's first open until this moment, then never again:
     the first fortnight of 2027, through Pongal (14 Jan), India time. */
 const SHOW_UNTIL = Date.parse("2027-01-15T00:00:00+05:30");
-/** Each visit gets the bursts once, not on every return to the page. */
+/** Each visit gets the show once, not on every return to the page. */
 const SEEN_KEY = "yazhi-new-year-2027";
-/** Long enough for the last burst to fade; then the overlay unmounts. */
-const RUN_MS = 6200;
+/** the five thinai, left to right, in the Sangam order */
+const ORDER: ThinaiShowKey[] = ["kurinji", "mullai", "marutham", "neytal", "palai"];
 
-/** Where each thinai bursts around the mark, in viewport %, in the Sangam
-    order of the five landscapes: kurinji first, palai last. */
-const PLACES: Record<string, { x: number; y: number }> = {
-  kurinji: { x: 50, y: 18 },
-  mullai: { x: 20, y: 36 },
-  marutham: { x: 80, y: 36 },
-  neytal: { x: 28, y: 76 },
-  palai: { x: 72, y: 76 },
-};
-const ORDER = ["kurinji", "mullai", "marutham", "neytal", "palai"] as const;
-const SPARKS = 12;
-
-/** New Year 2027 on the home canvas: five silent bursts of bubbles, one
-    for each thinai in its own hue, each with its name, before the page
-    falls quiet again. Decorative only, so hidden from assistive tech;
-    off for reduced motion, after the date above, and after the first
-    showing in a visit. Never blocks a tap on the mark. */
+/** New Year 2027 on the home canvas: fireworks over the five thinai, each
+    landscape along the bottom with its own kind of shell in its own hue,
+    then a finale, then the page falls quiet. Silent (browsers block sound
+    until a tap). Decorative only, so hidden from assistive tech; off for
+    reduced motion, after the date above, and after the first showing in a
+    visit. Never blocks a tap on the mark. The show itself is fireworks.ts. */
 export function NewYearBursts() {
   const { locale } = useLocale();
-  const [on, setOn] = useState(false);
+  const [phase, setPhase] = useState<"off" | "on" | "ending">("off");
+  const sky = useRef<HTMLCanvasElement>(null);
+  const land = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (Date.now() >= SHOW_UNTIL) return;
@@ -41,47 +33,45 @@ export function NewYearBursts() {
     } catch {
       // private mode: show it, and it may show again on the next visit
     }
-    const start = setTimeout(() => setOn(true), 0);
-    const end = setTimeout(() => setOn(false), RUN_MS);
-    return () => {
-      clearTimeout(start);
-      clearTimeout(end);
-    };
+    const id = setTimeout(() => setPhase("on"), 0);
+    return () => clearTimeout(id);
   }, []);
 
-  if (!on) return null;
+  useEffect(() => {
+    if (phase !== "on" || !sky.current || !land.current) return;
+    const css = getComputedStyle(document.documentElement);
+    const token = (name: string) => parseColor(css.getPropertyValue(name));
+    const stages: Stage[] = ORDER.map((key) => {
+      const t = THINAI.find((x) => x.key === key);
+      return { key, name: (locale === "en" ? t?.en : t?.ta) ?? key, hue: token(`--${key}`) };
+    });
+    let end: ReturnType<typeof setTimeout> | undefined;
+    const stop = runShow({
+      sky: sky.current,
+      land: land.current,
+      stages,
+      gold: token("--gold"),
+      ivory: token("--ivory"),
+      night: token("--night"),
+      font: getComputedStyle(document.body).fontFamily || "sans-serif",
+      onDone: () => {
+        setPhase("ending");
+        end = setTimeout(() => setPhase("off"), 1500);
+      },
+    });
+    return () => {
+      stop();
+      if (end) clearTimeout(end);
+    };
+    // the show runs once; a locale change mid-show does not restart it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase === "on"]);
+
+  if (phase === "off") return null;
   return (
-    <div className="ny-bursts" aria-hidden="true">
-      {ORDER.map((key, i) => {
-        const thinai = THINAI.find((t) => t.key === key);
-        const place = PLACES[key];
-        if (!thinai || !place) return null;
-        return (
-          <div
-            key={key}
-            className="ny-burst"
-            style={
-              {
-                left: `${place.x}%`,
-                top: `${place.y}%`,
-                "--ny-hue": `var(--${key})`,
-                "--ny-delay": `${0.3 + i * 0.75}s`,
-              } as React.CSSProperties
-            }
-          >
-            {Array.from({ length: SPARKS }, (_, s) => (
-              <span
-                key={s}
-                className="ny-spark"
-                style={{ "--ny-angle": `${(360 / SPARKS) * s + i * 9}deg` } as React.CSSProperties}
-              />
-            ))}
-            <span className="ny-name" lang={locale === "en" ? "en" : "ta"}>
-              {locale === "en" ? thinai.en : thinai.ta}
-            </span>
-          </div>
-        );
-      })}
+    <div className={`ny-show${phase === "ending" ? " is-ending" : ""}`} aria-hidden="true">
+      <canvas ref={sky} className="ny-layer" />
+      <canvas ref={land} className="ny-layer" />
     </div>
   );
 }
