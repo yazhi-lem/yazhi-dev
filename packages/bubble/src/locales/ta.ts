@@ -172,6 +172,10 @@ export const taBubbleCatalogue: Catalogue = {
   "bubble.sound.ariaOff": "யாழ் ஓசை அணைந்துள்ளது. நரம்புகளைக் கேட்க இயக்குங்கள்",
   "bubble.sound.titleOn": "ஓசை இயக்கத்தில்",
   "bubble.sound.titleOff": "யாழின் ஓசையை இயக்குங்கள்",
+  "bubble.sound.marks": "யாழின் மூன்று ஓசைகள்",
+  "bubble.sound.periyazh": "பேரியாழ்: இருபத்தொரு நரம்புகளின் ஓட்டம்",
+  "bubble.sound.vilyazh": "வில்யாழ்: விரல் எறியும் ஒற்றை நரம்பு",
+  "bubble.sound.kurinji": "குறிஞ்சிப் பண்: வண்டின் ரீங்காரம்",
 
   // ---------------------------------------------------------------- tinai
   "bubble.tinai.palai": "பாலை",

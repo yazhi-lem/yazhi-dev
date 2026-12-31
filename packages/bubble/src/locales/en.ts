@@ -194,6 +194,10 @@ export const enBubbleCatalogue: Catalogue = {
   "bubble.sound.ariaOff": "Yazh sound off. Turn on to hear the strings",
   "bubble.sound.titleOn": "Sound on",
   "bubble.sound.titleOff": "Turn on the yazh's sound",
+  "bubble.sound.marks": "Three sounds of the yazh",
+  "bubble.sound.periyazh": "Peri yazh: a sweep across twenty-one strings",
+  "bubble.sound.vilyazh": "Vil yazh: one bow string, flicked by the finger",
+  "bubble.sound.kurinji": "Kurinji pann: the bees' hum",
 
   // ---------------------------------------------------------------- tinai
   "bubble.tinai.palai": "Palai",

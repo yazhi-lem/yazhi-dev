@@ -8,6 +8,14 @@
     `tone="currentColor"` fills from the surrounding text colour instead,
     for light surfaces the brand pairs with Cobalt or ink — the console's
     white cards among them, where cream would vanish. */
+/** The mark's three bubbles in its 100x100 viewBox, small to large. The
+    home canvas draws the same three, so they live here once. */
+export const MARK_BUBBLES = [
+  { cx: 30.8, cy: 30.6, r: 12.3 },
+  { cx: 65.2, cy: 26.9, r: 16.3 },
+  { cx: 47.2, cy: 67.4, r: 22 },
+] as const;
+
 export function LogoMark({
   size = 36,
   className = "",
@@ -27,9 +35,9 @@ export function LogoMark({
       aria-label="Yazhi"
       className={className}
     >
-      <circle cx="30.8" cy="30.6" r="12.3" fill={fill} />
-      <circle cx="65.2" cy="26.9" r="16.3" fill={fill} />
-      <circle cx="47.2" cy="67.4" r="22" fill={fill} />
+      {MARK_BUBBLES.map((b) => (
+        <circle key={b.r} cx={b.cx} cy={b.cy} r={b.r} fill={fill} />
+      ))}
     </svg>
   );
 }
