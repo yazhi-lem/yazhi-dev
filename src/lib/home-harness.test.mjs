@@ -299,6 +299,7 @@ test("requestHomeHarnessReply falls back on timeout and refuses non-sovereign en
 
 test("HOME_SCROLL, HOME_TALK_LINES, and homeReply are non-empty, grapheme-safe, and free of retired phrases", () => {
   assert.equal(HOME_SCROLL, "உள்ளே வாருங்கள்");
+  assert.equal(HOME_STATUS_THINKING, "அமைதியாகச் சிந்திக்கிறேன்…");
   assert.equal(HOME_TALK_LINES.length, 3);
 
   const samples = [

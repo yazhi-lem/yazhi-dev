@@ -21,7 +21,7 @@ export const HOME_SEND = "அனுப்பு";
 export const HOME_OPEN_CHAT = "முழு உரையாடல்";
 
 /** Subtle, honest connection cues for the home Talk stage. */
-export const HOME_STATUS_THINKING = "யாழி அமைதியாகச் சிந்திக்கிறேன்…";
+export const HOME_STATUS_THINKING = "அமைதியாகச் சிந்திக்கிறேன்…";
 export const HOME_STATUS_LIVE = "நேரடி இணைப்பு · yazhi-harness";
 export const HOME_STATUS_OFFLINE = "நேரடி இணைப்பு எட்டவில்லை · உள்ளூர் பதில்";
 
