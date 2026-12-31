@@ -125,15 +125,6 @@ export function YazhiCanvas() {
           ? currentChars.length
           : 0;
   const busy = current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length || leaving;
-  let lastMarkId: number | null = null;
-  if (!current) {
-    for (let i = history.length - 1; i >= 0; i--) {
-      if (history[i].role === "mark") {
-        lastMarkId = history[i].id;
-        break;
-      }
-    }
-  }
 
   // scroll depth: 0 at Intro, 1 at Talk — darkens the ocean and wakes the bubbles
   useEffect(() => {
@@ -345,6 +336,18 @@ export function YazhiCanvas() {
       >
         <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
         <div className="home-chat-panel">
+          <header className="home-chat-header">
+            <span className="home-chat-header__avatar" aria-hidden="true">
+              <YazhiMark size={24} />
+            </span>
+            <span className="home-chat-header__meta">
+              <span className="home-chat-header__name" lang="ta">யாழி</span>
+              <span className="home-chat-header__status" lang="ta">
+                <span className="home-chat-header__dot" aria-hidden="true" />
+                இணைப்பில் · தமிழ்
+              </span>
+            </span>
+          </header>
           <div
             ref={dialogueRef}
             className="home-dialogue"
@@ -352,12 +355,11 @@ export function YazhiCanvas() {
             aria-live="polite"
             aria-label={HOME_TALK_TITLE}
           >
+            <div className="home-chat-day" lang="ta">இன்று</div>
             {history.map((line) =>
               line.role === "mark" ? (
                 <div key={line.id} className="home-line-row">
-                  {line.id === lastMarkId && (
-                    <YazhiMark size={22} className="home-line__avatar" />
-                  )}
+                  <YazhiMark size={22} className="home-line__avatar" />
                   <p className="home-line home-line--mark" lang="ta">
                     {line.text}
                   </p>
