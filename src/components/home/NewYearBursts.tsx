@@ -1,28 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { THINAI } from "@/lib/content";
-import { useLocale } from "@/lib/i18n";
-import { parseColor, runShow, type Stage, type ThinaiShowKey } from "./fireworks";
+import { parseColor, runShow } from "./fireworks";
 
 /** Shown from the page's first open until this moment, then never again:
     the first fortnight of 2027, through Pongal (14 Jan), India time. */
 const SHOW_UNTIL = Date.parse("2027-01-15T00:00:00+05:30");
 /** Each visit gets the show once, not on every return to the page. */
 const SEEN_KEY = "yazhi-new-year-2027";
-/** the five thinai, left to right, in the Sangam order */
-const ORDER: ThinaiShowKey[] = ["kurinji", "mullai", "marutham", "neytal", "palai"];
+/** the palette's five hues, one per launch place, left to right */
+const HUES = ["--kurinji", "--mullai", "--marutham", "--neytal", "--palai"];
 
-/** New Year 2027 on the home canvas: fireworks over the five thinai, each
-    landscape along the bottom with its own kind of shell in its own hue,
-    then a finale, then the page falls quiet. Silent (browsers block sound
-    until a tap). Decorative only, so hidden from assistive tech; off for
-    reduced motion, after the date above, and after the first showing in a
-    visit. Never blocks a tap on the mark. The show itself is fireworks.ts. */
+/** New Year 2027 on the home canvas: about ten seconds of fireworks, five
+    kinds of shell in the palette's five hues, then a finale, then the page
+    falls quiet. Silent (browsers block sound until a tap). Decorative
+    only, so hidden from assistive tech; off for reduced motion, after the
+    date above, and after the first showing in a visit. Never blocks a tap
+    on the mark. The show itself is fireworks.ts. */
 export function NewYearBursts() {
-  const { locale } = useLocale();
   const [phase, setPhase] = useState<"off" | "on" | "ending">("off");
   const sky = useRef<HTMLCanvasElement>(null);
-  const land = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (Date.now() >= SHOW_UNTIL) return;
@@ -38,22 +34,15 @@ export function NewYearBursts() {
   }, []);
 
   useEffect(() => {
-    if (phase !== "on" || !sky.current || !land.current) return;
+    if (phase !== "on" || !sky.current) return;
     const css = getComputedStyle(document.documentElement);
     const token = (name: string) => parseColor(css.getPropertyValue(name));
-    const stages: Stage[] = ORDER.map((key) => {
-      const t = THINAI.find((x) => x.key === key);
-      return { key, name: (locale === "en" ? t?.en : t?.ta) ?? key, hue: token(`--${key}`) };
-    });
     let end: ReturnType<typeof setTimeout> | undefined;
     const stop = runShow({
       sky: sky.current,
-      land: land.current,
-      stages,
+      hues: HUES.map(token),
       gold: token("--gold"),
       ivory: token("--ivory"),
-      night: token("--night"),
-      font: getComputedStyle(document.body).fontFamily || "sans-serif",
       onDone: () => {
         setPhase("ending");
         end = setTimeout(() => setPhase("off"), 1500);
@@ -63,15 +52,12 @@ export function NewYearBursts() {
       stop();
       if (end) clearTimeout(end);
     };
-    // the show runs once; a locale change mid-show does not restart it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase === "on"]);
+  }, [phase]);
 
   if (phase === "off") return null;
   return (
     <div className={`ny-show${phase === "ending" ? " is-ending" : ""}`} aria-hidden="true">
       <canvas ref={sky} className="ny-layer" />
-      <canvas ref={land} className="ny-layer" />
     </div>
   );
 }

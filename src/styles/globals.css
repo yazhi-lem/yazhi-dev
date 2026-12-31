@@ -257,8 +257,8 @@ body {
 .chat-scroll::-webkit-scrollbar-track { background: transparent; }
 
 /* ── New Year 2027 on the home canvas ─────────────────────────────────
-   Fireworks over the five thinai (NewYearBursts, fireworks.ts), on two
-   full-screen canvases that take no taps. The layer fades away when the
+   Fireworks (NewYearBursts, fireworks.ts) on a full-screen canvas that
+   takes no taps. The layer fades away when the
    show ends. NewYearBursts mounts none of this under reduced motion; the
    rule below is the second guard. */
 .ny-show {
