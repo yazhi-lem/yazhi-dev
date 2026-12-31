@@ -29,11 +29,19 @@ import {
   HOME_QUOTE_ATTRIBUTION,
   HOME_SCROLL,
   HOME_SEND,
+  HOME_STATUS_LIVE,
+  HOME_STATUS_OFFLINE,
+  HOME_STATUS_THINKING,
   HOME_TALK_LINES,
   HOME_TALK_TITLE,
   homeReply,
   type TalkLine,
 } from "@/lib/home-intro";
+import {
+  detectQueryLanguage,
+  requestHomeHarnessReply,
+  type HomeTurn,
+} from "@/lib/home-harness";
 import { useLocale } from "@/lib/i18n";
 
 /** Each bubble of the mark is a yazh: small to large, the bees' Kurinji,
@@ -44,9 +52,24 @@ const VOICES = [
   { key: "periyazh", play: periYazh, ms: 1000 },
 ] as const;
 
+type ReplySource = "script" | "yazhi-harness" | "offline-fallback";
+type ConnectionCue = "idle" | "thinking" | "live" | "offline";
 
-type ChatLine = { id: number; role: "mark" | "you"; text: string };
-type CurrentLine = TalkLine & { id: number; kind: "script" | "reply" };
+type ChatLine = {
+  id: number;
+  role: "mark" | "you";
+  text: string;
+  lang: string;
+  source?: ReplySource;
+};
+
+type CurrentLine = TalkLine & {
+  id: number;
+  kind: "script" | "reply";
+  lang: string;
+  source: ReplySource;
+  streaming: boolean;
+};
 
 function subscribeReduced(cb: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -92,9 +115,9 @@ function useTypedCount(total: number, speed: number, delay: number, reduced: boo
 
     Intro starts with the Puranaanooru line, typed akshara by akshara, over
     the three fluid marks; a scroll cue leads down.
-    Talk brings the same marks back as feeling characters: they type their
-    Tamil greeting one turn at a time, then wait behind a long pill composer
-    to type a question. Each bubble still sounds its yazh when tapped. */
+    Talk brings the same marks back as welcoming voices: they type their
+    peaceful Tamil greeting one turn at a time, then answer visitors through
+    `yazhi-harness` in Agam mode with an honest local fallback when offline. */
 export function YazhiCanvas() {
   const { locale, setLocale } = useLocale();
   const voiceLabels = useMemo(() => VOICES.map((v) => bubbleT(`bubble.sound.${v.key}`, locale)), [locale]);
@@ -104,16 +127,19 @@ export function YazhiCanvas() {
   const dialogueRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
   const composingRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   // intro quote typing
   const reduced = useReducedMotion();
   const quoteChars = useMemo(() => graphemes(HOME_QUOTE), []);
-  const quoteCount = useTypedCount(quoteChars.length, 78, 550, reduced);
+  const quoteCount = useTypedCount(quoteChars.length, 84, 550, reduced);
   const quoteDone = quoteCount >= quoteChars.length;
 
   // talk stage
   const [talkSeen, setTalkSeen] = useState(false);
   const [speaker, setSpeaker] = useState<number | null>(null);
+  const [thinking, setThinking] = useState(false);
+  const [connectionCue, setConnectionCue] = useState<ConnectionCue>("idle");
   const [history, setHistory] = useState<ChatLine[]>([]);
   const [current, setCurrent] = useState<CurrentLine | null>(null);
   const [queueIndex, setQueueIndex] = useState(0);
@@ -121,16 +147,29 @@ export function YazhiCanvas() {
   const [typed, setTyped] = useState<{ id: number; count: number }>({ id: -1, count: 0 });
 
   const currentChars = useMemo(() => (current ? graphemes(current.text) : []), [current]);
+  const currentId = current?.id ?? null;
+  const currentKind = current?.kind ?? null;
+  const currentStreaming = current?.streaming ?? false;
+  const currentTotal = currentChars.length;
+
   const shown =
     current === null
       ? 0
-      : typed.id === current.id
-        ? typed.count
-        : reduced
-          ? currentChars.length
+      : reduced
+        ? currentTotal
+        : typed.id === current.id
+          ? Math.min(typed.count, currentTotal)
           : 0;
-  const typing = current !== null && shown < currentChars.length;
-  const busy = current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length;
+  const typing = current !== null && (currentStreaming || shown < currentTotal);
+  const busy = thinking || current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length;
+
+  // abort any in-flight yazhi-harness call cleanly on unmount
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+    },
+    [],
+  );
 
   // scroll depth: 0 at Intro, 1 at Talk — darkens the ocean and wakes the bubbles
   useEffect(() => {
@@ -194,52 +233,68 @@ export function YazhiCanvas() {
 
   // start the next scripted turn when the stage is free
   useEffect(() => {
-    if (!talkSeen || current || queueIndex >= HOME_TALK_LINES.length) return;
+    if (!talkSeen || thinking || current || queueIndex >= HOME_TALK_LINES.length) return;
     const line = HOME_TALK_LINES[queueIndex];
     const id = nextId.current++;
     const start = setTimeout(() => {
-      setCurrent({ id, kind: "script", ...line });
+      setCurrent({
+        id,
+        kind: "script",
+        lang: "ta",
+        source: "script",
+        streaming: false,
+        ...line,
+      });
       setSpeaker(line.speaker);
     }, 0);
     return () => clearTimeout(start);
-  }, [talkSeen, current, queueIndex]);
+  }, [talkSeen, thinking, current, queueIndex]);
 
-  // type the current turn, grapheme by grapheme
+  // advance typed akshara count peacefully without restarting on streamed deltas
   useEffect(() => {
-    if (!current || reduced) return;
-    let i = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      i = Math.min(currentChars.length, i + 1);
-      setTyped({ id: current.id, count: i });
-      if (i < currentChars.length) timer = setTimeout(tick, 42);
-    };
-    timer = setTimeout(tick, current.kind === "reply" ? 520 : 260);
+    if (currentId === null || reduced) return;
+    if (shown >= currentTotal) return;
+    const pace = currentKind === "script" ? 50 : 34;
+    const initialPause = currentKind === "script" ? 380 : currentStreaming ? 120 : 340;
+    const wait = shown === 0 ? initialPause : pace;
+    const timer = setTimeout(() => {
+      setTyped((prev) => ({
+        id: currentId,
+        count: prev.id === currentId ? Math.min(currentTotal, prev.count + 1) : 1,
+      }));
+    }, wait);
     return () => clearTimeout(timer);
-  }, [current, currentChars, reduced]);
+  }, [currentId, currentKind, currentStreaming, currentTotal, shown, reduced]);
 
-  // finish the turn after the last akshara lands
+  // finish the turn after streaming ends and the last akshara lands
   useEffect(() => {
-    if (!current || shown < currentChars.length) return;
-    const done = setTimeout(
-      () => {
-        const finished = current;
-        setHistory((h) => [...h, { id: finished.id, role: "mark", text: finished.text }]);
-        setSpeaker(null);
-        setCurrent(null);
-        if (finished.kind === "script") setQueueIndex((i) => i + 1);
-      },
-      reduced ? 0 : 480,
-    );
+    if (!current || current.streaming || shown < currentTotal) return;
+    const pause = reduced ? 0 : current.kind === "script" ? 720 : 520;
+    const done = setTimeout(() => {
+      const finished = current;
+      setHistory((h) => [
+        ...h,
+        {
+          id: finished.id,
+          role: "mark",
+          text: finished.text,
+          lang: finished.lang,
+          source: finished.source,
+        },
+      ]);
+      setSpeaker(null);
+      setCurrent(null);
+      if (finished.kind === "script") setQueueIndex((i) => i + 1);
+    }, pause);
     return () => clearTimeout(done);
-  }, [current, currentChars.length, shown, reduced]);
+  }, [current, currentTotal, shown, reduced]);
 
   // keep the newest line in view
   useEffect(() => {
     const el = dialogueRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
-  }, [history.length, current, shown, reduced]);
+  }, [history.length, thinking, current, shown, reduced]);
 
   const sound = async (i: number) => {
     // the AudioContext must be made inside this press, or the browser blocks it
@@ -252,16 +307,112 @@ export function YazhiCanvas() {
     talkRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const text = draft.trim();
     if (!text || busy || composingRef.current) return;
+
     setDraft("");
-    const id = nextId.current++;
-    setHistory((h) => [...h, { id, role: "you", text }]);
-    const reply = homeReply(text);
-    setSpeaker(reply.speaker);
-    setCurrent({ id: nextId.current++, kind: "reply", ...reply });
+    const userContract = detectQueryLanguage(text, locale);
+    const userLine: ChatLine = {
+      id: nextId.current++,
+      role: "you",
+      text,
+      lang: userContract.scriptLanguage,
+    };
+    const priorTurns: HomeTurn[] = history
+      .filter((line) => line.text.trim().length > 0)
+      .map((line) => ({
+        role: line.role === "you" ? "user" : "assistant",
+        content: line.text,
+      }));
+
+    setHistory((h) => [...h, userLine]);
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setThinking(true);
+    setConnectionCue("thinking");
+    setSpeaker(1);
+
+    let streamLineId: number | null = null;
+    try {
+      const result = await requestHomeHarnessReply(text, {
+        history: priorTurns,
+        preferredLanguage: locale,
+        signal: controller.signal,
+        onDelta: (_delta, accumulated) => {
+          if (controller.signal.aborted || !accumulated.trim()) return;
+          if (streamLineId === null) {
+            streamLineId = nextId.current++;
+            setThinking(false);
+            setConnectionCue("live");
+          }
+          const activeId = streamLineId;
+          setCurrent({
+            id: activeId,
+            kind: "reply",
+            speaker: 1,
+            emotion: "calm",
+            text: accumulated,
+            lang: userContract.answerLanguage.code,
+            source: "yazhi-harness",
+            streaming: true,
+          });
+        },
+      });
+
+      if (controller.signal.aborted) return;
+
+      setThinking(false);
+      if (result.source === "yazhi-harness") {
+        setConnectionCue("live");
+        setSpeaker(1);
+        setCurrent({
+          id: streamLineId ?? nextId.current++,
+          kind: "reply",
+          speaker: 1,
+          emotion: "calm",
+          text: result.text,
+          lang: result.contract.answerLanguage.code,
+          source: "yazhi-harness",
+          streaming: false,
+        });
+      } else {
+        setConnectionCue("offline");
+        setSpeaker(result.reply.speaker);
+        setCurrent({
+          id: nextId.current++,
+          kind: "reply",
+          lang: "ta",
+          source: "offline-fallback",
+          streaming: false,
+          ...result.reply,
+        });
+      }
+    } catch (err) {
+      if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        return;
+      }
+      const fallback = homeReply(text);
+      setThinking(false);
+      setConnectionCue("offline");
+      setSpeaker(fallback.speaker);
+      setCurrent({
+        id: nextId.current++,
+        kind: "reply",
+        lang: "ta",
+        source: "offline-fallback",
+        streaming: false,
+        ...fallback,
+      });
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+    }
   };
 
   const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -270,6 +421,15 @@ export function YazhiCanvas() {
       e.preventDefault();
     }
   };
+
+  const statusText =
+    connectionCue === "thinking"
+      ? HOME_STATUS_THINKING
+      : connectionCue === "live"
+        ? HOME_STATUS_LIVE
+        : connectionCue === "offline"
+          ? HOME_STATUS_OFFLINE
+          : null;
 
   return (
     <main ref={experienceRef} className="home-experience">
@@ -317,7 +477,8 @@ export function YazhiCanvas() {
         <div className="home-intro__marks">
           <FluidMarks
             variant="intro"
-            speaker={typing ? speaker : null}
+            speaker={typing || thinking ? speaker : null}
+            thinking={thinking}
             labels={voiceLabels}
             markLabel={HOME_MARK_LABEL}
             onBubble={(i) => void sound(i)}
@@ -352,7 +513,8 @@ export function YazhiCanvas() {
         <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
         <FluidMarks
           variant="talk"
-          speaker={typing ? speaker : null}
+          speaker={typing || thinking ? speaker : null}
+          thinking={thinking}
           labels={voiceLabels}
           markLabel={HOME_MARK_LABEL}
           onBubble={(i) => void sound(i)}
@@ -365,18 +527,27 @@ export function YazhiCanvas() {
           aria-label={HOME_TALK_TITLE}
         >
           {history.map((line) => (
-            <p key={line.id} className={`home-line home-line--${line.role}`} lang="ta">
+            <p
+              key={line.id}
+              className={`home-line home-line--${line.role}`}
+              lang={line.lang}
+            >
               {line.text}
             </p>
           ))}
+          {thinking && !current && (
+            <p className="home-line home-line--mark home-line--thinking" lang="ta">
+              {HOME_STATUS_THINKING}
+            </p>
+          )}
           {current && (
-            <p className="home-line home-line--mark" lang="ta">
+            <p className="home-line home-line--mark" lang={current.lang}>
               {currentChars.slice(0, shown).join("")}
               <span className="home-cursor" aria-hidden="true" />
             </p>
           )}
         </div>
-        <form className="home-composer" onSubmit={submit}>
+        <form className="home-composer" onSubmit={(e) => void submit(e)}>
           <label className="sr-only" htmlFor="home-composer-input" lang="ta">
             {HOME_COMPOSER_LABEL}
           </label>
@@ -408,9 +579,22 @@ export function YazhiCanvas() {
             </svg>
           </button>
         </form>
-        <Link href="/chat" className="home-full-chat" lang="ta">
-          {HOME_OPEN_CHAT} →
-        </Link>
+        <div className="home-talk-footer">
+          {statusText && (
+            <p
+              className={`home-status home-status--${connectionCue}`}
+              role="status"
+              aria-live="polite"
+              lang="ta"
+            >
+              <span className="home-status__dot" aria-hidden="true" />
+              <span>{statusText}</span>
+            </p>
+          )}
+          <Link href="/chat" className="home-full-chat" lang="ta">
+            {HOME_OPEN_CHAT} →
+          </Link>
+        </div>
       </section>
     </main>
   );

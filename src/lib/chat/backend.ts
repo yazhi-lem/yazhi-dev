@@ -72,7 +72,8 @@ export async function streamFromBackend({
     (e.g. a Circle account id) passed through for attribution only.
     `agentId` is a yazhi-api `agent_name_id` (see bridge.ts), sent as
     `metadata.agent`; `language` is the user's chosen locale, sent as
-    `x-yazhi-language`. */
+    `x-yazhi-language`; `metadata` carries optional harness attributes such
+    as `adapter` and `mode`. */
 export async function streamCompletion({
   model,
   systemPrompt,
@@ -80,6 +81,7 @@ export async function streamCompletion({
   user,
   agentId,
   language,
+  metadata,
 }: {
   model: string;
   systemPrompt: string;
@@ -87,12 +89,18 @@ export async function streamCompletion({
   user?: string;
   agentId?: string;
   language?: string;
+  metadata?: Record<string, string>;
 }): Promise<ReadableStream<Uint8Array>> {
   if (!YAZHI_API_URL) {
     return errorStream(
       "Chat is not configured yet — set YAZHI_API_URL (and YAZHI_API_KEY) in your .env to connect the yazhi-api backend. See .env.example."
     );
   }
+
+  const mergedMetadata =
+    agentId || metadata
+      ? { ...(metadata ?? {}), ...(agentId ? { agent: agentId } : {}) }
+      : undefined;
 
   let upstream: Response;
   try {
@@ -109,7 +117,7 @@ export async function streamCompletion({
         messages: [{ role: "system", content: systemPrompt }, ...messages],
         stream: true,
         ...(user ? { user } : {}),
-        ...(agentId ? { metadata: { agent: agentId } } : {}),
+        ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
       }),
     });
   } catch {

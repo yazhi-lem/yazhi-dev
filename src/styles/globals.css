@@ -255,9 +255,18 @@ body {
     mark-bob 5.8s ease-in-out var(--bob-delay) infinite,
     mark-talk 0.42s ease-in-out infinite alternate;
 }
+.fluid-mark.is-thinking {
+  animation:
+    mark-bob 5.8s ease-in-out var(--bob-delay) infinite,
+    mark-think 2.4s ease-in-out infinite alternate;
+}
 @keyframes mark-talk {
   from { scale: 1; rotate: -2deg; }
   to { scale: 1.03; rotate: 2deg; }
+}
+@keyframes mark-think {
+  from { scale: 0.99; opacity: 0.84; }
+  to { scale: 1.045; opacity: 1; }
 }
 /* a tap pops the bubble: the blob swells, shrinks to nothing with an
    expanding ring, then a fresh bubble grows back in the same spot */
@@ -508,6 +517,7 @@ body {
 .home-talk .fluid-marks,
 .home-talk .home-dialogue,
 .home-talk .home-composer,
+.home-talk .home-talk-footer,
 .home-talk .home-full-chat {
   transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
 }
@@ -527,11 +537,13 @@ body {
 .home-talk:not(.is-ready) .fluid-marks,
 .home-talk:not(.is-ready) .home-dialogue,
 .home-talk:not(.is-ready) .home-composer,
+.home-talk:not(.is-ready) .home-talk-footer,
 .home-talk:not(.is-ready) .home-full-chat {
   opacity: 0;
   transform: translateY(1.5rem);
 }
 .home-talk:not(.is-ready) .home-composer { transition-delay: 0.08s; }
+.home-talk:not(.is-ready) .home-talk-footer,
 .home-talk:not(.is-ready) .home-full-chat { transition-delay: 0.14s; }
 .home-dialogue {
   display: flex;
@@ -561,6 +573,15 @@ body {
   letter-spacing: normal;
 }
 .home-line--mark { align-self: flex-start; border-bottom-left-radius: 0.35rem; }
+.home-line--thinking {
+  color: var(--ivory-dim);
+  border-color: color-mix(in oklab, var(--gold) 26%, transparent);
+  animation: home-think-breath 2.4s ease-in-out infinite alternate;
+}
+@keyframes home-think-breath {
+  from { opacity: 0.68; }
+  to { opacity: 0.96; }
+}
 .home-line--you {
   align-self: flex-end;
   border-color: color-mix(in oklab, var(--ivory) 24%, transparent);
@@ -614,10 +635,48 @@ body {
 .home-composer__send:hover:not(:disabled) { transform: scale(1.05); }
 .home-composer__send:disabled { opacity: 0.35; cursor: default; }
 .home-composer__send:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+.home-talk-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  max-width: min(46rem, 92vw);
+}
+.home-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ocean-deep) 52%, transparent);
+  color: var(--ivory-dim);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+.home-status__dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ivory-dim);
+}
+.home-status--live .home-status__dot { background: var(--gold); }
+.home-status--thinking .home-status__dot {
+  background: var(--neytal);
+  animation: home-think-breath 1.8s ease-in-out infinite alternate;
+}
+.home-status--offline .home-status__dot {
+  background: color-mix(in oklab, var(--ivory-dim) 75%, transparent);
+}
 .home-full-chat {
   color: var(--ivory-dim);
   font-size: 0.82rem;
   line-height: 1.6;
+  letter-spacing: normal;
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: color 0.25s ease, border-color 0.25s ease;
@@ -629,6 +688,8 @@ body {
   .fluid-mark__blob,
   .fluid-mark__ring,
   .home-cursor,
+  .home-line--thinking,
+  .home-status--thinking .home-status__dot,
   .home-scroll-cue__arrows svg { animation: none !important; }
   .home-line,
   .home-composer,
@@ -639,11 +700,13 @@ body {
   .home-talk .fluid-marks,
   .home-talk .home-dialogue,
   .home-talk .home-composer,
+  .home-talk .home-talk-footer,
   .home-talk .home-full-chat { transition: none; }
   .home-quote-attr { opacity: 0.9; }
   .home-talk:not(.is-ready) .fluid-marks,
   .home-talk:not(.is-ready) .home-dialogue,
   .home-talk:not(.is-ready) .home-composer,
+  .home-talk:not(.is-ready) .home-talk-footer,
   .home-talk:not(.is-ready) .home-full-chat { opacity: 1; transform: none; }
   .home-bubbles span { animation: none !important; }
   .home-bubbles { display: none; }

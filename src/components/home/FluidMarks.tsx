@@ -11,12 +11,14 @@ type PopState = { index: number; phase: "pop" | "reborn" } | null;
 
 export function FluidMarks({
   speaker = null,
+  thinking = false,
   labels,
   markLabel,
   variant = "talk",
   onBubble,
 }: {
   speaker?: number | null;
+  thinking?: boolean;
   labels: readonly string[];
   markLabel?: string;
   variant?: "intro" | "talk";
@@ -61,6 +63,7 @@ export function FluidMarks({
           height: `${(b.r * 2).toFixed(2)}%`,
         };
         const phase = pop?.index === i ? pop.phase : null;
+        const activeMark = speaker === i;
         return (
           <button
             key={b.r}
@@ -68,7 +71,8 @@ export function FluidMarks({
             className={[
               "fluid-mark",
               `fluid-mark--${i}`,
-              speaker === i ? "is-speaking" : "",
+              activeMark && !thinking ? "is-speaking" : "",
+              activeMark && thinking ? "is-thinking" : "",
               phase === "pop" ? "is-popping" : "",
               phase === "reborn" ? "is-reborn" : "",
             ]
