@@ -107,8 +107,8 @@ body {
   margin: 0;
   color: var(--ivory);
   background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--ocean-shallow) 75%, transparent), transparent 62%),
-    linear-gradient(to bottom, var(--ocean-mid), var(--ocean-deep) 72%);
+    radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--ocean-shallow) 62%, transparent), transparent 60%),
+    linear-gradient(to bottom, var(--ocean-mid), color-mix(in oklab, var(--ocean-deep) 55%, #000) 76%);
 }
 .home-ocean {
   position: fixed;
@@ -518,9 +518,7 @@ body {
   padding-bottom: clamp(2rem, 5vh, 3rem);
 }
 .home-talk .fluid-marks,
-.home-talk .home-dialogue,
-.home-talk .home-composer,
-.home-talk .home-full-chat {
+.home-talk .home-chat-panel {
   transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
 }
 /* the trio dissolves into the ocean and sinks deeper so the chat takes the space */
@@ -537,17 +535,28 @@ body {
   filter: saturate(0.7) brightness(0.85) blur(0.3px);
 }
 .home-talk:not(.is-ready) .fluid-marks,
-.home-talk:not(.is-ready) .home-dialogue,
-.home-talk:not(.is-ready) .home-composer,
-.home-talk:not(.is-ready) .home-full-chat {
+.home-talk:not(.is-ready) .home-chat-panel {
   opacity: 0;
   transform: translateY(1.5rem);
 }
-.home-talk:not(.is-ready) .home-composer { transition-delay: 0.08s; }
-.home-talk:not(.is-ready) .home-full-chat { transition-delay: 0.14s; }
+/* the Talk chat panel: one bordered, glassy card holding the log and composer */
+.home-chat-panel {
+  display: flex;
+  width: min(46rem, 100%);
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: clamp(0.6rem, 1.6vh, 1rem);
+  padding: clamp(0.75rem, 2vh, 1.15rem);
+  border: 1px solid color-mix(in oklab, var(--ivory) 20%, transparent);
+  border-radius: clamp(1.25rem, 3vh, 1.85rem);
+  background: color-mix(in oklab, var(--ocean-deep) 46%, transparent);
+  box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.65), inset 0 1px 0 color-mix(in oklab, var(--ivory) 8%, transparent);
+  backdrop-filter: blur(14px);
+}
 .home-dialogue {
   display: flex;
-  width: min(40rem, 100%);
+  width: 100%;
   min-height: 0;
   max-height: none;
   flex: 1 1 auto;
@@ -600,7 +609,7 @@ body {
 }
 .home-composer {
   display: flex;
-  width: min(46rem, 100%);
+  width: 100%;
   min-height: 3.6rem;
   align-items: center;
   gap: 0.5rem;
@@ -670,14 +679,10 @@ body {
   .home-nav,
   .home-lang,
   .home-talk .fluid-marks,
-  .home-talk .home-dialogue,
-  .home-talk .home-composer,
-  .home-talk .home-full-chat { transition: none; }
+  .home-talk .home-chat-panel { transition: none; }
   .home-quote-attr { opacity: 0.9; }
   .home-talk:not(.is-ready) .fluid-marks,
-  .home-talk:not(.is-ready) .home-dialogue,
-  .home-talk:not(.is-ready) .home-composer,
-  .home-talk:not(.is-ready) .home-full-chat { opacity: 1; transform: none; }
+  .home-talk:not(.is-ready) .home-chat-panel { opacity: 1; transform: none; }
   .home-bubbles span { animation: none !important; }
   .home-bubbles { display: none; }
 }

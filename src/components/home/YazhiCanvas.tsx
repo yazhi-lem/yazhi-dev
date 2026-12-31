@@ -377,78 +377,80 @@ export function YazhiCanvas() {
         aria-labelledby="talk-title"
       >
         <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
-        <div
-          ref={dialogueRef}
-          className="home-dialogue"
-          role="log"
-          aria-live="polite"
-          aria-label={HOME_TALK_TITLE}
-        >
-          {history.map((line) =>
-            line.role === "mark" ? (
-              <div key={line.id} className="home-line-row">
-                {line.id === lastMarkId && (
-                  <YazhiMark size={22} className="home-line__avatar" />
-                )}
-                <p className="home-line home-line--mark" lang="ta">
+        <div className="home-chat-panel">
+          <div
+            ref={dialogueRef}
+            className="home-dialogue"
+            role="log"
+            aria-live="polite"
+            aria-label={HOME_TALK_TITLE}
+          >
+            {history.map((line) =>
+              line.role === "mark" ? (
+                <div key={line.id} className="home-line-row">
+                  {line.id === lastMarkId && (
+                    <YazhiMark size={22} className="home-line__avatar" />
+                  )}
+                  <p className="home-line home-line--mark" lang="ta">
+                    {line.text}
+                  </p>
+                </div>
+              ) : (
+                <p key={line.id} className="home-line home-line--you" lang="ta">
                   {line.text}
                 </p>
+              ),
+            )}
+            {current && (
+              <div className="home-line-row">
+                <YazhiMark size={22} className="home-line__avatar" />
+                <p className="home-line home-line--mark" lang="ta">
+                  {currentChars.slice(0, shown).join("")}
+                  <span className="home-cursor" aria-hidden="true" />
+                </p>
               </div>
-            ) : (
-              <p key={line.id} className="home-line home-line--you" lang="ta">
-                {line.text}
-              </p>
-            ),
-          )}
-          {current && (
-            <div className="home-line-row">
-              <YazhiMark size={22} className="home-line__avatar" />
-              <p className="home-line home-line--mark" lang="ta">
-                {currentChars.slice(0, shown).join("")}
-                <span className="home-cursor" aria-hidden="true" />
-              </p>
-            </div>
-          )}
-          {streaming && (
-            <div className="home-line-row">
-              <YazhiMark size={22} className="home-line__avatar" />
-              <p className="home-line home-line--mark" lang="ta">
-                {streamText}
-                <span className="home-cursor" aria-hidden="true" />
-              </p>
-            </div>
-          )}
+            )}
+            {streaming && (
+              <div className="home-line-row">
+                <YazhiMark size={22} className="home-line__avatar" />
+                <p className="home-line home-line--mark" lang="ta">
+                  {streamText}
+                  <span className="home-cursor" aria-hidden="true" />
+                </p>
+              </div>
+            )}
+          </div>
+          <form className="home-composer" onSubmit={submit}>
+            <label className="sr-only" htmlFor="home-composer-input" lang="ta">
+              {HOME_COMPOSER_LABEL}
+            </label>
+            <input
+              id="home-composer-input"
+              lang="ta"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={onInputKeyDown}
+              onCompositionStart={() => {
+                composingRef.current = true;
+              }}
+              onCompositionEnd={() => {
+                composingRef.current = false;
+              }}
+              placeholder={HOME_COMPOSER_PLACEHOLDER}
+              autoComplete="off"
+              enterKeyHint="send"
+              aria-busy={busy}
+            />
+            <button
+              type="submit"
+              className="home-composer__send"
+              disabled={busy || !draft.trim()}
+              aria-label={HOME_SEND}
+            >
+              <YazhiMark size={18} tone="currentColor" />
+            </button>
+          </form>
         </div>
-        <form className="home-composer" onSubmit={submit}>
-          <label className="sr-only" htmlFor="home-composer-input" lang="ta">
-            {HOME_COMPOSER_LABEL}
-          </label>
-          <input
-            id="home-composer-input"
-            lang="ta"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={onInputKeyDown}
-            onCompositionStart={() => {
-              composingRef.current = true;
-            }}
-            onCompositionEnd={() => {
-              composingRef.current = false;
-            }}
-            placeholder={HOME_COMPOSER_PLACEHOLDER}
-            autoComplete="off"
-            enterKeyHint="send"
-            aria-busy={busy}
-          />
-          <button
-            type="submit"
-            className="home-composer__send"
-            disabled={busy || !draft.trim()}
-            aria-label={HOME_SEND}
-          >
-            <YazhiMark size={18} tone="currentColor" />
-          </button>
-        </form>
       </section>
     </main>
   );

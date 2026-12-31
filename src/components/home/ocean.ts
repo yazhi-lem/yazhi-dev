@@ -88,6 +88,7 @@ function pack(c: Rgb): number {
   return ((c.r & 0xff) << 16) | ((c.g & 0xff) << 8) | (c.b & 0xff);
 }
 
+
 /** Starts the Blood ocean on `canvas`. Returns a function that stops it. */
 export function runOcean(
   canvas: HTMLCanvasElement,
@@ -160,7 +161,19 @@ export function runOcean(
     lowCtx.putImageData(new ImageData(pixels, reply.w, reply.h), 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(low, 0, 0, canvas.width, canvas.height);
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.drawImage(low, 0, 0, w, h);
+
+    // Deepen the water: a cold tint and a trench gradient toward the bottom.
+    ctx.fillStyle = "rgba(1, 6, 18, 0.20)";
+    ctx.fillRect(0, 0, w, h);
+    const deepGrad = ctx.createLinearGradient(0, 0, 0, h);
+    deepGrad.addColorStop(0, "rgba(1, 7, 20, 0)");
+    deepGrad.addColorStop(0.5, "rgba(1, 6, 17, 0.22)");
+    deepGrad.addColorStop(1, "rgba(0, 3, 11, 0.62)");
+    ctx.fillStyle = deepGrad;
+    ctx.fillRect(0, 0, w, h);
   };
 
   const loop = (now: number) => {
