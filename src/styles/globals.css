@@ -125,7 +125,7 @@ body {
 .home-bubble-reach { fill: transparent; stroke: transparent; stroke-width: 1.2; }
 .home-bubble:focus-visible .home-bubble-reach { stroke: var(--gold); }
 .home-bubble-fill { fill: var(--ivory); transition: opacity 0.6s ease; }
-.home-bubble.is-ringing .home-bubble-fill { animation: home-bubble-ring 1.4s ease-in-out; }
+.home-bubble.is-ringing .home-bubble-fill { animation: home-bubble-ring 0.9s ease-in-out; }
 @keyframes home-bubble-ring {
   0%, 100% { opacity: 1; }
   30% { opacity: 0.55; }

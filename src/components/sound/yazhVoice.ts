@@ -124,11 +124,15 @@ export async function wake(): Promise<boolean> {
   return ctx.state === "running";
 }
 
-/** Sounds one string at `freq` in `tone`, after `delayMs`. `glide` starts
-    that many cents sharp and settles over 80 ms, as a string flicked hard
-    does; `detune` shifts the whole string by that many cents without
-    rendering a new one. Silent until `wake()` has run. */
-function play(freq: number, tone: Tone, gain: number, delayMs: number, glide = 0, detune = 0) {
+/** Extras for one string: `glide` starts that many cents sharp and settles
+    over 80 ms, as a string flicked hard does; `detune` shifts the whole
+    string by that many cents without rendering a new one; `hold` damps the
+    string after that many seconds, as a palm on the strings would. */
+type Strike = { glide?: number; detune?: number; hold?: number };
+
+/** Sounds one string at `freq` in `tone`, after `delayMs`. Silent until
+    `wake()` has run. */
+function play(freq: number, tone: Tone, gain: number, delayMs: number, { glide = 0, detune = 0, hold }: Strike = {}) {
   if (!ctx || !input || ctx.state !== "running") return;
   const key = `${tone.id}:${freq}`;
   let buf = strings.get(key);
@@ -149,11 +153,17 @@ function play(freq: number, tone: Tone, gain: number, delayMs: number, glide = 0
       src.playbackRate.value = rate;
     }
     const g = ctx.createGain();
-    g.gain.value = 0.5 * Math.min(1, Math.max(0, gain));
+    const level = 0.5 * Math.min(1, Math.max(0, gain));
+    g.gain.setValueAtTime(level, when);
+    if (hold !== undefined) {
+      g.gain.setValueAtTime(level, when + hold);
+      g.gain.linearRampToValueAtTime(0, when + hold + 0.25);
+    }
     const p = ctx.createStereoPanner();
     p.pan.value = pan;
     src.connect(g).connect(p).connect(input);
     src.start(when);
+    if (hold !== undefined) src.stop(when + hold + 0.3);
   }
 }
 
@@ -176,42 +186,51 @@ export function strum(count = 7, gap = 95) {
 }
 
 /* ── the three bubbles' voices ─────────────────────────────────────────
-   Each answers one of the bards' yazh in Sangam poetry. They are readings,
-   not recordings: nobody has heard a Sangam yazh, so the shapes come from
-   what the poems say about the instrument. */
+   Each answers one of the bards' yazh in Sangam poetry, in three beats
+   and about a second. They are readings, not recordings: nobody has heard
+   a Sangam yazh, so the shapes come from what the poems say about the
+   instrument. Each sits in its own register and rhythm, so the three are
+   told apart at once:
 
-/** Peri yazh, the great yazh of the perumpāṇar, the largest the old texts
-    name, with twenty-one strings: one slow sweep up all twenty-one, from
-    D2, in Sempaalai pann. */
-export function periYazh() {
-  for (let i = 0; i < 21; i++) play(sempaalai(i - 7), GUT, 0.62 - i * 0.012, i * 62);
+     small   high   ♪ ♪ ♪      three even, quick beats
+     medium  low    ♩ . ♪ ♪    one long, two short
+     large   middle ♪ ♪ ♩      two short, one long */
+
+/** a clear, short gut string for the high register */
+const HIGH: Tone = { id: "high", soft: 0.5, at: 0.16, t60: 1.2, buzz: 0 };
+
+/** Kurinji pann, which Perumpāṇāṟṟuppaṭai (ll. 182–183) says the bees
+    mistake for their own hum: three quick rising notes of the pentatonic
+    Kurinji (S R₂ M₁ P N₂, as Madhyamavati) from D4, over a brief hum of
+    fast, slightly detuned plucks on D3. */
+export function kurinjiHum() {
+  for (let k = 0; k < 14; k++) {
+    const swell = Math.sin((Math.PI * k) / 13);
+    play(146.83, GUT, 0.04 + 0.12 * swell, k * 42, { detune: (Math.random() - 0.5) * 12, hold: 0.3 });
+  }
+  // D4 G4 A4, evenly
+  [293.66, 392.0, 440.0].forEach((f, k) => play(f, HIGH, 0.6, k * 150, { hold: k === 2 ? 0.55 : 0.25 }));
 }
 
 /** Vil yazh, the bow yazh: one fibre string on a bent bow, which the bard
     of Perumpāṇāṟṟuppaṭai (l. 181) plays "with the fingers' flick"
-    (விரல் எறி). Two hard flicks on A2, then the fourth below. */
+    (விரல் எறி). A long flick on A2, then two short ones falling to E2. */
 export function vilYazh() {
-  play(110.0, FIBRE, 0.9, 0, 45);
-  play(110.0, FIBRE, 0.55, 300, 30);
-  play(82.41, FIBRE, 0.7, 720, 40);
+  play(110.0, FIBRE, 0.9, 0, { glide: 45, hold: 0.45 });
+  play(98.0, FIBRE, 0.55, 420, { glide: 30, hold: 0.15 });
+  play(82.41, FIBRE, 0.7, 560, { glide: 40, hold: 0.5 });
 }
 
-/** Kurinji pann, which Perumpāṇāṟṟuppaṭai (ll. 182–183) says the bees
-    mistake for their own hum. A low drone of quick, uneven plucks on D2
-    and A2 swells and fades under a short phrase in the pentatonic Kurinji
-    (S R₂ M₁ P N₂, as Madhyamavati) from D3. */
-export function kurinjiHum() {
-  // the bees: about 22 plucks a second, each a few cents off, swelling and fading
-  const count = 40;
-  for (let k = 0; k < count; k++) {
-    const swell = Math.sin((Math.PI * k) / (count - 1));
-    const jitter = (Math.random() - 0.5) * 12;
-    const base = k % 2 === 0 ? 73.42 : 110.0;
-    play(base, GUT, 0.05 + 0.2 * swell, k * 45 + Math.random() * 8, 0, jitter);
-  }
-  // the pann: D E G A C — A G E D
-  const KURINJI = [146.83, 164.81, 196.0, 220.0, 261.63, 220.0, 196.0, 164.81, 146.83];
-  KURINJI.forEach((f, k) => play(f, GUT, 0.6, 260 + k * 230));
+/** Peri yazh, the great yazh of the perumpāṇar, the largest the old texts
+    name, with twenty-one strings: its strings in three rolled beats of
+    seven, two short and one long, rising through Sempaalai pann from D2. */
+export function periYazh() {
+  [0, 170, 340].forEach((at, beat) => {
+    const last = beat === 2;
+    for (let s = 0; s < 7; s++) {
+      play(sempaalai(beat * 7 + s - 7), GUT, (last ? 0.6 : 0.45) - s * 0.03, at + s * (last ? 22 : 12), { hold: last ? 0.6 : 0.2 });
+    }
+  });
 }
 
 export const YAZH_SCALE = { name: "Sempaalai pann (≈ Harikambhoji)", tonic: "D3", hz: SEMPAALAI };

@@ -9,9 +9,9 @@ import { useLocale } from "@/lib/i18n";
 /** Each bubble of the mark is a yazh: small to large, the bees' Kurinji,
     the bow yazh, the great yazh (see yazhVoice). */
 const VOICES = [
-  { key: "kurinji", play: kurinjiHum, ms: 2400 },
-  { key: "vilyazh", play: vilYazh, ms: 1400 },
-  { key: "periyazh", play: periYazh, ms: 1600 },
+  { key: "kurinji", play: kurinjiHum, ms: 900 },
+  { key: "vilyazh", play: vilYazh, ms: 1000 },
+  { key: "periyazh", play: periYazh, ms: 1000 },
 ] as const;
 
 /** Hit area beyond each bubble, in viewBox units: enough for a 44 px
