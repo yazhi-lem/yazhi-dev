@@ -313,7 +313,6 @@ export function YazhiCanvas() {
         <div className="home-intro__marks">
           <FluidMarks
             variant="intro"
-            interactive={false}
             labels={[HOME_MARK_LABEL, HOME_MARK_LABEL, HOME_MARK_LABEL]}
             markLabel={HOME_MARK_LABEL}
           />

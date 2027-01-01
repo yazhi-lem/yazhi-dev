@@ -147,14 +147,14 @@ body {
   bottom: -2rem;
   width: var(--size);
   height: var(--size);
+  border: 1px solid color-mix(in oklab, var(--ivory) 42%, transparent);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 30%,
-    color-mix(in oklab, var(--ivory) 92%, transparent),
-    color-mix(in oklab, var(--neytal) 34%, transparent) 48%,
-    transparent 72%
-  );
-  box-shadow: 0 0 6px color-mix(in oklab, var(--neytal) 40%, transparent);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 8%, transparent 24%),
+    radial-gradient(circle at 50% 50%, transparent 50%, color-mix(in oklab, var(--ivory) 14%, transparent) 82%, color-mix(in oklab, var(--ivory) 38%, transparent) 100%);
+  box-shadow:
+    inset 0 0 5px color-mix(in oklab, var(--ivory) 24%, transparent),
+    0 0 8px color-mix(in oklab, var(--neytal) 38%, transparent);
   animation: home-bubble-rise var(--rise) linear infinite, home-bubble-blink var(--blink) ease-in-out infinite;
   will-change: transform, opacity, filter;
 }
@@ -219,17 +219,28 @@ body {
   position: absolute;
   width: var(--sz);
   height: var(--sz);
-  border: 1px solid color-mix(in oklab, var(--ivory) 34%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ivory) 40%, transparent);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 32% 30%,
-    color-mix(in oklab, var(--ivory) 52%, transparent),
-    transparent 42%,
-    color-mix(in oklab, var(--neytal) 30%, transparent) 78%,
-    transparent 100%
-  );
-  box-shadow: 0 0 20px color-mix(in oklab, var(--neytal) 32%, transparent);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.9) 0 6%, transparent 18%),
+    radial-gradient(circle at 68% 74%, color-mix(in oklab, var(--neytal) 42%, transparent) 0 6%, transparent 36%),
+    radial-gradient(circle at 50% 50%, transparent 54%, color-mix(in oklab, var(--ivory) 16%, transparent) 86%, color-mix(in oklab, var(--ivory) 42%, transparent) 100%);
+  box-shadow:
+    inset 0 0 10px color-mix(in oklab, var(--ivory) 22%, transparent),
+    inset -2px -3px 8px color-mix(in oklab, var(--neytal) 35%, transparent),
+    0 0 22px color-mix(in oklab, var(--neytal) 32%, transparent);
   opacity: 0.55;
+}
+:is(.home-cosmos, .home-transition__cosmos) span::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 13%;
+  width: 28%;
+  height: 17%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95), transparent 70%);
+  transform: rotate(-28deg);
 }
 .home-cosmos span {
   animation:
@@ -274,8 +285,6 @@ body {
 .fluid-marks--intro { width: clamp(15rem, 58vmin, 30rem); }
 .fluid-marks--intro .fluid-mark {
   animation: mark-zoom-in 1.15s cubic-bezier(0.2, 0.85, 0.25, 1.08) var(--zoom-delay, 0s) both;
-  cursor: default;
-  pointer-events: none;
 }
 .fluid-marks--intro .fluid-mark--0 { --zoom-delay: 0.15s; }
 .fluid-marks--intro .fluid-mark--1 { --zoom-delay: 0.05s; }
@@ -308,10 +317,47 @@ body {
 .fluid-mark__blob {
   position: absolute;
   inset: 0;
-  background: var(--ivory);
+  border: 1px solid color-mix(in oklab, var(--ivory) 62%, transparent);
   border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95) 0 5%, rgba(255, 255, 255, 0.35) 10%, transparent 22%),
+    radial-gradient(circle at 68% 76%, color-mix(in oklab, var(--neytal) 48%, transparent) 0 7%, transparent 40%),
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--ivory) 4%, transparent) 48%, color-mix(in oklab, var(--ivory) 12%, transparent) 74%, color-mix(in oklab, var(--ivory) 36%, transparent) 92%, color-mix(in oklab, var(--ivory) 74%, transparent) 100%);
+  box-shadow:
+    inset 0 0 18px color-mix(in oklab, var(--ivory) 18%, transparent),
+    inset -8px -10px 22px color-mix(in oklab, var(--neytal) 24%, transparent),
+    inset 8px 10px 20px rgba(255, 255, 255, 0.16),
+    0 12px 34px -10px rgba(0, 0, 0, 0.55),
+    0 0 26px color-mix(in oklab, var(--ivory) 16%, transparent);
+  backdrop-filter: blur(1.5px) saturate(1.25);
   animation: fluid-morph 9s ease-in-out infinite;
   will-change: border-radius, transform;
+}
+.fluid-mark__blob::before {
+  content: "";
+  position: absolute;
+  left: 15%;
+  top: 12%;
+  width: 30%;
+  height: 17%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95), transparent 70%);
+  filter: blur(1px);
+  opacity: 0.85;
+  transform: rotate(-28deg);
+}
+.fluid-mark__blob::after {
+  content: "";
+  position: absolute;
+  right: 13%;
+  bottom: 13%;
+  width: 36%;
+  height: 21%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, color-mix(in oklab, var(--neytal) 55%, transparent), transparent 72%);
+  filter: blur(2px);
+  opacity: 0.55;
+  transform: rotate(-18deg);
 }
 .fluid-mark--1 .fluid-mark__blob { animation-duration: 10s; animation-delay: -3.4s; }
 .fluid-mark--2 .fluid-mark__blob { animation-duration: 14s; animation-delay: -6.2s; }
@@ -341,14 +387,39 @@ body {
 .fluid-mark__ring {
   position: absolute;
   inset: -7%;
-  border: 1px solid color-mix(in oklab, var(--ivory) 65%, transparent);
+  border: 1.5px solid color-mix(in oklab, var(--ivory) 72%, transparent);
   border-radius: 50%;
+  box-shadow: 0 0 14px color-mix(in oklab, var(--neytal) 45%, transparent);
   opacity: 0;
   pointer-events: none;
 }
+.fluid-mark__ring::before,
+.fluid-mark__ring::after {
+  content: "";
+  position: absolute;
+  width: 8%;
+  height: 8%;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ivory) 78%, transparent);
+  opacity: 0;
+}
+.fluid-mark__ring::before { left: 12%; top: 10%; }
+.fluid-mark__ring::after { right: 10%; bottom: 14%; }
 .fluid-mark.is-popping { pointer-events: none; }
 .fluid-mark.is-popping .fluid-mark__blob { animation: mark-pop 0.42s cubic-bezier(0.22, 0.75, 0.3, 1) forwards; }
 .fluid-mark.is-popping .fluid-mark__ring { animation: mark-ring 0.5s ease-out forwards; }
+.fluid-mark.is-popping .fluid-mark__ring::before { animation: mark-droplet-a 0.55s ease-out forwards; }
+.fluid-mark.is-popping .fluid-mark__ring::after { animation: mark-droplet-b 0.55s ease-out forwards; }
+@keyframes mark-droplet-a {
+  0% { opacity: 0; translate: 0 0; scale: 0.4; }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; translate: -90% -130%; scale: 1.2; }
+}
+@keyframes mark-droplet-b {
+  0% { opacity: 0; translate: 0 0; scale: 0.4; }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; translate: 110% 120%; scale: 1.1; }
+}
 @keyframes mark-pop {
   0% { transform: scale(1); opacity: 1; }
   35% { transform: scale(1.14) rotate(-2deg); }
@@ -812,6 +883,8 @@ body {
   .fluid-mark,
   .fluid-mark__blob,
   .fluid-mark__ring,
+  .fluid-mark__ring::before,
+  .fluid-mark__ring::after,
   .home-quote,
   .home-cursor,
   .home-scroll-cue__arrows svg { animation: none !important; }
