@@ -1,0 +1,6 @@
+Package {
+    name: "yazhi-footer"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["footer_render"] }
+    deps: [Dep { name: "noise", source: .Blood }]
+}

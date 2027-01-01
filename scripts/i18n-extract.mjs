@@ -211,8 +211,6 @@ const MIGRATED = [
   "src/components/circle/JoinCircle.tsx",
   "src/components/circle/CircleDialog.tsx",
   "src/components/mission/Mission.tsx",
-  "src/components/chat/ChatComposer.tsx",
-  "src/components/chat/YazhStrings.tsx",
   "src/components/workspace/WorkspaceRoute.tsx",
   "src/app/about/page.tsx",
   "src/app/privacy/page.tsx",

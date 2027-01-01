@@ -10,7 +10,6 @@ import "server-only";
     refresh when the access token has lapsed, and rewrite both on rotation. */
 
 import { cookies } from "next/headers";
-import { NextRequest } from "next/server";
 import {
   CircleCallError,
   getSessionAccount,
@@ -18,6 +17,9 @@ import {
   type CircleTokens,
 } from "./client";
 import type { CircleAccount } from "./types";
+import { sameOrigin } from "@/lib/http/same-origin";
+
+export { sameOrigin };
 
 const ACCESS_COOKIE = "yz_circle_at";
 const REFRESH_COOKIE = "yz_circle_rt";
@@ -79,15 +81,3 @@ export async function currentAccount(): Promise<CircleAccount | null> {
   }
 }
 
-/** Reject cross-site state-changing requests. SameSite=Lax already keeps
-    our cookies off cross-site POSTs; this also stops a cross-site form
-    from creating or signing in to an account in the victim's browser. */
-export function sameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return true; // same-origin fetches from older browsers omit it
-  try {
-    return new URL(origin).host === req.headers.get("host");
-  } catch {
-    return false;
-  }
-}

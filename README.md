@@ -124,7 +124,7 @@ Open [http://localhost:3000](http://localhost:3000). Most pages live in `src/app
 
 ### `/chat`: agents, sessions and the yazhi-api backend
 
-The chat workspace lives at `/chat`. Each agent is bound to a fixed provider and has its own persona and system prompt (see `src/lib/chat/agents.ts`). Sessions and messages are stored in the browser's localStorage.
+The chat lives at `/chat`: one screen of bubbles over the Blood ocean, talking to the first agent in the registry (Pulavar). Each agent is bound to a fixed provider and has its own persona and system prompt (see `src/lib/chat/agents.ts`). Sessions and messages are stored in the browser's localStorage.
 
 Replies are **streamed through the yazhi-api backend**, never from the browser directly. Copy `.env.example` to `.env` and set:
 
