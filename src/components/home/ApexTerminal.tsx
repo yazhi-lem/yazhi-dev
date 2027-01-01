@@ -341,11 +341,11 @@ export function ApexTerminal({
 
       {stage === 2 && (
         <section className="apex-t-body apex-t-ready">
-          <div className="apex-t-muted">Circle: not connected</div>
+          <div className="apex-t-muted">Circle: connected to demo</div>
           <div className="apex-t-reply-label">Reply</div>
           <div ref={scrollRef} className="apex-t-reply-area" role="log" aria-live="polite" aria-label="Reply">
             {visibleTurns.length === 0 && extraLines.length === 0 && !streaming ? (
-              <div className="apex-t-dim">(no reply yet)</div>
+              <pre className="apex-t-turn apex-t-turn--assistant" lang="ta">வணக்கம்</pre>
             ) : (
               <>
                 {visibleTurns.map((line) =>
