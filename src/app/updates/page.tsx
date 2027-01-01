@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Navbar } from "@/components/nav/Navbar";
 
 export const metadata: Metadata = {
   title: "யாழி — Updates | Yazhi",
@@ -10,7 +9,6 @@ export const metadata: Metadata = {
 export default function UpdatesPage() {
   return (
     <main className="min-h-dvh bg-night px-6 pb-24 pt-32 text-ivory">
-      <Navbar />
       <div className="mx-auto max-w-prose">
         <Link href="/" className="text-sm text-ivory-dim hover:text-ivory">
           ← யாழி (Home)
