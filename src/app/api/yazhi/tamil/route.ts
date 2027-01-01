@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isJsonObject, readBoundedText } from "@/lib/http/json-body";
 import { sameOrigin } from "@/lib/http/same-origin";
 import { transcribeToTamil } from "@/lib/chat/tamil";
+import { UpstreamTimeoutError } from "@/lib/chat/upstream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +33,14 @@ export async function POST(req: NextRequest) {
   if (body.text.length > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "Request body too large" }, { status: 413 });
   }
-  const text = await transcribeToTamil(body.text);
+  let text: string;
+  try {
+    text = await transcribeToTamil(body.text, req.signal);
+  } catch (err) {
+    if (err instanceof UpstreamTimeoutError) {
+      return NextResponse.json({ error: "யாழி பதில் தாமதமாகிறது — சிறிது நேரம் கழித்து முயற்சிக்கவும்." }, { status: 504 });
+    }
+    throw err;
+  }
   return NextResponse.json({ text }, { headers: { "Cache-Control": "no-store" } });
 }

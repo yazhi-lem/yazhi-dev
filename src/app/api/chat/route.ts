@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
 import { streamYazhiFromSarvam } from "@/lib/chat/sarvam";
+import { UpstreamTimeoutError } from "@/lib/chat/upstream";
 import { isJsonObject, readBoundedText } from "@/lib/http/json-body";
 import { sameOrigin } from "@/lib/http/same-origin";
 import type { ChatRequest } from "@/lib/chat/types";
@@ -55,9 +56,17 @@ export async function POST(req: NextRequest) {
   const localeCookie = req.cookies.get(LOCALE_COOKIE)?.value;
   const language = localeCookie ? readLocaleFromCookies(localeCookie) : undefined;
 
-  const stream = process.env.YAZHI_API_URL
-    ? await streamFromBackend({ agent, messages: safeMessages, language })
-    : await streamYazhiFromSarvam(safeMessages);
+  let stream: ReadableStream<Uint8Array>;
+  try {
+    stream = process.env.YAZHI_API_URL
+      ? await streamFromBackend({ agent, messages: safeMessages, language })
+      : await streamYazhiFromSarvam(safeMessages, req.signal);
+  } catch (err) {
+    if (err instanceof UpstreamTimeoutError) {
+      return NextResponse.json({ error: "யாழி பதில் தாமதமாகிறது — சிறிது நேரம் கழித்து முயற்சிக்கவும்." }, { status: 504 });
+    }
+    throw err;
+  }
 
   return new Response(stream, {
     headers: {

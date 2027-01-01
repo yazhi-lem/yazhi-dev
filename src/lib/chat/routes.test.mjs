@@ -3,7 +3,7 @@
 //   node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs \
 //     --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/chat/routes.test.mjs
 import { registerHooks } from "node:module";
-import { test, beforeEach, afterEach } from "node:test";
+import { test, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 
 // The kernel hooks stub next/server; these routes need the real NextRequest
@@ -114,4 +114,87 @@ test("agent ids that name prototype members are unknown agents", async () => {
     assert.equal(res.status, 400, id);
   }
   assert.equal(getAgent(AGENTS[0].id)?.id, AGENTS[0].id);
+});
+
+const { SARVAM_CHAT_TIMEOUT_MS, SARVAM_TRANSLATE_TIMEOUT_MS } = await import("./upstream.ts");
+
+async function ndjsonText(res) {
+  return (await res.text()).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+}
+
+test("Sarvam failures reach the visitor as generic text, with the detail only in the log", async () => {
+  const logged = [];
+  const realError = console.error;
+  console.error = (...args) => logged.push(args.map(String).join(" "));
+  try {
+    // upstream error body is not passed on
+    globalThis.fetch = async () =>
+      new Response("secret upstream detail: invalid subscription", { status: 401, statusText: "Unauthorized" });
+    for (const [path, handler] of routes.filter(([p]) => p !== "/api/yazhi/tamil")) {
+      const res = await handler(post(path, validBody(path)));
+      assert.equal(res.status, 200, path);
+      const chunks = await ndjsonText(res);
+      const text = JSON.stringify(chunks);
+      assert.match(text, /"error"/, path);
+      assert.doesNotMatch(text, /secret upstream detail|SARVAM_API_KEY/, path);
+      assert.match(chunks[0].error, /\(ref [0-9a-f]{8}\)/, path);
+    }
+    assert.ok(logged.some((line) => line.includes("secret upstream detail")), "detail is logged");
+
+    // missing key: the env var name is not shown
+    delete process.env.SARVAM_API_KEY;
+    const res = await yazhiChatPost(post("/api/yazhi/chat", validBody("/api/yazhi/chat")));
+    const chunks = await ndjsonText(res);
+    assert.doesNotMatch(chunks[0].error, /SARVAM_API_KEY/);
+    assert.ok(logged.some((line) => line.includes("SARVAM_API_KEY is not set")));
+  } finally {
+    console.error = realError;
+  }
+});
+
+test("a last SSE event without a trailing newline is still delivered", async () => {
+  const sse =
+    'data: {"choices":[{"delta":{"content":"வணக்கம்"}}]}\n\n' +
+    'data: {"choices":[{"delta":{"content":" உலகம்"}}]}';
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    if (String(url).endsWith("/translate")) return new Response("{}", { status: 500 });
+    return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+  };
+  const res = await yazhiChatPost(
+    post("/api/yazhi/chat", JSON.stringify({ messages: [{ role: "user", content: "வணக்கம்" }] })),
+  );
+  const chunks = await ndjsonText(res);
+  assert.equal(chunks.map((c) => c.text ?? "").join(""), "வணக்கம் உலகம்");
+  assert.deepEqual(chunks.at(-1), { done: true });
+});
+
+test("Sarvam calls carry an abort signal, and a stalled chat upstream answers 504", async () => {
+  const seen = [];
+  globalThis.fetch = (url, init) => {
+    seen.push({ url: String(url), signal: init.signal });
+    return new Promise((_, reject) => {
+      init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true });
+    });
+  };
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const tamilPending = tamilPost(post("/api/yazhi/tamil", JSON.stringify({ text: "hello" })));
+    await new Promise((resolve) => setImmediate(resolve));
+    mock.timers.tick(SARVAM_TRANSLATE_TIMEOUT_MS);
+    assert.equal((await tamilPending).status, 504);
+
+    const chatPending = yazhiChatPost(
+      post("/api/yazhi/chat", JSON.stringify({ messages: [{ role: "user", content: "hello" }] })),
+    );
+    for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    mock.timers.tick(SARVAM_TRANSLATE_TIMEOUT_MS);
+    for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    mock.timers.tick(SARVAM_CHAT_TIMEOUT_MS);
+    assert.equal((await chatPending).status, 504);
+  } finally {
+    mock.timers.reset();
+  }
+  assert.ok(seen.length >= 2);
+  for (const call of seen) assert.ok(call.signal instanceof AbortSignal, `${call.url} has a signal`);
 });

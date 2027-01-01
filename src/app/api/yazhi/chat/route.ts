@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isJsonObject, readBoundedText } from "@/lib/http/json-body";
 import { sameOrigin } from "@/lib/http/same-origin";
 import { streamYazhiFromSarvam } from "@/lib/chat/sarvam";
+import { UpstreamTimeoutError } from "@/lib/chat/upstream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +36,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "messages must be an array" }, { status: 400 });
   }
 
-  const stream = await streamYazhiFromSarvam(body.messages);
+  let stream: ReadableStream<Uint8Array>;
+  try {
+    stream = await streamYazhiFromSarvam(body.messages, req.signal);
+  } catch (err) {
+    if (err instanceof UpstreamTimeoutError) {
+      return NextResponse.json({ error: "யாழி பதில் தாமதமாகிறது — சிறிது நேரம் கழித்து முயற்சிக்கவும்." }, { status: 504 });
+    }
+    throw err;
+  }
   return new Response(stream, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
