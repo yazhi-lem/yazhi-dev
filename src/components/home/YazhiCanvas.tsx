@@ -140,15 +140,6 @@ export function YazhiCanvas() {
           ? currentChars.length
           : 0;
   const busy = current !== null || streaming || !talkSeen || queueIndex < HOME_TALK_LINES.length;
-  let lastMarkId: number | null = null;
-  if (!current) {
-    for (let i = history.length - 1; i >= 0; i--) {
-      if (history[i].role === "mark") {
-        lastMarkId = history[i].id;
-        break;
-      }
-    }
-  }
 
   // scroll depth: 0 at Intro, 1 at Talk — darkens the ocean and wakes the bubbles
   useEffect(() => {
@@ -563,36 +554,62 @@ export function YazhiCanvas() {
               >
                 {history.map((line) =>
                   line.role === "mark" ? (
-                    <div key={line.id} className="home-line-row">
-                      {line.id === lastMarkId && (
-                        <YazhiMark size={22} className="home-line__avatar" />
-                      )}
-                      <p className="home-line home-line--mark" lang="ta">
+                    <div key={line.id} className="home-msg home-msg--mark">
+                      <span className="home-msg__name">
+                        <YazhiMark size={16} />
+                        <span lang="ta">யாழி (Yazhi)</span>
+                      </span>
+                      <div className="home-line-row">
+                        <p className="home-line home-line--mark" lang="ta">
+                          {line.text}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div key={line.id} className="home-msg home-msg--you">
+                      <span className="home-msg__name" lang="ta">
+                        பயனர்
+                        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+                          <circle cx="10" cy="6.5" r="3.2" fill="currentColor" />
+                          <path d="M3.8 17c.5-3.4 3-5 6.2-5s5.7 1.6 6.2 5" fill="currentColor" />
+                        </svg>
+                      </span>
+                      <p className="home-line home-line--you" lang="ta">
                         {line.text}
                       </p>
                     </div>
-                  ) : (
-                    <p key={line.id} className="home-line home-line--you" lang="ta">
-                      {line.text}
-                    </p>
                   ),
                 )}
                 {current && (
-                  <div className="home-line-row">
-                    <YazhiMark size={22} className="home-line__avatar" />
-                    <p className="home-line home-line--mark" lang="ta">
-                      {currentChars.slice(0, shown).join("")}
-                      <span className="home-cursor" aria-hidden="true" />
-                    </p>
+                  <div className="home-msg home-msg--mark">
+                    <span className="home-msg__name">
+                      <YazhiMark size={16} />
+                      <span lang="ta">
+                        யாழி (Yazhi) <em>[டைப் செய்கிறது... / Typing...]</em>
+                      </span>
+                    </span>
+                    <div className="home-line-row">
+                      <p className="home-line home-line--mark" lang="ta">
+                        {currentChars.slice(0, shown).join("")}
+                        <span className="home-cursor" aria-hidden="true" />
+                      </p>
+                    </div>
                   </div>
                 )}
                 {streaming && (
-                  <div className="home-line-row">
-                    <YazhiMark size={22} className="home-line__avatar" />
-                    <p className="home-line home-line--mark" lang="ta">
-                      {streamText}
-                      <span className="home-cursor" aria-hidden="true" />
-                    </p>
+                  <div className="home-msg home-msg--mark">
+                    <span className="home-msg__name">
+                      <YazhiMark size={16} />
+                      <span lang="ta">
+                        யாழி (Yazhi) <em>[டைப் செய்கிறது... / Typing...]</em>
+                      </span>
+                    </span>
+                    <div className="home-line-row">
+                      <p className="home-line home-line--mark" lang="ta">
+                        {streamText}
+                        <span className="home-cursor" aria-hidden="true" />
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>
@@ -600,31 +617,46 @@ export function YazhiCanvas() {
                 <label className="sr-only" htmlFor="home-composer-input" lang="ta">
                   {HOME_COMPOSER_LABEL}
                 </label>
-                <input
-                  id="home-composer-input"
-                  lang="ta"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={onInputKeyDown}
-                  onCompositionStart={() => {
-                    composingRef.current = true;
-                  }}
-                  onCompositionEnd={() => {
-                    composingRef.current = false;
-                  }}
-                  placeholder={HOME_COMPOSER_PLACEHOLDER}
-                  autoComplete="off"
-                  enterKeyHint="send"
-                  aria-busy={busy}
-                />
-                <button
-                  type="submit"
-                  className="home-composer__send"
-                  disabled={busy || !draft.trim()}
-                  aria-label={HOME_SEND}
-                >
-                  அனுப்பு / Send
-                </button>
+                <div className="home-composer__field">
+                  <input
+                    id="home-composer-input"
+                    lang="ta"
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={onInputKeyDown}
+                    onCompositionStart={() => {
+                      composingRef.current = true;
+                    }}
+                    onCompositionEnd={() => {
+                      composingRef.current = false;
+                    }}
+                    placeholder="உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்... (Type your question in Tamil...)"
+                    autoComplete="off"
+                    enterKeyHint="send"
+                    aria-busy={busy}
+                  />
+                </div>
+                <div className="home-composer__bar">
+                  <span className="home-composer__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+                    </svg>
+                  </span>
+                  <span className="home-composer__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 11.5l-8.2 8.2a4.2 4.2 0 0 1-6-6l8.6-8.6a2.8 2.8 0 0 1 4 4l-8.6 8.6a1.4 1.4 0 0 1-2-2l7.9-7.9" />
+                    </svg>
+                  </span>
+                  <button
+                    type="submit"
+                    className="home-composer__send"
+                    disabled={busy || !draft.trim()}
+                    aria-label={HOME_SEND}
+                  >
+                    அனுப்பு / Send
+                  </button>
+                </div>
               </form>
             </div>
           ) : (
