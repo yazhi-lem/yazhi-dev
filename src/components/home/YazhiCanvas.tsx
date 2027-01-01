@@ -29,6 +29,7 @@ import {
   type TalkLine,
 } from "@/lib/home-intro";
 import { useLocale } from "@/lib/i18n";
+import { blobTo16kPcm, transcribeWithTinyASR } from "@/lib/stt/tinyasr";
 
 type ChatLine = { id: number; role: "mark" | "you"; text: string };
 type CurrentLine = TalkLine & { id: number; kind: "script" | "reply" };
@@ -139,49 +140,6 @@ export function YazhiCanvas() {
     setDraft((prev) => (prev.trim() ? `${prev.trim()} ${clean}` : clean));
   };
 
-  const startBrowserSpeech = () => {
-    const w = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        maxAlternatives: number;
-        onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: ((event: { error: string }) => void) | null;
-        onend: (() => void) | null;
-        start: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        maxAlternatives: number;
-        onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: ((event: { error: string }) => void) | null;
-        onend: (() => void) | null;
-        start: () => void;
-      };
-    };
-    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Ctor) {
-      setSttNote("STT unavailable — set HF_TOKEN for TinyASR");
-      setSttBusy(false);
-      return;
-    }
-    const rec = new Ctor();
-    rec.lang = "ta-IN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript ?? "";
-      appendSpeech(transcript);
-      setSttNote(transcript.trim() ? "" : "Heard nothing");
-    };
-    rec.onerror = (event) => setSttNote(`Browser STT: ${event.error}`);
-    rec.onend = () => setSttBusy(false);
-    setSttBusy(true);
-    setSttNote("Listening (browser STT fallback)…");
-    rec.start();
-  };
-
   const toggleMic = async () => {
     if (sttBusy) return;
     if (recording) {
@@ -189,7 +147,7 @@ export function YazhiCanvas() {
       return;
     }
     if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      startBrowserSpeech();
+      setSttNote("STT needs microphone recording support");
       return;
     }
     try {
@@ -209,26 +167,20 @@ export function YazhiCanvas() {
         setRecording(false);
         if (!blob.size) return;
         setSttBusy(true);
-        setSttNote("TinyASR · transcribing…");
         try {
-          const form = new FormData();
-          form.append("audio", blob, "speech.webm");
-          const res = await fetch("/api/yazhi/stt", { method: "POST", body: form });
-          const data = (await res.json()) as { text?: string; error?: string };
-          if (!res.ok) throw new Error(data.error || `STT failed (${res.status})`);
-          const text = data.text?.trim();
-          if (text) {
-            setDraft((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+          const pcm = await blobTo16kPcm(blob);
+          const text = await transcribeWithTinyASR(pcm, setSttNote);
+          if (text.trim()) {
+            appendSpeech(text);
             setSttNote("");
           } else {
             setSttNote("TinyASR heard nothing");
           }
         } catch (err) {
-          setSttNote(`${(err as Error).message} — trying browser STT`);
-          startBrowserSpeech();
-          return;
+          setSttNote(`TinyASR: ${(err as Error).message}`);
+        } finally {
+          setSttBusy(false);
         }
-        setSttBusy(false);
       };
       recorder.start();
       setRecording(true);
