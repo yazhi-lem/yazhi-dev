@@ -2987,3 +2987,85 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
 @media (prefers-reduced-motion: reduce) {
   .site-footer__wordmark-canvas { opacity: 0.95; }
 }
+
+/* Home section 3 — Open Sangam + minimal neat Avai */
+.home-sangam__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .home-sangam__grid { grid-template-columns: 1fr; gap: 1.75rem; }
+}
+.home-sangam__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid color-mix(in oklab, var(--ivory) 10%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--ivory) 10%, transparent);
+}
+.home-sangam__stats > div { display: flex; min-width: 6.5rem; flex-direction: column; gap: 0.1rem; }
+.home-sangam__stats strong {
+  color: var(--ivory);
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.home-sangam__stats span { color: var(--ivory-dim); font-size: 0.72rem; line-height: 1.4; }
+.home-sangam__avai {
+  padding: 1.25rem 1.15rem;
+  border: 1px solid color-mix(in oklab, var(--ivory) 12%, transparent);
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(100% 80% at 100% 0%, rgba(211, 179, 106, 0.1), transparent 65%),
+    color-mix(in oklab, var(--ocean-deep) 52%, transparent);
+  backdrop-filter: blur(14px);
+}
+.home-sangam__avai-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--ivory) 10%, transparent);
+}
+.home-sangam__avai-head span { color: var(--gold); font-family: var(--font-serif); font-size: 1.05rem; font-weight: 600; }
+.home-sangam__avai-head em { color: var(--ivory-dim); font-family: var(--font-mono); font-size: 0.62rem; font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; }
+.home-avai-list { display: flex; flex-direction: column; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.home-avai-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.48rem 0.35rem;
+  border-radius: 0.6rem;
+  transition: background-color 0.2s ease;
+}
+.home-avai-item:hover { background: color-mix(in oklab, var(--ivory) 6%, transparent); }
+.home-avai-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--gold) 45%, transparent);
+}
+.home-avai-item--teal .home-avai-dot { background: #58d6c5; box-shadow: 0 0 10px rgba(88, 214, 197, 0.45); }
+.home-avai-item--rose .home-avai-dot { background: #f09bb1; box-shadow: 0 0 10px rgba(240, 155, 177, 0.45); }
+.home-avai-item--blue .home-avai-dot { background: #6fa8ff; box-shadow: 0 0 10px rgba(111, 168, 255, 0.45); }
+.home-avai-item--violet .home-avai-dot { background: #b8a1ff; box-shadow: 0 0 10px rgba(184, 161, 255, 0.45); }
+.home-avai-item > div { display: flex; min-width: 0; flex-direction: column; line-height: 1.35; }
+.home-avai-item strong { color: var(--ivory); font-family: var(--font-serif); font-size: 0.88rem; font-weight: 600; }
+.home-avai-item span { color: var(--ivory-dim); font-size: 0.68rem; }
+.home-sangam__avai-foot {
+  margin: 0.8rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid color-mix(in oklab, var(--ivory) 10%, transparent);
+  color: var(--ivory-dim);
+  font-size: 0.72rem;
+  opacity: 0.85;
+}

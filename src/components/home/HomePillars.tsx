@@ -1,55 +1,85 @@
-import Link from "next/link";
-
-const PILLARS = [
-  {
-    href: "/about",
-    ta: "தமிழ் முதல்",
-    en: "Tamil first",
-    body: "வினாக்கள் எந்த மொழியிலும் வரலாம் — யாழி அவற்றைத் தமிழாக்கி, செம்மையான தமிழிலேயே பதிலளிக்கும்.",
-  },
-  {
-    href: "/products",
-    ta: "இறையாண்மை",
-    en: "Sovereign by design",
-    body: "உங்கள் சொற்கள் உங்களுக்கே. இயக்கத்தில் உள்ள குரல் அங்கீகாரம் மற்றும் இறையாண்மை மாதிரிகள்.",
-  },
-  {
-    href: "/community",
-    ta: "பண்பாடு × தொழில்நுட்பம்",
-    en: "Culture × technology",
-    body: "சங்க இலக்கியம், இலக்கணம், பாரம்பரியக் கலை — நவீன மென்பொருளில் உயிர்பெறும் தமிழ்.",
-  },
+const AVAI = [
+  { ta: "ஔவையார்", en: "Avvaiyar", role: "Q&A grounded in verses", tone: "gold" },
+  { ta: "தொல்காப்பியர்", en: "Tholkappiyar", role: "Grammar & scenario extraction", tone: "teal" },
+  { ta: "கபிலர்", en: "Kapilar", role: "Poem recreation", tone: "rose" },
+  { ta: "பரணர்", en: "Paranar", role: "Imagery & visual prompts", tone: "blue" },
+  { ta: "நக்கீரர்", en: "Nakkirar", role: "Convener & routing", tone: "violet" },
 ];
 
 export function HomePillars() {
   return (
-    <section className="home-pillars" aria-labelledby="pillars-title">
+    <section className="home-pillars home-sangam" aria-labelledby="pillars-title">
       <div className="home-pillars__inner">
-        <p className="home-pillars__eyebrow">யாழி · எவ்வாறு இயங்குகிறது</p>
-        <h2 id="pillars-title" lang="ta">
-          தமிழுக்காக, தமிழிலேயே, <span>இறையாண்மையுடன்.</span>
-        </h2>
-        <p className="home-pillars__lead" lang="ta">
-          ஒரு மொழி வெறும் உள்ளடக்கம் அல்ல — அது ஒரு நாகரிகம். யாழி தமிழைத் தொழில்நுட்பத்தின் முதல் வழியாக நிலைநிறுத்துகிறது.
-        </p>
-        <div className="home-pillars__grid">
-          {PILLARS.map((p, i) => (
-            <Link key={p.href} href={p.href} className="home-pillar">
-              <span className="home-pillar__num">0{i + 1}</span>
-              <h3 lang="ta">{p.ta}</h3>
-              <span className="home-pillar__en">{p.en}</span>
-              <p lang="ta">{p.body}</p>
-              <span className="home-pillar__arrow" aria-hidden="true">→</span>
-            </Link>
-          ))}
-        </div>
-        <div className="home-pillars__actions">
-          <Link href="/products" className="home-pillars__btn home-pillars__btn--primary">
-            தயாரிப்புகளைக் காண்க
-          </Link>
-          <Link href="/community" className="home-pillars__btn">
-            சமூகத்தில் இணைக
-          </Link>
+        <div className="home-sangam__grid">
+          <div className="home-sangam__copy">
+            <p className="home-pillars__eyebrow">திறந்த சங்கம் · Open Sangam</p>
+            <h2 id="pillars-title">
+              சங்க இலக்கியம்,
+              <br />
+              <span>திறந்த முறையில்.</span>
+            </h2>
+            <p className="home-pillars__lead" lang="ta">
+              பதினெண் சங்க நூல்கள், 2,552 பாடல்கள் — வரி வரியாகச் சொல் விளக்கத்துடன்,
+              3D திணை நிலங்களுடன், நவீன உலாவியில் திறந்த மூலமாக.
+            </p>
+
+            <div className="home-sangam__stats" aria-label="Open Sangam figures">
+              <div>
+                <strong>18</strong>
+                <span lang="ta">நூல்கள் · Works</span>
+              </div>
+              <div>
+                <strong>2,552</strong>
+                <span lang="ta">பாடல்கள் · Verses</span>
+              </div>
+              <div>
+                <strong>5</strong>
+                <span lang="ta">அவை முகவர்கள் · Avai agents</span>
+              </div>
+            </div>
+
+            <div className="home-pillars__actions">
+              <a
+                href="https://sangam.yazhi.dev"
+                target="_blank"
+                rel="noreferrer"
+                className="home-pillars__btn home-pillars__btn--primary"
+              >
+                <span lang="ta">சங்கத்தைத் திற</span> · Explore →
+              </a>
+              <a
+                href="https://github.com/yazhi-lem/open-sangam"
+                target="_blank"
+                rel="noreferrer"
+                className="home-pillars__btn"
+              >
+                GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <aside className="home-sangam__avai" aria-label="Sangam Avai">
+            <div className="home-sangam__avai-head">
+              <span lang="ta">சங்க அவை</span>
+              <em>Sangam Avai</em>
+            </div>
+            <ul className="home-avai-list">
+              {AVAI.map((p) => (
+                <li key={p.en} className={`home-avai-item home-avai-item--${p.tone}`}>
+                  <span className="home-avai-dot" aria-hidden="true" />
+                  <div>
+                    <strong lang="ta">{p.ta}</strong>
+                    <span>
+                      {p.en} · {p.role}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="home-sangam__avai-foot" lang="ta">
+              ஐந்து முகவர்கள் — ஒரு சங்க உரையாடல்.
+            </p>
+          </aside>
         </div>
       </div>
     </section>
