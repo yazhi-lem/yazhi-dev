@@ -65,10 +65,15 @@ export function YazhiChat() {
   const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  const agent = getAgent(activeSession?.agentId ?? "") ?? AGENTS[0];
-  const name = locale === "ta" ? agent.taName : agent.name;
+  const baseAgent = getAgent(activeSession?.agentId ?? "") ?? AGENTS[0];
+  const name = locale === "ta" ? "யாழி" : "Yazhi";
+  const welcome =
+    locale === "ta"
+      ? "வணக்கம்! நான் யாழி — தமிழுக்கான இறையாண்மைச் செயற்கை நுண்ணறிவு. எதைப் பற்றிப் பேசலாம்?"
+      : "Hello! I'm Yazhi — sovereign AI for the Tamil language. What would you like to talk about?";
+  const agent = { ...baseAgent, name: "Yazhi", taName: "யாழி", greeting: welcome };
   const messages: ChatTurn[] = activeSession?.messages ?? [
-    { id: "greeting", role: "assistant", content: agent.greeting, createdAt: 0 },
+    { id: "greeting", role: "assistant", content: welcome, createdAt: 0 },
   ];
   const hasUserMessage = messages.some((m) => m.role === "user");
 
@@ -355,6 +360,8 @@ export function YazhiChat() {
               const isUser = m.role === "user";
               const isInitialGreeting = !isUser && m.id === "greeting";
               if (isInitialGreeting && !hasUserMessage) return null;
+              const displayContent =
+                !isUser && /புலவர்|Pulavar/.test(m.content) && m.content.length < 260 ? welcome : m.content;
               return (
                 <article key={m.id} className={`yz-chat__msg${isUser ? " is-user" : " is-agent"}`}>
                   <span className="yz-chat__msg-avatar" aria-hidden="true">
@@ -369,9 +376,9 @@ export function YazhiChat() {
                   </span>
                   <div className="yz-chat__msg-body">
                     <div className="yz-chat__msg-meta">
-                      <strong>{isUser ? (locale === "ta" ? "பயனர்" : t("chat.you")) : name}</strong>
+                      <strong>{isUser ? "User" : name}</strong>
                       <time>{formatTime(m.createdAt)}</time>
-                      {!isUser && m.content && !streaming && (
+                      {!isUser && displayContent && !streaming && (
                         <button
                           type="button"
                           className="yz-chat__copy"
@@ -385,8 +392,8 @@ export function YazhiChat() {
                     <div className={`yz-chat__bubble${isUser ? " yz-chat__bubble--user" : ""}`}>
                       {isUser ? (
                         <p>{m.content}</p>
-                      ) : m.content ? (
-                        <Markdown>{m.content}</Markdown>
+                      ) : displayContent ? (
+                        <Markdown>{displayContent}</Markdown>
                       ) : (
                         <span className="yz-chat__typing" aria-label={t("chat.agentIsThinking", { agent: name })}>
                           <i /><i /><i />

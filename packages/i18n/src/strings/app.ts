@@ -102,8 +102,8 @@ export const APP_STRINGS = {
 
   // ── Page metadata (server, read via ui()) ────────────────────────────
   "chat.metadataTitle": [
-    "யாழி அரட்டை — யாழியின் முகவர்கள், அவர்களின் நிலங்களில்",
-    "யாழி Chat — Yazhi's agents, in their landscapes",
+    "யாழி — அரட்டை (Yazhi — Chat)",
+    "யாழி — அரட்டை (Yazhi — Chat)",
     "याझी चैट — याझी के एजेंट, उनके भूदृश्यों में",
   ],
   "chat.metadataDescription": [
