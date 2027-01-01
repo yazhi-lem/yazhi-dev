@@ -137,43 +137,6 @@ export function YazhiCanvas() {
   const [langOpen, setLangOpen] = useState(false);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const scrollAnim = useRef<number | null>(null);
-  const cancelScrollAnim = useCallback(() => {
-    if (scrollAnim.current) {
-      cancelAnimationFrame(scrollAnim.current);
-      scrollAnim.current = null;
-    }
-    document.documentElement.style.scrollBehavior = "";
-  }, []);
-  const smoothScrollTo = useCallback(
-    (target: number, duration = 1250) => {
-      cancelScrollAnim();
-      if (reduced) {
-        window.scrollTo(0, target);
-        return;
-      }
-      const start = window.scrollY;
-      const delta = target - start;
-      if (Math.abs(delta) < 2) return;
-      const root = document.documentElement;
-      root.style.scrollBehavior = "auto";
-      const t0 = performance.now();
-      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-      const step = (now: number) => {
-        const p = Math.min(1, (now - t0) / duration);
-        window.scrollTo(0, start + delta * ease(p));
-        if (p < 1) {
-          scrollAnim.current = requestAnimationFrame(step);
-        } else {
-          scrollAnim.current = null;
-          root.style.scrollBehavior = "";
-        }
-      };
-      scrollAnim.current = requestAnimationFrame(step);
-    },
-    [cancelScrollAnim, reduced],
-  );
-
   const stopAudio = () => {
     micStreamRef.current?.getTracks().forEach((track) => track.stop());
     micStreamRef.current = null;
@@ -186,12 +149,11 @@ export function YazhiCanvas() {
       for (const timer of miniTimers.current) clearTimeout(timer);
       if (flashTimer.current) clearTimeout(flashTimer.current);
       abortRef.current?.abort();
-      cancelScrollAnim();
       stopAudio();
       void liveRef.current?.stop().catch(() => {});
       liveRef.current = null;
     },
-    [cancelScrollAnim],
+    [],
   );
 
   // warm the on-device model once the chat stage is visible so mic is instant
@@ -575,49 +537,6 @@ export function YazhiCanvas() {
     return () => io.disconnect();
   }, []);
 
-  // one wheel gesture moves to the next section, never scrolling through both
-  useEffect(() => {
-    const root = experienceRef.current;
-    if (!root) return;
-    let locked = false;
-    let unlock: ReturnType<typeof setTimeout> | null = null;
-    const scheduleUnlock = (ms: number) => {
-      if (unlock) clearTimeout(unlock);
-      unlock = setTimeout(() => {
-        locked = false;
-      }, ms);
-    };
-    const onWheel = (e: WheelEvent) => {
-      const target = e.target as Element | null;
-      const dialogue = target?.closest(".home-dialogue") as HTMLElement | null;
-      if (dialogue) {
-        const canDown = dialogue.scrollTop + dialogue.clientHeight < dialogue.scrollHeight - 1;
-        const canUp = dialogue.scrollTop > 0;
-        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
-      }
-      const dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
-      if (dir === 0) return;
-      e.preventDefault();
-      if (locked) {
-        scheduleUnlock(260);
-        return;
-      }
-      locked = true;
-      scheduleUnlock(1450);
-      const talk = talkRef.current;
-      if (!talk) return;
-      const vh = window.innerHeight || 1;
-      const atTalk = window.scrollY >= talk.offsetTop - vh * 0.35;
-      if (dir > 0 && !atTalk) smoothScrollTo(talk.offsetTop, 1250);
-      else if (dir < 0) smoothScrollTo(0, 1250);
-    };
-    root.addEventListener("wheel", onWheel, { passive: false });
-    return () => {
-      root.removeEventListener("wheel", onWheel);
-      if (unlock) clearTimeout(unlock);
-    };
-  }, [reduced, smoothScrollTo]);
-
   // start the next scripted turn when the stage is free
   useEffect(() => {
     if (!talkSeen || current || queueIndex >= HOME_TALK_LINES.length) return;
@@ -667,7 +586,7 @@ export function YazhiCanvas() {
 
   const scrollToTalk = (e: ReactMouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    if (talkRef.current) smoothScrollTo(talkRef.current.offsetTop, 1250);
+    talkRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
   const toTamilPrompt = async (raw: string): Promise<string> => {

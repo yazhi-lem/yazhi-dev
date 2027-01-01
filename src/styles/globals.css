@@ -179,8 +179,6 @@ body {
 .home-talk {
   position: relative;
   z-index: 2;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
