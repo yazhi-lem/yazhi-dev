@@ -16,6 +16,8 @@ import { LOCALES, LOCALE_META, graphemes, isLocale } from "@yazhi/i18n";
 import { YazhiMark } from "@/components/ui/YazhiMark";
 import { FluidMarks } from "@/components/home/FluidMarks";
 import { ApexTerminal } from "@/components/home/ApexTerminal";
+import { HomePillars } from "@/components/home/HomePillars";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { switcherText } from "@/components/ui/locale-switcher-strings";
 import { parseColor } from "@/components/home/fireworks";
 import { runOcean } from "@/components/home/ocean";
@@ -94,6 +96,8 @@ export function YazhiCanvas() {
   const experienceRef = useRef<HTMLElement>(null);
   const sea = useRef<HTMLCanvasElement>(null);
   const talkRef = useRef<HTMLElement>(null);
+  const pillarsRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
   const dialogueRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
   const composingRef = useRef(false);
@@ -484,7 +488,7 @@ export function YazhiCanvas() {
     const update = () => {
       raf = 0;
       const vh = window.innerHeight || 1;
-      const progress = Math.min(1, Math.max(0, window.scrollY / vh));
+      const progress = Math.min(1, Math.max(0, window.scrollY / (vh * 2)));
       root.style.setProperty("--home-depth", progress.toFixed(3));
     };
     const onScroll = () => {
@@ -567,12 +571,20 @@ export function YazhiCanvas() {
       }
       locked = true;
       scheduleUnlock(1500);
-      const talk = talkRef.current;
-      if (!talk) return;
-      const vh = window.innerHeight || 1;
-      const atTalk = window.scrollY >= talk.offsetTop - vh * 0.35;
-      const target = dir > 0 ? (atTalk ? null : talk.offsetTop) : 0;
-      if (target === null) return;
+      const targets = [
+        0,
+        talkRef.current?.offsetTop ?? 0,
+        pillarsRef.current?.offsetTop ?? 0,
+        footerRef.current?.offsetTop ?? 0,
+      ].filter((v, i, a) => i === 0 || v > a[i - 1]);
+      const y = window.scrollY;
+      let current = 0;
+      for (let i = 0; i < targets.length; i++) {
+        if (Math.abs(y - targets[i]) < Math.abs(y - targets[current])) current = i;
+      }
+      const next = Math.max(0, Math.min(targets.length - 1, current + dir));
+      if (next === current) return;
+      const target = targets[next];
       const lenis = (window as unknown as { __yazhiLenis?: { scrollTo: (to: number, opts: Record<string, unknown>) => void } }).__yazhiLenis;
       if (lenis) {
         lenis.scrollTo(target, { duration: 1.25, easing: ease, lock: true, force: true });
@@ -767,11 +779,17 @@ export function YazhiCanvas() {
           );
         })}
       </div>
-      <header className={`home-nav${talkSeen ? " is-visible" : ""}`}>
+      <header className="home-nav is-visible">
         <Link href="/" className="home-nav__brand" aria-label={HOME_MARK_LABEL}>
           <YazhiMark size={28} />
           <span lang="ta">யாழி</span>
         </Link>
+        <nav className="home-nav__links" aria-label="Primary">
+          <Link href="/about" className="home-nav__link">About</Link>
+          <Link href="/products" className="home-nav__link">Products</Link>
+          <Link href="/community" className="home-nav__link">Community</Link>
+          <Link href="/contact" className="home-nav__link">Contact</Link>
+        </nav>
       </header>
       <div className={`home-lang${talkSeen ? " is-visible" : ""}`}>
         <label className="sr-only" htmlFor="home-lang-select" lang={locale}>
@@ -1251,6 +1269,13 @@ export function YazhiCanvas() {
           </div>
         )}
       </section>
+
+      <div ref={(el) => { pillarsRef.current = el; }}>
+        <HomePillars />
+      </div>
+      <div ref={footerRef}>
+        <SiteFooter />
+      </div>
 
       {confirmNew && (
         <div className="home-xp-backdrop" role="presentation" onClick={() => setConfirmNew(false)}>
