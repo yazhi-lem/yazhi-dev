@@ -108,14 +108,86 @@ export function YazhiCanvas() {
   const [poppedMini, setPoppedMini] = useState<Record<string, boolean>>({});
   const miniTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [sttBusy, setSttBusy] = useState(false);
+  const [sttNote, setSttNote] = useState("");
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const stopTracks = () => {
+    micStreamRef.current?.getTracks().forEach((track) => track.stop());
+    micStreamRef.current = null;
+  };
 
   useEffect(
     () => () => {
       for (const timer of miniTimers.current) clearTimeout(timer);
       abortRef.current?.abort();
+      try {
+        recorderRef.current?.stop();
+      } catch {
+        // already stopped
+      }
+      stopTracks();
     },
     [],
   );
+
+  const toggleMic = async () => {
+    if (sttBusy) return;
+    if (recording) {
+      recorderRef.current?.stop();
+      return;
+    }
+    if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setSttNote("STT unavailable in this browser");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStreamRef.current = stream;
+      chunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = async () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        chunksRef.current = [];
+        recorderRef.current = null;
+        stopTracks();
+        setRecording(false);
+        if (!blob.size) return;
+        setSttBusy(true);
+        setSttNote("TinyASR · transcribing…");
+        try {
+          const form = new FormData();
+          form.append("audio", blob, "speech.webm");
+          const res = await fetch("/api/yazhi/stt", { method: "POST", body: form });
+          const data = (await res.json()) as { text?: string; error?: string };
+          if (!res.ok) throw new Error(data.error || `STT failed (${res.status})`);
+          const text = data.text?.trim();
+          if (text) {
+            setDraft((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+            setSttNote("");
+          } else {
+            setSttNote("TinyASR heard nothing");
+          }
+        } catch (err) {
+          setSttNote((err as Error).message);
+        } finally {
+          setSttBusy(false);
+        }
+      };
+      recorder.start();
+      setRecording(true);
+      setSttNote("Listening… tap mic to stop");
+    } catch {
+      stopTracks();
+      setSttNote("Microphone permission needed");
+    }
+  };
 
   const popMini = (key: string) => {
     setPoppedMini((prev) => ({ ...prev, [key]: true }));
@@ -530,21 +602,13 @@ export function YazhiCanvas() {
               </button>
             </div>
           </div>
+          <div className="home-os-subbar">
+            <YazhiMark size={14} />
+            <span lang="ta">யாழி • இணைப்பில் • தமிழ்</span>
+          </div>
 
           {mode === "gui" ? (
             <div className="home-chat-panel">
-              <header className="home-chat-header">
-                <span className="home-chat-header__avatar" aria-hidden="true">
-                  <YazhiMark size={24} />
-                </span>
-                <span className="home-chat-header__meta">
-                  <span className="home-chat-header__name" lang="ta">யாழி</span>
-                  <span className="home-chat-header__status" lang="ta">
-                    <span className="home-chat-header__dot" aria-hidden="true" />
-                    இணைப்பில் · தமிழ்
-                  </span>
-                </span>
-              </header>
               <div
                 ref={dialogueRef}
                 className="home-dialogue"
@@ -635,28 +699,33 @@ export function YazhiCanvas() {
                     enterKeyHint="send"
                     aria-busy={busy}
                   />
-                </div>
-                <div className="home-composer__bar">
-                  <span className="home-composer__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                  <button
+                    type="button"
+                    className={`home-composer__icon${recording ? " is-recording" : ""}${sttBusy ? " is-busy" : ""}`}
+                    onClick={() => void toggleMic()}
+                    disabled={sttBusy}
+                    aria-label={recording ? "குரல் பதிவை நிறுத்து" : "குரல் மூலம் எழுது (TinyASR)"}
+                    title={recording ? "Stop recording" : "Voice input · TinyASR"}
+                  >
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="9" y="3" width="6" height="11" rx="3" />
                       <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
                     </svg>
-                  </span>
+                  </button>
                   <span className="home-composer__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20 11.5l-8.2 8.2a4.2 4.2 0 0 1-6-6l8.6-8.6a2.8 2.8 0 0 1 4 4l-8.6 8.6a1.4 1.4 0 0 1-2-2l7.9-7.9" />
                     </svg>
                   </span>
-                  <button
-                    type="submit"
-                    className="home-composer__send"
-                    disabled={busy || !draft.trim()}
-                    aria-label={HOME_SEND}
-                  >
-                    அனுப்பு / Send
-                  </button>
                 </div>
+                <button
+                  type="submit"
+                  className="home-composer__send"
+                  disabled={busy || !draft.trim()}
+                  aria-label={HOME_SEND}
+                >
+                  அனுப்பு / Send
+                </button>
               </form>
             </div>
           ) : (
@@ -732,14 +801,14 @@ export function YazhiCanvas() {
           <footer className="home-os-statusbar" lang="ta">
             <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
             <span className="home-os-statussep" aria-hidden="true">|</span>
-            <span>Live Stream</span>
+            <span>{sttNote || "Live Stream"}</span>
             <span className="home-os-statussep" aria-hidden="true">|</span>
             <button
               type="button"
               className="home-os-statusaction"
               onClick={() => setMode(mode === "gui" ? "tui" : "gui")}
             >
-              switch to APEX TUI
+              ⚡ switch to APEX TUI
             </button>
           </footer>
         </div>
