@@ -148,14 +148,6 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   bottom: -2rem;
   width: var(--size);
   height: var(--size);
-  border: 1px solid color-mix(in oklab, var(--ivory) 42%, transparent);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 8%, transparent 24%),
-    radial-gradient(circle at 50% 50%, transparent 50%, color-mix(in oklab, var(--ivory) 14%, transparent) 82%, color-mix(in oklab, var(--ivory) 38%, transparent) 100%);
-  box-shadow:
-    inset 0 0 5px color-mix(in oklab, var(--ivory) 24%, transparent),
-    0 0 8px color-mix(in oklab, var(--neytal) 38%, transparent);
   animation: home-bubble-rise var(--rise) linear infinite, home-bubble-blink var(--blink) ease-in-out infinite;
   will-change: transform, opacity, filter;
 }
@@ -209,7 +201,7 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   place-items: center;
 }
 
-/* mini background bubbles: realistic, interactive, poppable */
+/* mini background bubbles: realistic glass, interactive, poppable */
 .mini-bubble {
   --sz: 1.2rem;
   position: absolute;
@@ -218,22 +210,80 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   height: var(--sz);
   margin: 0;
   padding: 0;
+  border: 0;
   appearance: none;
+  background: none;
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
-  scale: 1;
-  transition: scale 0.32s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.32s ease, filter 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.mini-bubble:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mini-bubble:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
 .home-bubbles .mini-bubble { pointer-events: none; }
 .home-bubbles.is-active .mini-bubble { pointer-events: auto; }
-.mini-bubble.is-popped {
-  scale: 0.05;
-  opacity: 0 !important;
-  filter: brightness(2.2);
+.mini-bubble:disabled { cursor: default; }
+.mini-bubble__core {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 1px solid color-mix(in oklab, var(--ivory) 55%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.98) 0 5%, rgba(255, 255, 255, 0.38) 11%, transparent 22%),
+    radial-gradient(circle at 72% 78%, color-mix(in oklab, var(--neytal) 58%, transparent) 0 6%, transparent 38%),
+    radial-gradient(circle at 82% 20%, color-mix(in oklab, var(--gold) 32%, transparent) 0 3%, transparent 16%),
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--ivory) 2%, transparent) 44%, color-mix(in oklab, var(--ivory) 10%, transparent) 68%, color-mix(in oklab, var(--ivory) 34%, transparent) 87%, color-mix(in oklab, var(--ivory) 78%, transparent) 100%);
+  box-shadow:
+    inset 0 0 12px color-mix(in oklab, var(--ivory) 26%, transparent),
+    inset -3px -4px 10px color-mix(in oklab, var(--neytal) 38%, transparent),
+    inset 3px 4px 9px rgba(255, 255, 255, 0.22),
+    0 0 22px color-mix(in oklab, var(--neytal) 34%, transparent),
+    0 4px 12px -4px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(1.2px) saturate(1.35);
+  animation: mini-reborn 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  will-change: transform, opacity;
+}
+.mini-bubble__core::before {
+  content: "";
+  position: absolute;
+  left: 17%;
+  top: 13%;
+  width: 27%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.98), transparent 70%);
+  transform: rotate(-28deg);
+}
+.mini-bubble__core::after {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border: 1.5px solid color-mix(in oklab, var(--ivory) 62%, transparent);
+  border-radius: 50%;
+  opacity: 0;
   pointer-events: none;
+}
+@keyframes mini-reborn {
+  0% { scale: 0.1; opacity: 0; filter: brightness(1.8); }
+  55% { scale: 1.12; opacity: 0.85; }
+  78% { scale: 0.96; }
+  100% { scale: 1; opacity: 0.78; filter: brightness(1); }
+}
+.mini-bubble.is-popped .mini-bubble__core {
+  animation: mini-pop 0.46s cubic-bezier(0.3, 0.9, 0.25, 1) forwards;
+}
+.mini-bubble.is-popped .mini-bubble__core::after {
+  animation: mini-burst 0.5s ease-out forwards;
+}
+@keyframes mini-pop {
+  0% { scale: 1; opacity: 0.78; filter: brightness(1); }
+  28% { scale: 1.22; opacity: 0.85; filter: brightness(2.1); }
+  55% { scale: 0.92; opacity: 0.7; filter: brightness(1.6); }
+  100% { scale: 0.02; opacity: 0; filter: brightness(2.6); }
+}
+@keyframes mini-burst {
+  0% { scale: 0.55; opacity: 0.9; border-color: color-mix(in oklab, var(--ivory) 80%, transparent); }
+  100% { scale: 2.8; opacity: 0; border-color: color-mix(in oklab, var(--neytal) 40%, transparent); }
 }
 
 /* intro: three marks zoom in through a field of cosmic bubbles */
@@ -247,34 +297,6 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 .home-intro > .home-quote,
 .home-intro > .home-quote-attr { position: relative; z-index: 1; }
 .home-intro > .home-scroll-cue { z-index: 1; }
-:is(.home-cosmos, .home-transition__cosmos) .mini-bubble {
-  --sz: 1.2rem;
-  position: absolute;
-  width: var(--sz);
-  height: var(--sz);
-  border: 1px solid color-mix(in oklab, var(--ivory) 40%, transparent);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.9) 0 6%, transparent 18%),
-    radial-gradient(circle at 68% 74%, color-mix(in oklab, var(--neytal) 42%, transparent) 0 6%, transparent 36%),
-    radial-gradient(circle at 50% 50%, transparent 54%, color-mix(in oklab, var(--ivory) 16%, transparent) 86%, color-mix(in oklab, var(--ivory) 42%, transparent) 100%);
-  box-shadow:
-    inset 0 0 10px color-mix(in oklab, var(--ivory) 22%, transparent),
-    inset -2px -3px 8px color-mix(in oklab, var(--neytal) 35%, transparent),
-    0 0 22px color-mix(in oklab, var(--neytal) 32%, transparent);
-  opacity: 0.55;
-}
-:is(.home-cosmos, .home-transition__cosmos) .mini-bubble::before {
-  content: "";
-  position: absolute;
-  left: 18%;
-  top: 13%;
-  width: 28%;
-  height: 17%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95), transparent 70%);
-  transform: rotate(-28deg);
-}
 .home-cosmos .mini-bubble {
   animation:
     cosmic-bubble-in 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0s) both,
@@ -327,70 +349,13 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   60% { opacity: 1; }
   100% { scale: 1; opacity: 1; }
 }
-.fluid-marks--intro .fluid-mark__blob { animation-duration: 12s; }
-.fluid-marks--talk { width: clamp(11.5rem, 36vmin, 16rem); }
-.fluid-mark {
-  --bob-delay: 0s;
-  position: absolute;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-  animation: mark-bob 5.8s ease-in-out var(--bob-delay) infinite;
-  transform-origin: 50% 60%;
-  scale: 1;
-}
-.fluid-mark--0 { --bob-delay: -1.4s; }
-.fluid-mark--1 { --bob-delay: -3.1s; }
-.fluid-mark--2 { --bob-delay: -4.7s; }
-.fluid-mark:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
-.fluid-mark__blob {
+.fluid-marks--intro .fluid-mark__blob {
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in oklab, var(--ivory) 62%, transparent);
+  background: var(--ivory);
   border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%;
-  background:
-    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95) 0 5%, rgba(255, 255, 255, 0.35) 10%, transparent 22%),
-    radial-gradient(circle at 68% 76%, color-mix(in oklab, var(--neytal) 48%, transparent) 0 7%, transparent 40%),
-    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--ivory) 4%, transparent) 48%, color-mix(in oklab, var(--ivory) 12%, transparent) 74%, color-mix(in oklab, var(--ivory) 36%, transparent) 92%, color-mix(in oklab, var(--ivory) 74%, transparent) 100%);
-  box-shadow:
-    inset 0 0 18px color-mix(in oklab, var(--ivory) 18%, transparent),
-    inset -8px -10px 22px color-mix(in oklab, var(--neytal) 24%, transparent),
-    inset 8px 10px 20px rgba(255, 255, 255, 0.16),
-    0 12px 34px -10px rgba(0, 0, 0, 0.55),
-    0 0 26px color-mix(in oklab, var(--ivory) 16%, transparent);
-  backdrop-filter: blur(1.5px) saturate(1.25);
   animation: fluid-morph 9s ease-in-out infinite;
   will-change: border-radius, transform;
-}
-.fluid-mark__blob::before {
-  content: "";
-  position: absolute;
-  left: 15%;
-  top: 12%;
-  width: 30%;
-  height: 17%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95), transparent 70%);
-  filter: blur(1px);
-  opacity: 0.85;
-  transform: rotate(-28deg);
-}
-.fluid-mark__blob::after {
-  content: "";
-  position: absolute;
-  right: 13%;
-  bottom: 13%;
-  width: 36%;
-  height: 21%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, color-mix(in oklab, var(--neytal) 55%, transparent), transparent 72%);
-  filter: blur(2px);
-  opacity: 0.55;
-  transform: rotate(-18deg);
 }
 .fluid-mark--1 .fluid-mark__blob { animation-duration: 10s; animation-delay: -3.4s; }
 .fluid-mark--2 .fluid-mark__blob { animation-duration: 14s; animation-delay: -6.2s; }
@@ -935,8 +900,9 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   .home-talk:not(.is-ready) .fluid-marks,
   .home-talk:not(.is-ready) .home-chat-panel { opacity: 1; transform: none; }
   .home-talk:not(.is-ready) .home-composer { opacity: 1; pointer-events: auto; }
-  .home-cosmos .mini-bubble,
-  .home-transition__cosmos .mini-bubble,
+  .mini-bubble__core,
+  .mini-bubble__core::after,
+  .mini-bubble__core::before,
   .home-transition__marks { animation: none !important; }
   .home-bubbles .mini-bubble { animation: none !important; }
   .home-bubbles { display: none; }

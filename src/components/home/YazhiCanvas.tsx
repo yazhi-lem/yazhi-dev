@@ -340,7 +340,9 @@ export function YazhiCanvas() {
               aria-label={`குமிழி ${i + 1}`}
               tabIndex={talkSeen ? 0 : -1}
               onClick={() => popMini(key)}
-            />
+            >
+              <span className="mini-bubble__core" />
+            </button>
           );
         })}
       </div>
@@ -385,7 +387,9 @@ export function YazhiCanvas() {
                 className={`mini-bubble${poppedMini[key] ? " is-popped" : ""}`}
                 aria-label={`குமிழி ${i + 1}`}
                 onClick={() => popMini(key)}
-              />
+              >
+                <span className="mini-bubble__core" />
+              </button>
             );
           })}
         </div>
@@ -490,7 +494,9 @@ export function YazhiCanvas() {
         <div className="home-transition" aria-hidden="true">
           <div className="home-transition__cosmos">
             {Array.from({ length: 16 }, (_, i) => (
-              <span key={i} className="mini-bubble" />
+              <span key={i} className="mini-bubble">
+                <span className="mini-bubble__core" />
+              </span>
             ))}
           </div>
           <div className="home-transition__marks">
