@@ -80,13 +80,11 @@ export function ApexTerminal({
   onSend: (text: string) => void;
   onExit: () => void;
 }) {
-  const [stage, setStage] = useState<1 | 2 | 3>(1);
+  const [stage, setStage] = useState<1 | 2>(1);
   const [progress, setProgress] = useState(20);
   const [spinner, setSpinner] = useState(0);
-  const [apiKey, setApiKey] = useState("");
   const [prompt, setPrompt] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
-  const keyInputRef = useRef<HTMLInputElement>(null);
   const promptInputRef = useRef<HTMLInputElement>(null);
   const replyEndRef = useRef<HTMLDivElement>(null);
 
@@ -135,14 +133,13 @@ export function ApexTerminal({
 
   // keep keyboard focus inside the terminal through every stage change
   useEffect(() => {
-    if (stage === 2) keyInputRef.current?.focus();
-    else if (stage === 3) promptInputRef.current?.focus();
+    if (stage === 2) promptInputRef.current?.focus();
     else rootRef.current?.focus();
   }, [stage]);
 
   // keep the newest reply visible
   useEffect(() => {
-    if (stage === 3) replyEndRef.current?.scrollIntoView({ block: "end" });
+    if (stage === 2) replyEndRef.current?.scrollIntoView({ block: "end" });
   }, [stage, lastReply, streamText]);
 
   const phase = progress < 35 ? "starting apex" : progress < 75 ? "preparing interface" : "warming up";
@@ -155,20 +152,10 @@ export function ApexTerminal({
     }
     if (e.key === "Escape") {
       e.preventDefault();
-      if (stage === 1) {
-        setStage(2);
-      } else if (stage === 2) {
-        setProgress(20);
-        setStage(1);
-      }
+      if (stage === 1) setStage(2);
       return;
     }
     if (e.key === "Enter" && stage === 2) {
-      e.preventDefault();
-      setStage(3);
-      return;
-    }
-    if (e.key === "Enter" && stage === 3) {
       e.preventDefault();
       const text = prompt.trim();
       if (!text) return;
@@ -196,7 +183,7 @@ export function ApexTerminal({
       <div className="apex-t-divider" />
 
       {stage === 1 && (
-        <section className="apex-t-body apex-t-boot" aria-live="polite">
+        <section className="apex-t-body apex-t-boot" aria-live="polite" onClick={(e) => { if ((e.target as Element).closest("button")) return; setStage(2); }}>
           <div className="apex-t-loading">
             <span className="apex-t-spinner">{SPINNER[spinner]}</span>
             <span>loading apex · {phase}</span>
@@ -208,41 +195,11 @@ export function ApexTerminal({
             <span className="apex-t-percent">{progress}%</span>
           </div>
           <div className="apex-t-muted">starting local session</div>
-          <button type="button" className="apex-t-skip" onClick={() => setStage(2)}>
-            Esc / click to skip
-          </button>
+          <div className="apex-t-boot-caret" aria-hidden="true">_</div>
         </section>
       )}
 
       {stage === 2 && (
-        <section className="apex-t-body apex-t-signin">
-          <h3 className="apex-t-h">Sign in</h3>
-          <div className="apex-t-muted">Circle API key</div>
-          <label className="apex-t-label" htmlFor="apex-t-key">API key</label>
-          <div className="apex-t-input" onClick={() => keyInputRef.current?.focus()}>
-            <span className={apiKey ? "apex-t-masked" : "apex-t-placeholder"}>
-              {apiKey ? "*".repeat(apiKey.length) : "Paste YAZHI_API_KEY"}
-            </span>
-            <span className="apex-t-cursor" aria-hidden="true">█</span>
-            <input
-              id="apex-t-key"
-              ref={keyInputRef}
-              className="apex-t-hidden-input"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              aria-label="API key"
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </div>
-          <div className="apex-t-hints">
-            <div>Endpoint 127.0.0.1:36061</div>
-            <div>Enter continues · Esc back · Ctrl-C exit</div>
-          </div>
-        </section>
-      )}
-
-      {stage === 3 && (
         <section className="apex-t-body apex-t-ready">
           <div className="apex-t-output">
             <div className="apex-t-muted">Circle: not connected</div>
