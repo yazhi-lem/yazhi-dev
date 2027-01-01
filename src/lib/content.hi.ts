@@ -407,6 +407,49 @@ const hi: Record<string, TranslationEntry> = {
   "site.onboarding.developer.stepJoinDiscord": mt("Discord से जुड़ें"),
   "site.onboarding.developer.stepApiAccount": mt("आपका याज़ी एपीआई खाता"),
   "site.onboarding.developer.stepTwo": mt("यहाँ से दो बातें होती हैं:"),
+
+  // ── Builder hub (/hub) ──
+  "site.hub.title": mt("बिल्डर हब"),
+  "site.hub.metadataTitle": mt("बिल्डर हब — याझी • Builder hub — Yazhi"),
+  "site.hub.intro": mt(
+    "भारत भर के डेवलपर्स ने हमारी भाषाओं के लिए जो बबल बनाए हैं। हर एक याझी API के ज़रिए आधन (Adhan) पर चलता है, या आपके अपने डिवाइस पर — कभी किसी विदेशी मॉडल पर नहीं। कोई बबल यहाँ तभी दिखता है जब उसे न लिखने वाले किसी मेंटेनर ने मंज़ूरी दी हो।"
+  ),
+  "site.hub.languages": mt("भाषा के अनुसार"),
+  "site.hub.allLanguages": mt("सभी भाषाएँ"),
+  "site.hub.languagesNote": mt(
+    "संविधान की आठवीं अनुसूची की 22 भाषाएँ, और अंग्रेज़ी। अगर आपकी भाषा में अभी कोई बबल नहीं है, तो पहला आप बना सकते हैं।"
+  ),
+  "site.hub.search": mt("बबल खोजें"),
+  "site.hub.searchButton": mt("खोजें"),
+  "site.hub.results": mt("{count} बबल"),
+  "site.hub.resultsIn": mt("{language} में {count} बबल"),
+  "site.hub.more": mt("और भी हैं — खोज को सीमित करें।"),
+  "site.hub.version": mt("संस्करण {version}"),
+  "site.hub.verified": mt("रजिस्ट्री द्वारा हस्ताक्षरित"),
+  "site.hub.unsigned": mt("अहस्ताक्षरित"),
+  "site.hub.runsOn": mt("चलता है: {runtime}"),
+  "site.hub.runtime.yazhi-api": mt("याझी API के ज़रिए आधन"),
+  "site.hub.runtime.device": mt("आपका डिवाइस"),
+  "site.hub.forkedFrom": mt("{name} से फ़ोर्क किया गया"),
+  "site.hub.emptyTitle": mt("यहाँ अभी कोई बबल नहीं है"),
+  "site.hub.emptyBody": mt("अभी कुछ भी प्रकाशित इससे मेल नहीं खाता। पहला आप बनाइए।"),
+  "site.hub.errorTitle": mt("रजिस्ट्री तक पहुँचा नहीं जा सका"),
+  "site.hub.errorBody": mt(
+    "बबल रजिस्ट्री ने जवाब नहीं दिया, इसलिए यह सूची पूरी नहीं है। थोड़ी देर बाद फिर कोशिश करें।"
+  ),
+  "site.hub.retry": mt("फिर कोशिश करें"),
+  "site.hub.buildTitle": mt("आपकी भाषा के लिए एक बबल"),
+  "site.hub.build.0": mt("Circle खाते से साइन इन करें — बिल्डर 18 वर्ष या उससे अधिक के हों।"),
+  "site.hub.build.1": mt(
+    "एक yazhi.bubble/v1 मैनिफ़ेस्ट लिखें: उसका नाम, उद्देश्य, वह कौन-सी भाषाएँ बोलता है और कहाँ चलता है।"
+  ),
+  "site.hub.build.2": mt("/api/manifest/validate से जाँचें, फिर /api/bubbles पर प्रकाशित करें।"),
+  "site.hub.build.3": mt(
+    "एक मेंटेनर समीक्षा करता है: क्या यह वही करता है जो कहता है, क्या यह स्रोत देता है या कहता है कि नहीं पता, क्या यह स्वदेशी रनटाइम पर ही रहता है।"
+  ),
+  "site.hub.guide": mt("बिल्डर गाइड"),
+  "site.hub.ui": mt("बबल UI लाइब्रेरी"),
+  "site.hub.discord": mt("Discord पर पूछें"),
 };
 
 export const HI_SITE: Record<string, TranslationEntry> = hi;
