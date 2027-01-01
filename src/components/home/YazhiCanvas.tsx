@@ -184,6 +184,16 @@ export function YazhiCanvas() {
     setSttBusy(true);
     baseDraftRef.current = draft;
     try {
+      // create and resume the audio context inside the tap gesture, before
+      // any model await, or browsers keep it suspended (silent mic)
+      const ctx = new AudioContext();
+      audioCtxRef.current = ctx;
+      void ctx.resume();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+      micStreamRef.current = stream;
+      setSttNote("Starting TinyASR…");
       const session = await createLiveTinyASR("ta", {
         onStage: setSttNote,
         onInterim: (text) => {
@@ -192,22 +202,25 @@ export function YazhiCanvas() {
         },
       });
       liveRef.current = session;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      });
-      micStreamRef.current = stream;
-      const ctx = new AudioContext();
       await ctx.audioWorklet.addModule("/tinyasr/mic-worklet.js");
       const source = ctx.createMediaStreamSource(stream);
-      const node = new AudioWorkletNode(ctx, "tiny-mic");
+      const node = new AudioWorkletNode(ctx, "tiny-mic", {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        channelCount: 1,
+      });
       node.port.onmessage = (event: MessageEvent<Float32Array>) => {
         session.push(event.data);
       };
       source.connect(node);
+      // keep the graph pulled by the audio thread without playing the mic
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      node.connect(mute);
+      mute.connect(ctx.destination);
       if (ctx.state === "suspended") await ctx.resume();
-      audioCtxRef.current = ctx;
       setRecording(true);
-      setSttNote("Listening (TinyASR live)…");
+      setSttNote("Listening (TinyASR live)… speak now");
       setSttBusy(false);
     } catch (err) {
       stopAudio();
