@@ -36,7 +36,7 @@ const ok = (result) => (body) => ({ json: { jsonrpc: "2.0", id: body.id, result 
 function post(body, headers = {}) {
   return new NextRequest("http://yazhi.test/api/console/agent-tools/kural__kb_lookup", {
     method: "POST",
-    headers: { host: "yazhi.test", "content-type": "application/json", ...headers },
+    headers: { host: "yazhi.test", origin: "http://yazhi.test", "content-type": "application/json", ...headers },
     body,
     ...(body instanceof ReadableStream ? { duplex: "half" } : {}),
   });
