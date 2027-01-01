@@ -59,15 +59,41 @@ export function FluidWordmark() {
 
       const text = "யாழி";
       const family = '"Baloo Thambi 2", "Noto Serif Tamil", serif';
+      const padX = Math.max(20, w * 0.03);
+      const padY = Math.max(10, h * 0.08);
+      const maxW = Math.max(80, w * 0.56);
+      const maxH = Math.max(60, h - padY * 2);
       octx.font = `700 100px ${family}`;
       const base = octx.measureText(text).width || 100;
-      const fontSize = Math.min(h * 0.82, (w * 0.56 * 100) / base, 300);
+      let fontSize = Math.min((maxW * 100) / base, 320);
+      // measure the real glyph box and fit it inside the canvas with padding
+      octx.font = `700 ${fontSize}px ${family}`;
+      let m = octx.measureText(text);
+      let boxW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || m.width;
+      let boxH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || fontSize;
+      if (boxH > maxH) {
+        fontSize *= maxH / boxH;
+        octx.font = `700 ${fontSize}px ${family}`;
+        m = octx.measureText(text);
+        boxW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || m.width;
+        boxH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || fontSize;
+      }
+      if (boxW > maxW) {
+        fontSize *= maxW / boxW;
+        octx.font = `700 ${fontSize}px ${family}`;
+        m = octx.measureText(text);
+        boxW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || m.width;
+        boxH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || fontSize;
+      }
+      const availH = h - padY * 2;
+      const top = padY + Math.max(0, (availH - boxH) / 2);
+      const baselineY = top + m.actualBoundingBoxAscent;
       octx.clearRect(0, 0, w, h);
       octx.font = `700 ${fontSize}px ${family}`;
       octx.fillStyle = "#fff";
       octx.textAlign = "right";
       octx.textBaseline = "alphabetic";
-      octx.fillText(text, w * 0.985, h * 0.90);
+      octx.fillText(text, w - padX, baselineY);
 
       const image = octx.getImageData(0, 0, off.width, off.height).data;
       const gap = 2;
