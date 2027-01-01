@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { YazhiMark } from "@/components/ui/YazhiMark";
+import { FluidWordmark } from "@/components/site/FluidWordmark";
 
 function IndiaFlag() {
   return (
@@ -65,9 +66,7 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        <div className="site-footer__wordmark" aria-hidden="true">
-          <span lang="ta">யாழி</span>
-        </div>
+        <FluidWordmark />
         <div className="site-footer__bottom">
           <span>© {new Date().getFullYear()} Yazhi · யாழி</span>
           <span className="site-footer__dot" aria-hidden="true">·</span>
