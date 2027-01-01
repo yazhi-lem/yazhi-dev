@@ -646,6 +646,11 @@ export function YazhiCanvas() {
     e.preventDefault();
     const raw = draft.trim();
     if (!raw || busy || composingRef.current) return;
+    if (mode === "tui" && raw.toLowerCase() === "/chat") {
+      setDraft("");
+      router.push("/chat");
+      return;
+    }
     setDraft("");
     const text = await toTamilPrompt(raw);
     const userLine: ChatLine = { id: nextId.current++, role: "you", text };
@@ -1020,7 +1025,15 @@ export function YazhiCanvas() {
                     <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => { setOpenMenu(null); router.push("/policies"); }}>
                       <span>Yazhi Policies</span>
                     </button>
-                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => { setOpenMenu(null); router.push("/updates"); }}>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="home-xp-menuitem"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        window.open("https://github.com/yazhi-lem", "_blank", "noopener,noreferrer");
+                      }}
+                    >
                       <span>Check for Latest Updates</span>
                     </button>
                   </div>
@@ -1304,6 +1317,16 @@ export function YazhiCanvas() {
                 </p>
               </div>
               <div className="home-xp-modal__actions">
+                <button
+                  type="button"
+                  className="home-xp-modal__btn home-xp-modal__btn--more"
+                  onClick={() => {
+                    setAboutOpen(false);
+                    router.push("/about");
+                  }}
+                >
+                  More →
+                </button>
                 <button type="button" className="home-xp-modal__btn" onClick={() => setAboutOpen(false)}>OK</button>
               </div>
             </div>
