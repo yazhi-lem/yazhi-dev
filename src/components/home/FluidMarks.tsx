@@ -1,52 +1,87 @@
 "use client";
-/** The three Yazhi marks as fluid bubbles.
+/** The three Yazhi marks as solid ivory fluid bubbles.
     Geometry comes from MARK_BUBBLES so the trio keeps the brand's
     three-bubble arrangement; the CSS turns each circle into a morphing
-    blob that bobs slowly. Tapping a mark pops it like a soap bubble and
-    reforms a fresh one in place, while the caller plays that bubble's yazh. */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+    blob that bobs slowly. Drag a mark with the cursor (or a finger) to
+    move it around inside the mark area. */
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { MARK_BUBBLES } from "@/components/ui/YazhiMark";
 
-type PopState = { index: number; phase: "pop" | "reborn" } | null;
+type Offset = { x: number; y: number };
+type DragState = {
+  index: number;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  originX: number;
+  originY: number;
+  minDx: number;
+  maxDx: number;
+  minDy: number;
+  maxDy: number;
+};
 
 export function FluidMarks({
   speaker = null,
   labels,
   markLabel,
   variant = "talk",
-  onBubble,
   interactive = true,
 }: {
   speaker?: number | null;
   labels: readonly string[];
   markLabel?: string;
   variant?: "intro" | "talk";
-  onBubble?: (index: number) => void;
   interactive?: boolean;
 }) {
-  const [pop, setPop] = useState<PopState>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [offsets, setOffsets] = useState<Record<number, Offset>>({});
+  const [dragging, setDragging] = useState<number | null>(null);
+  const drag = useRef<DragState | null>(null);
 
-  useEffect(
-    () => () => {
-      for (const timer of timers.current) clearTimeout(timer);
-    },
-    [],
-  );
+  const onPointerDown = (i: number, e: ReactPointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    const container = el.parentElement;
+    if (!container) return;
+    const rect = el.getBoundingClientRect();
+    const box = container.getBoundingClientRect();
+    const current = offsets[i] ?? { x: 0, y: 0 };
+    drag.current = {
+      index: i,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: current.x,
+      originY: current.y,
+      // keep the whole mark inside the mark area while dragging
+      minDx: current.x + (box.left - rect.left),
+      maxDx: current.x + (box.right - rect.right),
+      minDy: current.y + (box.top - rect.top),
+      maxDy: current.y + (box.bottom - rect.bottom),
+    };
+    el.setPointerCapture(e.pointerId);
+    setDragging(i);
+  };
 
-  const popBubble = (i: number) => {
-    onBubble?.(i);
-    for (const timer of timers.current) clearTimeout(timer);
-    timers.current = [];
-    setPop({ index: i, phase: "pop" });
-    timers.current.push(
-      setTimeout(() => {
-        setPop({ index: i, phase: "reborn" });
-        timers.current.push(
-          setTimeout(() => setPop(null), 700),
-        );
-      }, 430),
-    );
+  const onPointerMove = (i: number, e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.index !== i || d.pointerId !== e.pointerId) return;
+    const rawX = d.originX + (e.clientX - d.startX);
+    const rawY = d.originY + (e.clientY - d.startY);
+    const x = Math.min(d.maxDx, Math.max(d.minDx, rawX));
+    const y = Math.min(d.maxDy, Math.max(d.minDy, rawY));
+    setOffsets((prev) => ({ ...prev, [i]: { x, y } }));
+  };
+
+  const endDrag = (i: number, e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.index !== i || d.pointerId !== e.pointerId) return;
+    drag.current = null;
+    setDragging(null);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // capture already gone
+    }
   };
 
   return (
@@ -56,19 +91,20 @@ export function FluidMarks({
       aria-label={markLabel}
     >
       {MARK_BUBBLES.map((b, i) => {
-        const style: CSSProperties = {
+        const off = offsets[i] ?? { x: 0, y: 0 };
+        const style = {
           left: `${(b.cx - b.r).toFixed(2)}%`,
           top: `${(b.cy - b.r).toFixed(2)}%`,
           width: `${(b.r * 2).toFixed(2)}%`,
           height: `${(b.r * 2).toFixed(2)}%`,
-        };
-        const phase = pop?.index === i ? pop.phase : null;
+          "--mark-x": `${off.x}px`,
+          "--mark-y": `${off.y}px`,
+        } as CSSProperties;
         const className = [
           "fluid-mark",
           `fluid-mark--${i}`,
           speaker === i ? "is-speaking" : "",
-          phase === "pop" ? "is-popping" : "",
-          phase === "reborn" ? "is-reborn" : "",
+          dragging === i ? "is-dragging" : "",
         ]
           .filter(Boolean)
           .join(" ");
@@ -86,9 +122,11 @@ export function FluidMarks({
             className={className}
             style={style}
             aria-label={labels[i] ?? `யாழ் ${i + 1}`}
-            onClick={() => popBubble(i)}
+            onPointerDown={(e) => onPointerDown(i, e)}
+            onPointerMove={(e) => onPointerMove(i, e)}
+            onPointerUp={(e) => endDrag(i, e)}
+            onPointerCancel={(e) => endDrag(i, e)}
           >
-            <span className="fluid-mark__ring" aria-hidden="true" />
             <span className="fluid-mark__blob" aria-hidden="true" />
           </button>
         );

@@ -351,8 +351,12 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   -webkit-tap-highlight-color: transparent;
   animation: mark-bob 5.8s ease-in-out var(--bob-delay) infinite;
   transform-origin: 50% 60%;
+  translate: var(--mark-x, 0px) var(--mark-y, 0px);
   scale: 1;
+  cursor: grab;
+  touch-action: none;
 }
+.fluid-mark.is-dragging { cursor: grabbing; z-index: 2; }
 .fluid-mark--0 { --bob-delay: -1.4s; }
 .fluid-mark--1 { --bob-delay: -3.1s; }
 .fluid-mark--2 { --bob-delay: -4.7s; }
@@ -388,38 +392,6 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   from { scale: 1; rotate: -2deg; }
   to { scale: 1.03; rotate: 2deg; }
 }
-/* a tap pops the bubble: the blob swells, shrinks to nothing with an
-   expanding ring, then a fresh bubble grows back in the same spot */
-.fluid-mark__ring {
-  position: absolute;
-  inset: -7%;
-  border: 1px solid color-mix(in oklab, var(--ivory) 65%, transparent);
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-}
-.fluid-mark.is-popping { pointer-events: none; }
-.fluid-mark.is-popping .fluid-mark__blob { animation: mark-pop 0.42s cubic-bezier(0.22, 0.75, 0.3, 1) forwards; }
-.fluid-mark.is-popping .fluid-mark__ring { animation: mark-ring 0.5s ease-out forwards; }
-@keyframes mark-pop {
-  0% { transform: scale(1); opacity: 1; }
-  35% { transform: scale(1.14) rotate(-2deg); }
-  70% { transform: scale(1.2) rotate(3deg); opacity: 0.7; }
-  100% { transform: scale(0.08) rotate(-10deg); opacity: 0; }
-}
-@keyframes mark-ring {
-  0% { transform: scale(0.85); opacity: 0.7; }
-  100% { transform: scale(1.7); opacity: 0; }
-}
-.fluid-mark.is-reborn { pointer-events: none; }
-.fluid-mark.is-reborn .fluid-mark__blob { animation: mark-reborn 0.68s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
-@keyframes mark-reborn {
-  0% { transform: scale(0.08); opacity: 0; border-radius: 62% 38% 52% 48% / 40% 60% 42% 58%; }
-  55% { transform: scale(1.1); opacity: 1; }
-  78% { transform: scale(0.95); }
-  100% { transform: scale(1); opacity: 1; border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%; }
-}
-
 /* the compact home nav: a small Yazhi mark in the corner on the Talk stage */
 .home-nav {
   position: fixed;
@@ -864,7 +836,6 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 @media (prefers-reduced-motion: reduce) {
   .fluid-mark,
   .fluid-mark__blob,
-  .fluid-mark__ring,
   .home-quote,
   .home-cursor,
   .home-scroll-cue__arrows svg { animation: none !important; }
