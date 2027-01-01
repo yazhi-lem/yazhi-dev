@@ -1,9 +1,9 @@
 const AVAI = [
-  { ta: "ஔவையார்", role: "பாடல் சான்றுகளுடன் விளக்கம்", tone: "gold" },
-  { ta: "தொல்காப்பியர்", role: "இலக்கணம் மற்றும் சூழல் அறிதல்", tone: "teal" },
-  { ta: "கபிலர்", role: "பாடல் புனைவு", tone: "rose" },
-  { ta: "பரணர்", role: "உருவகமும் காட்சி விளக்கமும்", tone: "blue" },
-  { ta: "நக்கீரர்", role: "அவை தொடர்பு ஒருங்கிணைப்பு", tone: "violet" },
+  { ta: "ஔவையார்", role: "பாடல் சான்றுகளுடன் விளக்கம்", tone: "gold", avatar: "avvaiyar.png" },
+  { ta: "தொல்காப்பியர்", role: "இலக்கணம் மற்றும் சூழல் அறிதல்", tone: "teal", avatar: "tholkappiyar.png" },
+  { ta: "கபிலர்", role: "பாடல் புனைவு", tone: "rose", avatar: "kapilar.png" },
+  { ta: "பரணர்", role: "உருவகமும் காட்சி விளக்கமும்", tone: "blue", avatar: "paranar.png" },
+  { ta: "நக்கீரர்", role: "அவை தொடர்பு ஒருங்கிணைப்பு", tone: "violet", avatar: "nakkirar.png" },
 ];
 
 export function HomePillars() {
@@ -67,7 +67,13 @@ export function HomePillars() {
             <ul className="home-avai-list">
               {AVAI.map((p) => (
                 <li key={p.ta} className={`home-avai-item home-avai-item--${p.tone}`}>
-                  <span className="home-avai-dot" aria-hidden="true" />
+                  <img
+                    src={`/brand/avai/avatars/${p.avatar}`}
+                    alt=""
+                    width={36}
+                    height={36}
+                    className="home-avai-avatar"
+                  />
                   <div>
                     <strong lang="ta">{p.ta}</strong>
                     <span lang="ta">{p.role}</span>
