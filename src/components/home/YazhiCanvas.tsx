@@ -504,8 +504,20 @@ export function YazhiCanvas() {
           <div className="home-os-titlebar">
             <span className="home-os-title">
               <YazhiMark size={16} />
-              <span lang="ta">யாழி — உரையாடல்</span>
+              <span lang="ta">யாழி — உரையாடல் (Yazhi — Chat dialog)</span>
             </span>
+            <span className="home-os-controls" aria-hidden="true">
+              <i>—</i>
+              <i>▢</i>
+              <i>✕</i>
+            </span>
+          </div>
+          <div className="home-os-menubar">
+            <span className="home-os-menuitem" aria-hidden="true">File</span>
+            <span className="home-os-menuitem" aria-hidden="true">Edit</span>
+            <span className="home-os-menuitem" aria-hidden="true">View</span>
+            <span className="home-os-menuitem" aria-hidden="true">Apex TUI</span>
+            <span className="home-os-menuitem" aria-hidden="true">Help</span>
             <div className="home-os-tabs" role="tablist" aria-label="Chat view">
               <button
                 type="button"
@@ -514,7 +526,7 @@ export function YazhiCanvas() {
                 className={`home-os-tab${mode === "gui" ? " is-active" : ""}`}
                 onClick={() => setMode("gui")}
               >
-                GUI
+                GUI (Active)
               </button>
               <button
                 type="button"
@@ -523,24 +535,9 @@ export function YazhiCanvas() {
                 className={`home-os-tab${mode === "tui" ? " is-active" : ""}`}
                 onClick={() => setMode("tui")}
               >
-                APEX TUI
+                APEX TUI (Terminal Mode)
               </button>
             </div>
-            <span className="home-os-controls" aria-hidden="true">
-              <i>—</i>
-              <i>▢</i>
-              <i>✕</i>
-            </span>
-          </div>
-          <div className="home-os-menubar" aria-hidden="true">
-            <span>File</span>
-            <span>Edit</span>
-            <span>View</span>
-            <span>Apex</span>
-            <span>Help</span>
-            <span className="home-os-menubar__status">
-              {mode === "gui" ? "yazhi-chat · GUI" : "yazhi@apex · TUI"}
-            </span>
           </div>
 
           {mode === "gui" ? (
@@ -626,7 +623,7 @@ export function YazhiCanvas() {
                   disabled={busy || !draft.trim()}
                   aria-label={HOME_SEND}
                 >
-                  <YazhiMark size={18} tone="currentColor" />
+                  அனுப்பு / Send
                 </button>
               </form>
             </div>
@@ -700,6 +697,19 @@ export function YazhiCanvas() {
               </form>
             </div>
           )}
+          <footer className="home-os-statusbar" lang="ta">
+            <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
+            <span className="home-os-statussep" aria-hidden="true">|</span>
+            <span>Live Stream</span>
+            <span className="home-os-statussep" aria-hidden="true">|</span>
+            <button
+              type="button"
+              className="home-os-statusaction"
+              onClick={() => setMode(mode === "gui" ? "tui" : "gui")}
+            >
+              switch to APEX TUI
+            </button>
+          </footer>
         </div>
       </section>
     </main>
