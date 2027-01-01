@@ -3358,3 +3358,15 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   .site-footer__bottom-wrap { padding: 0 20px 16px; }
   .site-footer .site-footer__wordmark { height: clamp(140px, 30vw, 210px); margin-top: 0; }
 }
+
+
+/* Open Sangam stats: readable numeric typography (IBM Plex Mono, tabular) */
+.home-sangam__stats strong {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: clamp(1.5rem, 2.7vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #f8f5ef;
+  line-height: 1.15;
+}

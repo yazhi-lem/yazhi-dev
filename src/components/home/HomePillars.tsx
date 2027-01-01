@@ -16,7 +16,7 @@ export function HomePillars() {
             <h2 id="pillars-title">
               சங்க இலக்கியம்,
               <br />
-              <span>திறந்த முறையில்.</span>
+              <span>அவையில் அறிக.</span>
             </h2>
             <p className="home-pillars__lead" lang="ta">
               பதினெண் சங்க நூல்கள், 2,552 பாடல்கள் — வரி வரியாகச் சொல் விளக்கத்துடன்,
