@@ -351,12 +351,10 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   -webkit-tap-highlight-color: transparent;
   animation: mark-bob 5.8s ease-in-out var(--bob-delay) infinite;
   transform-origin: 50% 60%;
-  translate: var(--mark-x, 0px) var(--mark-y, 0px);
   scale: 1;
-  cursor: grab;
-  touch-action: none;
+  pointer-events: none;
+  cursor: default;
 }
-.fluid-mark.is-dragging { cursor: grabbing; z-index: 2; }
 .fluid-mark--0 { --bob-delay: -1.4s; }
 .fluid-mark--1 { --bob-delay: -3.1s; }
 .fluid-mark--2 { --bob-delay: -4.7s; }
