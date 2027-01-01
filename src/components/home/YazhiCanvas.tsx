@@ -15,12 +15,12 @@ import {
 import { LOCALES, LOCALE_META, graphemes, isLocale } from "@yazhi/i18n";
 import { YazhiMark } from "@/components/ui/YazhiMark";
 import { FluidMarks } from "@/components/home/FluidMarks";
+import { ApexTerminal } from "@/components/home/ApexTerminal";
 import { switcherText } from "@/components/ui/locale-switcher-strings";
 import { parseColor } from "@/components/home/fireworks";
 import { runOcean } from "@/components/home/ocean";
 import {
   HOME_COMPOSER_LABEL,
-  HOME_COMPOSER_PLACEHOLDER,
   HOME_MARK_LABEL,
   HOME_QUOTE,
   HOME_QUOTE_ATTRIBUTION,
@@ -642,17 +642,8 @@ export function YazhiCanvas() {
     return raw;
   };
 
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const raw = draft.trim();
-    if (!raw || composingRef.current) return;
-    if (mode === "tui" && raw.toLowerCase() === "/chat") {
-      setDraft("");
-      router.push("/chat");
-      return;
-    }
-    if (busy) return;
-    setDraft("");
+  const sendMessage = async (raw: string) => {
+    if (!raw || streaming) return;
     const text = await toTamilPrompt(raw);
     const userLine: ChatLine = { id: nextId.current++, role: "you", text };
     const turns = [...history, userLine].map((line) => ({
@@ -717,6 +708,20 @@ export function YazhiCanvas() {
       setStreaming(false);
       abortRef.current = null;
     }
+  };
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const raw = draft.trim();
+    if (!raw || composingRef.current) return;
+    if (mode === "tui" && raw.toLowerCase() === "/chat") {
+      setDraft("");
+      router.push("/chat");
+      return;
+    }
+    if (busy) return;
+    setDraft("");
+    void sendMessage(raw);
   };
 
   const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -1185,75 +1190,19 @@ export function YazhiCanvas() {
                 </form>
               </div>
             ) : (
-              <div className="home-tui">
-                <div
-                  ref={dialogueRef}
-                  className="home-tui__body"
-                  role="log"
-                  aria-live="polite"
-                  aria-label={HOME_TALK_TITLE}
-                  lang="ta"
-                >
-                  <p className="home-tui__line home-tui__line--sys">
-                    yazhi-apex-tui 1.0.0 · tamil-first
-                  </p>
-                  <p className="home-tui__line home-tui__line--sys">
-                    type a prompt and press Enter · /chat for the full room
-                  </p>
-                  {history.map((line) =>
-                    line.role === "mark" ? (
-                      <p key={line.id} className="home-tui__line home-tui__line--mark">
-                        <span className="home-tui__who">யாழி ❯</span> {line.text}
-                      </p>
-                    ) : (
-                      <p key={line.id} className="home-tui__line home-tui__line--you">
-                        <span className="home-tui__who">$</span> {line.text}
-                      </p>
-                    ),
-                  )}
-                  {current && (
-                    <p className="home-tui__line home-tui__line--mark">
-                      <span className="home-tui__who">யாழி ❯</span>{" "}
-                      {currentChars.slice(0, shown).join("")}
-                      <span className="home-tui__cursor" aria-hidden="true">▋</span>
-                    </p>
-                  )}
-                  {streaming && (
-                    <p className="home-tui__line home-tui__line--mark">
-                      <span className="home-tui__who">யாழி ❯</span> {streamText}
-                      <span className="home-tui__cursor" aria-hidden="true">▋</span>
-                    </p>
-                  )}
-                </div>
-                <form className="home-tui__composer" onSubmit={submit}>
-                  <label className="sr-only" htmlFor="home-composer-input" lang="ta">
-                    {HOME_COMPOSER_LABEL}
-                  </label>
-                  <span className="home-tui__prompt" aria-hidden="true">yazhi@apex:~$</span>
-                  <input
-                    ref={inputRef}
-                    id="home-composer-input"
-                    lang="ta"
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onKeyDown={onInputKeyDown}
-                    onCompositionStart={() => {
-                      composingRef.current = true;
-                    }}
-                    onCompositionEnd={() => {
-                      composingRef.current = false;
-                    }}
-                    placeholder={HOME_COMPOSER_PLACEHOLDER}
-                    autoComplete="off"
-                    enterKeyHint="send"
-                    aria-busy={busy}
-                    spellCheck={false}
-                  />
-                  <button type="submit" className="home-tui__send" disabled={busy || !draft.trim()} aria-label={HOME_SEND}>
-                    ↵
-                  </button>
-                </form>
-              </div>
+              <ApexTerminal
+                history={history}
+                streaming={streaming}
+                streamText={streamText}
+                onSend={(text) => {
+                  if (text.trim().toLowerCase() === "/chat") {
+                    router.push("/chat");
+                    return;
+                  }
+                  void sendMessage(text);
+                }}
+                onExit={() => setMode("gui")}
+              />
             )}
             <footer className="home-os-statusbar" lang="ta">
               <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
