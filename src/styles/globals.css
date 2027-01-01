@@ -2231,18 +2231,28 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   .yz-chat__typing i { transition: none; animation: none; }
 }
 
-/* ── APEX TUI: retro amber / dot-matrix terminal inside the XP dialog ── */
+/* ── APEX TUI: sovereign terminal console inside the XP dialog ──
+   Spec tokens: ink #0a0a0a, night2 #161616, cream #f8f5ef, ivory dim #cbc9c4,
+   gold #d3b36a, bronze #c49a38, cobalt #1840d8, mark grey #6c6963. */
 .apex-t {
+  --apex-ink: #0a0a0a;
+  --apex-night2: #161616;
+  --apex-cream: #f8f5ef;
+  --apex-ivory-dim: #cbc9c4;
+  --apex-gold: #d3b36a;
+  --apex-bronze: #c49a38;
+  --apex-cobalt: #1840d8;
+  --apex-mark-grey: #6c6963;
+  position: relative;
   display: flex;
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
   overflow: hidden;
-  position: relative;
-  background: #060706;
-  color: #d8d3c4;
-  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: clamp(0.7rem, 1.35vmin, 0.82rem);
+  background: var(--apex-ink);
+  color: var(--apex-cream);
+  font-family: var(--font-mono), "IBM Plex Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(0.68rem, 1.35vmin, 0.82rem);
   line-height: 1.65;
   letter-spacing: normal;
   text-align: left;
@@ -2255,96 +2265,85 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   z-index: 8;
   pointer-events: none;
   background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
-  opacity: 0.5;
+  opacity: 0.55;
 }
+.apex-t > * { position: relative; z-index: 1; }
 .apex-t-head {
   display: flex;
   flex: none;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.65rem 1rem 0.55rem;
-  background: linear-gradient(180deg, #0a0a09, #070707);
+  padding: 0.6rem 1rem 0.45rem;
 }
 .apex-t-emblem {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   flex: none;
   background: transparent;
   image-rendering: pixelated;
 }
-.apex-t-head-text { min-width: 0; line-height: 1.35; }
-.apex-t-title { color: #f0efe9; font-size: 0.92rem; font-weight: 700; }
-.apex-t-subtitle { color: #88867e; font-size: 0.72rem; }
+.apex-t-brand {
+  color: var(--apex-cobalt);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
 .apex-t-divider {
   height: 1px;
   flex: none;
-  width: 100%;
-  background: #2e2a22;
+  margin: 0 1rem;
+  background: var(--apex-gold);
+  opacity: 0.85;
 }
 .apex-t-body {
   display: flex;
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 0.65rem;
-  overflow-y: auto;
-  padding: 1.15rem 1.25rem 0.9rem;
-  scrollbar-width: thin;
-  scrollbar-color: #3a352a transparent;
-}
-.apex-t-boot { justify-content: center; gap: 0.75rem; }
-.apex-t-loading { display: flex; align-items: center; gap: 0.5rem; color: #e0dbcc; }
-.apex-t-spinner { display: inline-block; min-width: 1ch; color: #d4b47c; font-size: 1.05em; }
-.apex-t-progress-row { display: flex; align-items: center; gap: 0.7rem; }
-.apex-t-progress {
-  height: 14px;
-  flex: 1 1 auto;
+  gap: 0.55rem;
   overflow: hidden;
-  border: 1px solid #3a352a;
-  border-radius: 1px;
-  background: #241f17;
+  padding: 0.9rem 1rem 0.7rem;
 }
-.apex-t-progress-fill {
-  height: 100%;
-  background: #d4b47c;
-  box-shadow: 0 0 6px rgba(212, 180, 124, 0.25);
-  transition: width 80ms linear;
+.apex-t-boot { justify-content: flex-start; gap: 0.65rem; padding-top: 0.85rem; }
+.apex-t-loading { display: flex; align-items: center; gap: 0.55rem; color: var(--apex-cream); }
+.apex-t-spinner { display: inline-block; min-width: 1ch; color: var(--apex-cobalt); }
+.apex-t-bar-row { display: flex; align-items: center; gap: 0.85rem; }
+.apex-t-bar {
+  flex: none;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
-.apex-t-percent { min-width: 3.2ch; color: #d4b47c; font-variant-numeric: tabular-nums; text-align: right; text-shadow: 0 0 6px rgba(212, 180, 124, 0.25); }
-.apex-t-muted { color: #8a8a85; }
-.apex-t-dim { color: #6d6a61; }
-.apex-t-boot-caret { margin-top: 0.4rem; color: #6d6a61; animation: apex-cursor-blink 1s steps(1) infinite; }
-.apex-t-skip {
-  align-self: flex-start;
-  margin-top: 0.35rem;
-  padding: 0.18rem 0.45rem;
-  border: 1px solid #332d23;
-  background: transparent;
-  color: #6d6a61;
-  font: inherit;
-  font-size: 0.68rem;
-  cursor: pointer;
-}
-.apex-t-skip:hover { color: #d4b47c; border-color: #6b6456; }
-.apex-t-h { margin: 0; color: #eaeaea; font-size: 0.92rem; font-weight: 700; line-height: 1.4; }
-.apex-t-label { color: #8a8a85; font-size: 0.7rem; }
+.apex-t-bar-filled { color: var(--apex-gold); }
+.apex-t-bar-empty { color: #3f3728; }
+.apex-t-percent { color: var(--apex-ivory-dim); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.apex-t-muted { color: var(--apex-ivory-dim); }
+.apex-t-dim { color: var(--apex-ivory-dim); opacity: 0.68; }
+.apex-t-boot-caret { color: var(--apex-ivory-dim); opacity: 0.7; animation: apex-cursor-blink 1s steps(1) infinite; }
+.apex-t-section-label { color: var(--apex-gold); font-size: 0.78rem; font-weight: 700; }
+.apex-t-signin { gap: 0.5rem; }
+.apex-t-choices { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.15rem; }
+.apex-t-choice { display: flex; gap: 0.5rem; color: var(--apex-ivory-dim); }
+.apex-t-choice.is-active { color: var(--apex-cream); font-weight: 700; }
+.apex-t-signin-help { margin-top: 0.5rem; font-size: 0.7rem; }
 .apex-t-input {
   position: relative;
   display: flex;
-  width: 100%;
-  min-height: 2.1rem;
+  width: min(100%, 34rem);
+  min-height: 1.95rem;
   align-items: center;
   gap: 1px;
-  padding: 0.35rem 0.55rem;
-  border: 1px solid #6b6456;
-  border-radius: 1px;
-  background: #050504;
-  color: #e6e1d3;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid #3a352c;
+  background: var(--apex-night2);
+  color: var(--apex-cream);
   cursor: text;
   overflow: hidden;
   white-space: pre;
 }
-.apex-t-input:focus-within { border-color: #d4b47c; }
+.apex-t-input:focus-within { border-color: var(--apex-gold); }
 .apex-t-hidden-input {
   position: absolute;
   inset: 0;
@@ -2353,208 +2352,92 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   opacity: 0;
   cursor: text;
 }
-.apex-t-placeholder { color: #6d6a61; }
-.apex-t-masked, .apex-t-value { color: #e6e1d3; }
+.apex-t-placeholder { color: var(--apex-ivory-dim); opacity: 0.65; }
+.apex-t-value, .apex-t-masked { color: var(--apex-cream); }
 .apex-t-cursor {
   display: inline-block;
   margin-left: 1px;
-  color: #d4b47c;
+  color: var(--apex-gold);
   animation: apex-cursor-blink 1s steps(1) infinite;
 }
 @keyframes apex-cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-.apex-t-hints {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin-top: 0.35rem;
-  color: #6d6a61;
-  font-size: 0.68rem;
-}
-.apex-t-hints div:first-child { color: #8a8a85; }
-.apex-t-ready { padding-bottom: 0.7rem; }
-.apex-t-output {
+.apex-t-signin-hints { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.4rem; color: #6c6963; font-size: 0.7rem; }
+.apex-t-signin-hints div:first-child { color: var(--apex-ivory-dim); }
+.apex-t-signin-hints div:last-child { color: var(--apex-gold); opacity: 0.85; }
+
+/* chat stage */
+.apex-t-ready { gap: 0.3rem; }
+.apex-t-reply-label { flex: none; color: var(--apex-gold); font-size: 0.82rem; font-weight: 700; }
+.apex-t-reply-area {
   display: flex;
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
   overflow-y: auto;
-  padding-right: 0.15rem;
+  padding: 0.15rem 0 0.45rem;
   scrollbar-width: thin;
-  scrollbar-color: #3a352a transparent;
+  scrollbar-color: #3a352c transparent;
 }
-.apex-t-reply {
-  margin: 0;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid #2b2419;
-  background: #0a0a09;
-  color: #e6e1d3;
-  font: inherit;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.apex-t-prompt-area {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.apex-t-ask { color: #eaeaea; font-size: 0.72rem; }
-.apex-t-sr-submit { display: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .apex-t-progress-fill { transition: none; }
-  .apex-t-cursor { animation: none; }
-}
-
-
-/* APEX TUI stage 2: live transcript terminal */
-.apex-t { position: relative; }
-.apex-t-body { position: relative; z-index: 1; }
-.apex-t-session {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: #8a8a82;
-  font-size: 0.72rem;
-}
-.apex-t-session-left { display: inline-flex; align-items: center; gap: 0.4rem; }
-.apex-t-conn-dot { color: #7fa86f; font-size: 0.62rem; }
-.apex-t-session-tag { color: #c9a971; }
-.apex-t-reply-label { flex: none; color: #eae9e3; font-size: 0.82rem; font-weight: 700; }
-.apex-t-scroll {
-  display: flex;
-  min-height: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.65rem;
-  overflow-y: auto;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid #2e2a22;
-  background: #090908;
-  scrollbar-width: thin;
-  scrollbar-color: #3a352a transparent;
-}
-.apex-t-welcome { color: #d8d3c4; font-size: 0.84rem; line-height: 1.8; }
 .apex-t-turn { display: flex; gap: 0.45rem; }
-.apex-t-turn--user { color: #c9a971; }
-.apex-t-prompt-prefix { flex: none; color: #c9a971; }
-.apex-t-turn--assistant { color: #e8e6df; }
+.apex-t-turn--user { color: var(--apex-gold); }
+.apex-t-prompt-prefix { flex: none; color: var(--apex-gold); }
+.apex-t-turn--assistant { color: var(--apex-cream); }
 .apex-t-turn pre,
 .apex-t-help {
   margin: 0;
-  color: #e8e6df;
+  color: var(--apex-cream);
   font: inherit;
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.apex-t-help { color: #b9b3a3; padding-left: 0.9rem; }
-.apex-t-thinking { display: inline-flex; align-items: center; gap: 0.4rem; color: #8a8a82; }
-.apex-t-thinking .apex-t-spinner { color: #d4b47c; }
-.apex-t-prompt-area { flex: none; }
-.apex-t-input {
-  border-color: #3d382e;
-  background: #050504;
+.apex-t-help { color: var(--apex-ivory-dim); padding-left: 0.9rem; }
+.apex-t-processing { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--apex-cobalt); }
+.apex-t-proc-dot { color: var(--apex-cobalt); font-weight: 700; }
+.apex-t-proc-word { color: var(--apex-cobalt); }
+.apex-t-status-line { flex: none; color: var(--apex-ivory-dim); font-size: 0.72rem; }
+.apex-t-rule { height: 1px; flex: none; background: var(--apex-gold); opacity: 0.85; }
+.apex-t-prompt-line {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  min-height: 1.75rem;
+  padding: 0.12rem 0.25rem;
+  background: transparent;
+  color: var(--apex-cream);
+  cursor: text;
+  white-space: pre;
+  overflow: hidden;
 }
-.apex-t-input:focus-within { border-color: #6b6456; }
-.apex-t-hints { color: #6c6a63; }
-.apex-t-hints div:first-child { color: #6c6a63; }
-.apex-t-ask { color: #e8e6df; }
-.apex-t-cursor { color: #d4b47c; box-shadow: 0 0 6px rgba(212, 180, 124, 0.25); }
-.apex-t-progress-fill { box-shadow: 0 0 6px rgba(212, 180, 124, 0.25); }
+.apex-t-prompt-line .apex-t-cursor { color: var(--apex-gold); }
+.apex-t-hints { flex: none; color: #6c6963; font-size: 0.7rem; padding-top: 0.1rem; }
 
-/* APEX TUI sign-in stage — cobalt blue / white / grey / gold */
-.apex-t-signin {
-  border-left: 2px solid #0058e6;
-  gap: 0.55rem;
-}
-.apex-t-signin .apex-t-h { color: #ffffff; font-size: 0.98rem; }
-.apex-t-signin-sub {
-  color: #3a93ff;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-shadow: 0 0 6px rgba(58, 147, 255, 0.35);
-}
-.apex-t-signin .apex-t-label { color: #9aa3ad; }
-.apex-t-signin .apex-t-input--key {
-  border-color: #0058e6;
-  background: #050504;
-  box-shadow: inset 0 0 0 1px rgba(0, 88, 230, 0.25);
-}
-.apex-t-signin .apex-t-input--key:focus-within {
-  border-color: #3a93ff;
-  box-shadow: 0 0 0 1px rgba(58, 147, 255, 0.35), 0 0 10px rgba(0, 88, 230, 0.35);
-}
-.apex-t-signin .apex-t-cursor { color: #d4b47c; }
-.apex-t-signin-hints { margin-top: 0.5rem; }
-.apex-t-signin-hints div:first-child { color: #8a8a85; }
-.apex-t-signin-hints div:last-child { color: #d4b47c; opacity: 0.85; }
-
-/* stronger cobalt accent on the APEX sign-in stage */
-.apex-t-signin {
-  border-left: 3px solid #0058e6;
-  background: linear-gradient(90deg, rgba(0, 88, 230, 0.12), rgba(5, 8, 14, 0) 42%);
-}
-.apex-t-signin .apex-t-h::before {
-  content: "▍";
-  margin-right: 0.35rem;
-  color: #3a93ff;
-  text-shadow: 0 0 8px rgba(58, 147, 255, 0.55);
-}
-.apex-t-signin-sub { color: #4aa3ff; text-shadow: 0 0 8px rgba(58, 147, 255, 0.45); }
-.apex-t-signin .apex-t-input--key {
-  border-color: #0058e6;
-  box-shadow: inset 0 0 0 1px rgba(0, 88, 230, 0.55);
-}
-.apex-t-signin .apex-t-input--key:focus-within {
-  border-color: #3a93ff;
-  box-shadow: 0 0 0 1px rgba(58, 147, 255, 0.5), 0 0 12px rgba(0, 88, 230, 0.45);
-}
-
-/* APEX TUI boot screen: match reference layout exactly */
-.apex-t > .apex-t-divider {
-  width: auto;
-  margin: 0 1.25rem;
-}
-.apex-t-boot {
-  justify-content: flex-start;
-  gap: 0.7rem;
-  padding-top: 0.85rem;
-}
-.apex-t-loading {
-  gap: 0.55rem;
-  color: #e8e6df;
-  letter-spacing: 0.01em;
-}
-.apex-t-boot .apex-t-progress-row {
-  gap: 0.85rem;
-}
-.apex-t-boot .apex-t-progress {
-  width: 205px;
-  flex: 0 0 205px;
-  max-width: 205px;
-  border: 0;
-  background: #2b2419;
-}
-.apex-t-boot .apex-t-progress-fill {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 4px),
-    linear-gradient(90deg, #c9a971, #d4b47c);
-  box-shadow: none;
-}
-.apex-t-boot .apex-t-percent {
-  min-width: 3.2ch;
-  color: #b9a27a;
-  text-shadow: none;
-  font-size: 0.78rem;
-}
-.apex-t-boot .apex-t-muted {
-  color: #8a8a82;
+/* slash command menu: fixed 5-line window, no layout jitter */
+.apex-t-cmd-menu {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-height: calc(5 * 1.5em);
+  max-height: calc(5 * 1.5em);
+  overflow: hidden;
+  padding-top: 0.1rem;
   font-size: 0.72rem;
+  line-height: 1.5;
 }
-.apex-t-boot-caret { color: #6c6a63; font-size: 0.72rem; }
-.apex-t-emblem { width: 56px; height: 56px; }
+.apex-t-cmd { display: flex; align-items: baseline; gap: 0.45rem; color: var(--apex-ivory-dim); }
+.apex-t-cmd-arrow { width: 1ch; flex: none; color: var(--apex-gold); }
+.apex-t-cmd-name { width: 8.5rem; flex: none; color: var(--apex-bronze); }
+.apex-t-cmd-desc { color: var(--apex-ivory-dim); opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apex-t-cmd.is-active { color: var(--apex-cream); font-weight: 700; }
+.apex-t-cmd.is-active .apex-t-cmd-name { color: var(--apex-cream); }
+.apex-t-cmd.is-active .apex-t-cmd-desc { color: var(--apex-cream); opacity: 0.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-t-cursor,
+  .apex-t-boot-caret { animation: none; }
+  .apex-t::after { display: none; }
+}

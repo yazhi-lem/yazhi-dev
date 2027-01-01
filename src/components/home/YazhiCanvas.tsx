@@ -177,6 +177,14 @@ export function YazhiCanvas() {
     );
   };
 
+  const switchMode = (next: "gui" | "tui") => {
+    if (next === "tui") {
+      setQueueIndex(HOME_TALK_LINES.length);
+      setCurrent(null);
+    }
+    setMode(next);
+  };
+
   const flash = (message: string) => {
     setStatusFlash(message);
     if (flashTimer.current) clearTimeout(flashTimer.current);
@@ -983,7 +991,7 @@ export function YazhiCanvas() {
                       type="button"
                       role="menuitem"
                       className="home-xp-menuitem"
-                      onClick={() => { setMode("gui"); setOpenMenu(null); }}
+                      onClick={() => { switchMode("gui"); setOpenMenu(null); }}
                     >
                       <span className="home-xp-check">{mode === "gui" ? "✓" : ""}</span>
                       <span>Switch to GUI Mode</span>
@@ -992,7 +1000,7 @@ export function YazhiCanvas() {
                       type="button"
                       role="menuitem"
                       className="home-xp-menuitem"
-                      onClick={() => { setMode("tui"); setOpenMenu(null); }}
+                      onClick={() => { switchMode("tui"); setOpenMenu(null); }}
                     >
                       <span className="home-xp-check">{mode === "tui" ? "✓" : ""}</span>
                       <span>Switch to APEX TUI (Terminal Mode)</span>
@@ -1051,7 +1059,7 @@ export function YazhiCanvas() {
                   role="tab"
                   aria-selected={mode === "gui"}
                   className={`home-os-tab${mode === "gui" ? " is-active" : ""}`}
-                  onClick={() => setMode("gui")}
+                  onClick={() => switchMode("gui")}
                 >
                   GUI (Active)
                 </button>
@@ -1060,7 +1068,7 @@ export function YazhiCanvas() {
                   role="tab"
                   aria-selected={mode === "tui"}
                   className={`home-os-tab${mode === "tui" ? " is-active" : ""}`}
-                  onClick={() => setMode("tui")}
+                  onClick={() => switchMode("tui")}
                 >
                   APEX TUI (Terminal Mode)
                 </button>
@@ -1201,7 +1209,16 @@ export function YazhiCanvas() {
                   }
                   void sendMessage(text);
                 }}
-                onExit={() => setMode("gui")}
+                onExit={() => switchMode("gui")}
+                onReset={() => {
+                  abortRef.current?.abort();
+                  setHistory([]);
+                  setCurrent(null);
+                  setStreaming(false);
+                  setStreamText("");
+                  setQueueIndex(HOME_TALK_LINES.length);
+                  setDraft("");
+                }}
               />
             )}
             <footer className="home-os-statusbar" lang="ta">
