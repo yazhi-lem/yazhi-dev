@@ -490,7 +490,13 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 }
 .home-lang__button:hover { border-color: color-mix(in oklab, var(--ivory) 30%, transparent); }
 .home-lang__button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.home-lang__button .home-lang__caret { width: 0.7rem; height: 0.7rem; }
+.home-lang__button .home-lang__caret {
+  position: static;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  transform: none;
+}
 .home-lang__menu {
   position: absolute;
   top: calc(100% + 0.35rem);
