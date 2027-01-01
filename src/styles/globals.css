@@ -3112,13 +3112,25 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   height: 100%;
   display: block;
   pointer-events: none;
-  opacity: 0.5;
+  opacity: 0.75;
   mix-blend-mode: screen;
-  filter: saturate(1.08);
+  filter: saturate(1.05);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 88%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 88%, transparent 100%);
 }
-.site-footer__inner { position: relative; z-index: 1; display: flex; flex-direction: column; }
+.site-footer__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  padding-left: clamp(1.1rem, 3vw, 2.25rem);
+  padding-right: clamp(1.1rem, 3vw, 2.25rem);
+}
+.site-footer__top { align-items: flex-start; }
+.site-footer__brand { margin-right: auto; }
+.site-footer__cols { margin-left: auto; }
 .site-footer__top { padding-bottom: 1.25rem; }
 .site-footer__bottom { margin-top: 0.35rem; padding-top: 0.85rem; }
 .site-footer .site-footer__wordmark {

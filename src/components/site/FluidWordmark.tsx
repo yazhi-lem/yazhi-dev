@@ -64,11 +64,11 @@ export function FluidWordmark() {
       octx.clearRect(0, 0, w, h);
       octx.font = `italic 700 ${fontSize}px ${family}`;
       octx.fillStyle = "#fff";
-      octx.textAlign = "center";
+      octx.textAlign = "right";
       octx.textBaseline = "middle";
-      octx.fillText(text, w / 2, h * 0.56);
+      octx.fillText(text, w * 0.965, h * 0.58);
       const data = octx.getImageData(0, 0, off.width, off.height).data;
-      const gap = Math.max(2.5, Math.round(Math.min(w, h) / 150));
+      const gap = Math.max(2, Math.round(Math.min(w, h) / 185));
       const pts: Point[] = [];
       for (let y = 0; y < h; y += gap) {
         for (let x = 0; x < w; x += gap) {
@@ -88,7 +88,7 @@ export function FluidWordmark() {
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       targets = [sampleText("யாழி", true), sampleText("YAZHI", false)];
-      const maxCount = Math.min(2400, Math.max(targets[0].length, targets[1].length, 420));
+      const maxCount = Math.min(4600, Math.max(targets[0].length, targets[1].length, 900));
       if (!hasSize || particles.length !== maxCount) {
         particles = Array.from({ length: maxCount }, (_, i) => ({
           x: w / 2 + (Math.random() - 0.5) * w,
@@ -96,7 +96,7 @@ export function FluidWordmark() {
           vx: 0,
           vy: 0,
           seed: i * 0.37 + Math.random() * 6,
-          size: 1.25 + Math.random() * 1.55,
+          size: 0.72 + Math.random() * 0.95,
           tone: Math.random(),
         }));
         hasSize = true;
@@ -113,10 +113,12 @@ export function FluidWordmark() {
       ctx.globalCompositeOperation = "lighter";
 
       // switch Tamil ↔ English every ~4.4s
-      if (!reduced && now - lastSwitch > 5200) {
+      if (!reduced && now - lastSwitch > 5600) {
         shape = (shape + 1) % 2;
         lastSwitch = now;
       }
+      const transition = reduced ? 0 : Math.min(1, (now - lastSwitch) / 1700);
+      const morph = Math.sin(transition * Math.PI);
       const current = targets[shape];
       const time = now / 1000;
 
@@ -125,12 +127,13 @@ export function FluidWordmark() {
         const target = current.length
           ? current[Math.min(current.length - 1, Math.floor((i / particles.length) * current.length))]
           : { x: w / 2, y: h / 2 };
-        const tx = target.x + Math.sin(time * 0.9 + p.seed) * 2.2;
-        const ty = target.y + Math.cos(time * 0.8 + p.seed * 1.4) * 2.2;
-        p.vx += (tx - p.x) * 0.013;
-        p.vy += (ty - p.y) * 0.013;
-        p.vx += Math.sin(time * 1.1 + p.seed) * 0.022;
-        p.vy += Math.cos(time * 1.3 + p.seed) * 0.022;
+        const tx = target.x + Math.sin(time * 0.9 + p.seed) * 1.5;
+        const ty = target.y + Math.cos(time * 0.8 + p.seed * 1.4) * 1.5;
+        p.vx += (tx - p.x) * 0.0105;
+        p.vy += (ty - p.y) * 0.0105;
+        const swirl = 0.016 + morph * 0.05;
+        p.vx += Math.sin(time * 1.05 + p.seed) * swirl + morph * Math.cos(p.seed * 2.3) * 0.05;
+        p.vy += Math.cos(time * 1.2 + p.seed) * swirl + morph * Math.sin(p.seed * 2.1) * 0.05;
 
         if (mouse.active) {
           const dx = p.x - mouse.x;
@@ -142,14 +145,14 @@ export function FluidWordmark() {
             p.vy += (dy / dist) * force;
           }
         }
-        p.vx *= 0.915;
-        p.vy *= 0.915;
+        p.vx *= 0.925;
+        p.vy *= 0.925;
         p.x += p.vx;
         p.y += p.vy;
 
         const grad = p.tone * 0.55 + (p.x / Math.max(1, w)) * 0.75;
         const [r, g, b] = colorAt(grad);
-        const alpha = 0.62 + 0.36 * Math.abs(Math.sin(time * 0.7 + p.seed));
+        const alpha = 0.58 + 0.4 * Math.abs(Math.sin(time * 0.7 + p.seed));
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
