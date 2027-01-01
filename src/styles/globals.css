@@ -3370,3 +3370,54 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   color: #f8f5ef;
   line-height: 1.15;
 }
+
+
+/* Open Sangam CTA: gold glitter button */
+.home-pillars__btn--primary {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background:
+    linear-gradient(110deg, #a9833c 0%, #d3b36a 20%, #f6e3ae 36%, #fff8e2 46%, #d3b36a 58%, #b58f47 74%, #d3b36a 100%);
+  background-size: 260% 100%;
+  box-shadow: 0 6px 24px -8px rgba(211, 179, 106, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #07101c;
+  font-weight: 700;
+  animation: gold-glitter 3.4s linear infinite;
+}
+.home-pillars__btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.6) 47%, transparent 64%);
+  transform: translateX(-130%);
+  animation: gold-sheen 3.8s ease-in-out infinite;
+}
+.home-pillars__btn--primary:hover {
+  background-color: transparent;
+  filter: brightness(1.05);
+}
+@keyframes gold-glitter {
+  0% { background-position: 120% 0; }
+  100% { background-position: -140% 0; }
+}
+@keyframes gold-sheen {
+  0%, 35% { transform: translateX(-130%); }
+  70%, 100% { transform: translateX(130%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-pillars__btn--primary,
+  .home-pillars__btn--primary::after { animation: none; }
+}
+.home-sangam__avai-head em { font-family: var(--font-body); letter-spacing: normal; text-transform: none; font-size: 0.72rem; }
+
+/* /chat pulavar avatar images */
+.yz-chat__avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  image-rendering: auto;
+}

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react";
 import { parseColor } from "@/components/home/fireworks";
 import { runOcean } from "@/components/home/ocean";
-import { YazhiMark } from "@/components/ui/YazhiMark";
 import { AGENTS, getAgent } from "@/lib/chat/agents";
 import { streamReply } from "@/lib/chat/stream";
 import type { Message as ChatTurn } from "@/lib/chat/types";
@@ -226,7 +225,7 @@ export function YazhiChat() {
         <aside className={`yz-chat__sidebar${sidebarOpen ? " is-open" : ""}`}>
           <Link href="/" className="yz-chat__brand" aria-label={t("chat.homeLabel")}>
             <span className="yz-chat__brand-mark">
-              <YazhiMark size={26} />
+              <img src="/brand/avai/avatars/nakkirar.png" alt="" width={26} height={26} className="yz-chat__avatar-img" />
             </span>
             <span className="yz-chat__brand-text">
               <strong lang="ta">{t("chat.brand")}</strong>
@@ -287,7 +286,7 @@ export function YazhiChat() {
 
           <div className="yz-chat__sidebar-foot">
             <span className="yz-chat__agent-avatar">
-              <YazhiMark size={22} />
+              <img src="/brand/avai/avatars/nakkirar.png" alt="" width={22} height={22} className="yz-chat__avatar-img" />
             </span>
             <span className="yz-chat__agent-meta">
               <strong>{name}</strong>
@@ -313,7 +312,7 @@ export function YazhiChat() {
             </button>
             <div className="yz-chat__heading">
               <span className="yz-chat__heading-mark">
-                <YazhiMark size={26} />
+                <img src="/brand/avai/avatars/nakkirar.png" alt="" width={26} height={26} className="yz-chat__avatar-img" />
               </span>
               <div>
                 <h1>{name}</h1>
@@ -339,7 +338,7 @@ export function YazhiChat() {
             {!hasUserMessage && (
               <section className="yz-chat__welcome" aria-label={t("chat.welcomeStarts")}>
                 <div className="yz-chat__welcome-mark">
-                  <YazhiMark size={38} />
+                  <img src="/brand/avai/avatars/nakkirar.png" alt="" width={38} height={38} className="yz-chat__avatar-img" />
                 </div>
                 <h2>யாழி — தமிழில் உரையாடுங்கள்</h2>
                 <p>உங்கள் கேள்வியைத் தமிழிலோ ஆங்கிலத்திலோ எழுதுங்கள். யாழி அதைத் தமிழாக்கி, தமிழிலேயே பதிலளிக்கும்.</p>
@@ -371,7 +370,7 @@ export function YazhiChat() {
                         <path d="M3.8 17c.5-3.4 3-5 6.2-5s5.7 1.6 6.2 5" fill="currentColor" />
                       </svg>
                     ) : (
-                      <YazhiMark size={20} />
+                      <img src="/brand/avai/avatars/nakkirar.png" alt="" width={20} height={20} className="yz-chat__avatar-img" />
                     )}
                   </span>
                   <div className="yz-chat__msg-body">

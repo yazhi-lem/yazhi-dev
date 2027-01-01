@@ -1,9 +1,9 @@
 const AVAI = [
-  { ta: "ஔவையார்", en: "Avvaiyar", role: "Q&A grounded in verses", tone: "gold" },
-  { ta: "தொல்காப்பியர்", en: "Tholkappiyar", role: "Grammar & scenario extraction", tone: "teal" },
-  { ta: "கபிலர்", en: "Kapilar", role: "Poem recreation", tone: "rose" },
-  { ta: "பரணர்", en: "Paranar", role: "Imagery & visual prompts", tone: "blue" },
-  { ta: "நக்கீரர்", en: "Nakkirar", role: "Convener & routing", tone: "violet" },
+  { ta: "ஔவையார்", role: "பாடல் சான்றுகளுடன் விளக்கம்", tone: "gold" },
+  { ta: "தொல்காப்பியர்", role: "இலக்கணம் மற்றும் சூழல் அறிதல்", tone: "teal" },
+  { ta: "கபிலர்", role: "பாடல் புனைவு", tone: "rose" },
+  { ta: "பரணர்", role: "உருவகமும் காட்சி விளக்கமும்", tone: "blue" },
+  { ta: "நக்கீரர்", role: "அவை தொடர்பு ஒருங்கிணைப்பு", tone: "violet" },
 ];
 
 export function HomePillars() {
@@ -12,29 +12,29 @@ export function HomePillars() {
       <div className="home-pillars__inner">
         <div className="home-sangam__grid">
           <div className="home-sangam__copy">
-            <p className="home-pillars__eyebrow">திறந்த சங்கம் · Open Sangam</p>
+            <p className="home-pillars__eyebrow">திறந்த சங்கம்</p>
             <h2 id="pillars-title">
               சங்க இலக்கியம்,
               <br />
-              <span>அவையில் அறிக.</span>
+              <span>அவைகுள் நுழை.</span>
             </h2>
             <p className="home-pillars__lead" lang="ta">
               பதினெண் சங்க நூல்கள், 2,552 பாடல்கள் — வரி வரியாகச் சொல் விளக்கத்துடன்,
               3D திணை நிலங்களுடன், நவீன உலாவியில் திறந்த மூலமாக.
             </p>
 
-            <div className="home-sangam__stats" aria-label="Open Sangam figures">
+            <div className="home-sangam__stats" aria-label="திறந்த சங்கம்">
               <div>
                 <strong>18</strong>
-                <span lang="ta">நூல்கள் · Works</span>
+                <span lang="ta">நூல்கள்</span>
               </div>
               <div>
                 <strong>2,552</strong>
-                <span lang="ta">பாடல்கள் · Verses</span>
+                <span lang="ta">பாடல்கள்</span>
               </div>
               <div>
                 <strong>5</strong>
-                <span lang="ta">அவை முகவர்கள் · Avai agents</span>
+                <span lang="ta">அவை முகவர்கள்</span>
               </div>
             </div>
 
@@ -45,33 +45,32 @@ export function HomePillars() {
                 rel="noreferrer"
                 className="home-pillars__btn home-pillars__btn--primary"
               >
-                <span lang="ta">சங்கத்தைத் திற</span> · Explore →
+                <span lang="ta">அவைகுள் நுழைக</span> <span aria-hidden="true">→</span>
               </a>
               <a
                 href="https://github.com/yazhi-lem/open-sangam"
                 target="_blank"
                 rel="noreferrer"
                 className="home-pillars__btn"
+                lang="ta"
               >
-                GitHub ↗
+                கிட்ஹப் ↗
               </a>
             </div>
           </div>
 
-          <aside className="home-sangam__avai" aria-label="Sangam Avai">
+          <aside className="home-sangam__avai" aria-label="சங்க அவை">
             <div className="home-sangam__avai-head">
               <span lang="ta">சங்க அவை</span>
-              <em>Sangam Avai</em>
+              <em lang="ta">ஐந்து முகவர்கள்</em>
             </div>
             <ul className="home-avai-list">
               {AVAI.map((p) => (
-                <li key={p.en} className={`home-avai-item home-avai-item--${p.tone}`}>
+                <li key={p.ta} className={`home-avai-item home-avai-item--${p.tone}`}>
                   <span className="home-avai-dot" aria-hidden="true" />
                   <div>
                     <strong lang="ta">{p.ta}</strong>
-                    <span>
-                      {p.en} · {p.role}
-                    </span>
+                    <span lang="ta">{p.role}</span>
                   </div>
                 </li>
               ))}
