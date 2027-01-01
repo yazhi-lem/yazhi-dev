@@ -29,7 +29,7 @@ import {
   type TalkLine,
 } from "@/lib/home-intro";
 import { useLocale } from "@/lib/i18n";
-import { blobTo16kPcm, transcribeWithTinyASR } from "@/lib/stt/tinyasr";
+import { createLiveTinyASR, prefetchTinyASR, type LiveSession } from "@/lib/stt/tinyasr";
 
 type ChatLine = { id: number; role: "mark" | "you"; text: string };
 type CurrentLine = TalkLine & { id: number; kind: "script" | "reply" };
@@ -112,84 +112,37 @@ export function YazhiCanvas() {
   const [recording, setRecording] = useState(false);
   const [sttBusy, setSttBusy] = useState(false);
   const [sttNote, setSttNote] = useState("");
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
   const micStreamRef = useRef<MediaStream | null>(null);
-  const stopTracks = () => {
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const liveRef = useRef<LiveSession | null>(null);
+  const baseDraftRef = useRef("");
+
+  const stopAudio = () => {
     micStreamRef.current?.getTracks().forEach((track) => track.stop());
     micStreamRef.current = null;
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
   };
 
   useEffect(
     () => () => {
       for (const timer of miniTimers.current) clearTimeout(timer);
       abortRef.current?.abort();
-      try {
-        recorderRef.current?.stop();
-      } catch {
-        // already stopped
-      }
-      stopTracks();
+      stopAudio();
+      void liveRef.current?.stop().catch(() => {});
+      liveRef.current = null;
     },
     [],
   );
 
-  const appendSpeech = (text: string) => {
-    const clean = text.trim();
-    if (!clean) return;
-    setDraft((prev) => (prev.trim() ? `${prev.trim()} ${clean}` : clean));
-  };
-
-  const toggleMic = async () => {
-    if (sttBusy) return;
-    if (recording) {
-      recorderRef.current?.stop();
-      return;
-    }
-    if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setSttNote("STT needs microphone recording support");
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micStreamRef.current = stream;
-      chunksRef.current = [];
-      const recorder = new MediaRecorder(stream);
-      recorderRef.current = recorder;
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunksRef.current.push(event.data);
-      };
-      recorder.onstop = async () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        chunksRef.current = [];
-        recorderRef.current = null;
-        stopTracks();
-        setRecording(false);
-        if (!blob.size) return;
-        setSttBusy(true);
-        try {
-          const pcm = await blobTo16kPcm(blob);
-          const text = await transcribeWithTinyASR(pcm, setSttNote);
-          if (text.trim()) {
-            appendSpeech(text);
-            setSttNote("");
-          } else {
-            setSttNote("TinyASR heard nothing");
-          }
-        } catch (err) {
-          setSttNote(`TinyASR: ${(err as Error).message}`);
-        } finally {
-          setSttBusy(false);
-        }
-      };
-      recorder.start();
-      setRecording(true);
-      setSttNote("Listening… tap mic to stop");
-    } catch {
-      stopTracks();
-      setSttNote("Microphone permission needed");
-    }
-  };
+  // warm the on-device model once the chat stage is visible so mic is instant
+  useEffect(() => {
+    if (!talkSeen) return;
+    const timer = setTimeout(() => {
+      void prefetchTinyASR().catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [talkSeen]);
 
   const popMini = (key: string) => {
     setPoppedMini((prev) => ({ ...prev, [key]: true }));
@@ -202,6 +155,68 @@ export function YazhiCanvas() {
         });
       }, 450),
     );
+  };
+
+  const toggleMic = async () => {
+    if (sttBusy) return;
+    if (recording) {
+      setRecording(false);
+      setSttBusy(true);
+      setSttNote("Finalizing…");
+      const session = liveRef.current;
+      liveRef.current = null;
+      stopAudio();
+      try {
+        const text = (await session?.stop())?.trim() ?? "";
+        const base = baseDraftRef.current.trim();
+        if (text) setDraft(base ? `${base} ${text}` : text);
+        setSttNote(text ? "" : "TinyASR heard nothing");
+      } catch (err) {
+        setSttNote(`TinyASR: ${(err as Error).message}`);
+      }
+      setSttBusy(false);
+      return;
+    }
+    if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
+      setSttNote("STT needs microphone recording support");
+      return;
+    }
+    setSttBusy(true);
+    baseDraftRef.current = draft;
+    try {
+      const session = await createLiveTinyASR("ta", {
+        onStage: setSttNote,
+        onInterim: (text) => {
+          const base = baseDraftRef.current.trim();
+          setDraft(base ? `${base} ${text}` : text);
+        },
+      });
+      liveRef.current = session;
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+      micStreamRef.current = stream;
+      const ctx = new AudioContext();
+      await ctx.audioWorklet.addModule("/tinyasr/mic-worklet.js");
+      const source = ctx.createMediaStreamSource(stream);
+      const node = new AudioWorkletNode(ctx, "tiny-mic");
+      node.port.onmessage = (event: MessageEvent<Float32Array>) => {
+        session.push(event.data);
+      };
+      source.connect(node);
+      if (ctx.state === "suspended") await ctx.resume();
+      audioCtxRef.current = ctx;
+      setRecording(true);
+      setSttNote("Listening (TinyASR live)…");
+      setSttBusy(false);
+    } catch (err) {
+      stopAudio();
+      void liveRef.current?.stop().catch(() => {});
+      liveRef.current = null;
+      setRecording(false);
+      setSttBusy(false);
+      setSttNote(`TinyASR: ${(err as Error).message}`);
+    }
   };
 
   const currentChars = useMemo(() => (current ? graphemes(current.text) : []), [current]);

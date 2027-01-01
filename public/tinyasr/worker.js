@@ -3,6 +3,9 @@ let MEM = null;
 let x = null;
 let vad = null;
 const models = {};
+let S = 0;
+let M = 0;
+const BEAM = 1;
 const mem = () => new Uint8Array(MEM.buffer);
 function str(p) {
   if (!p) return null;
@@ -55,6 +58,19 @@ function create(make, lang) {
   if (!p) throw new Error(e || "could not start recognition");
   return p;
 }
+function newSession(lang) {
+  return create((l, err, n) => x.tinyasr_session_new(M, l, x.tinyasr_clock(), BEAM, 0, err, n), lang);
+}
+function stopSession(id) {
+  if (!S) {
+    postMessage({ type: "events", id, ev: [], final: true });
+    return;
+  }
+  const ev = JSON.parse(str(x.tinyasr_session_finish(S)));
+  x.tinyasr_session_free(S);
+  S = 0;
+  postMessage({ type: "events", id, ev, final: true });
+}
 onmessage = async (ev) => {
   const m = ev.data;
   try {
@@ -69,6 +85,21 @@ onmessage = async (ev) => {
       const t = performance.now();
       load(m.file, m.buf);
       postMessage({ type: "loaded", file: m.file, ms: performance.now() - t });
+    } else if (m.type === "start") {
+      if (S) {
+        x.tinyasr_session_free(S);
+        S = 0;
+      }
+      M = models[m.file];
+      if (!M) throw new Error("model not loaded");
+      S = newSession(m.lang);
+      postMessage({ type: "started", id: m.id });
+    } else if (m.type === "audio") {
+      if (!S) return;
+      const ev = JSON.parse(str(withPcm(m.x, (p) => x.tinyasr_session_push(S, p, m.x.length))));
+      postMessage({ type: "events", id: m.id, ev });
+    } else if (m.type === "stop") {
+      stopSession(m.id);
     } else if (m.type === "file") {
       const t = performance.now();
       const f = create((l, err, n) => x.tinyasr_file_new(models[m.file], l, 1, err, n), m.lang);
