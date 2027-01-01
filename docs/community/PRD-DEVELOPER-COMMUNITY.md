@@ -91,7 +91,7 @@ flowchart LR
   with "Phone... stays in your browser — never sent to a server" in the
   existing privacy note.
 - The Discord link (`LINKS.discord`) is real and already public
-  (`discord.gg/yazhi`). This is the one part of the flow that is fully live
+  (`discord.gg/z3Fba8T8d5`). This is the one part of the flow that is fully live
   today.
 - The Yazhi API / Circle account is **not** created automatically in this
   phase. The panel says so, honestly, and points at this document.

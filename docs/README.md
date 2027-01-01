@@ -30,6 +30,12 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`community/PRD-DEVELOPER-COMMUNITY.md`](community/PRD-DEVELOPER-COMMUNITY.md) | Community PRD |
 | [`community/PROPOSAL-YAZHI-DEV-V3.md`](community/PROPOSAL-YAZHI-DEV-V3.md) | Draft v3 proposal — dates replanning, not a live plan |
 
+## Content drafts
+
+| Document | Covers |
+|---|---|
+| [`content/home-ta.md`](content/home-ta.md) | Tamil home page copy (draft for review; not live on the site) |
+
 ## Reference and generated material
 
 | Path | Covers |
