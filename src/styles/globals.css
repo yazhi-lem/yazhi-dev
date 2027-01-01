@@ -2514,3 +2514,47 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   border-color: #3a93ff;
   box-shadow: 0 0 0 1px rgba(58, 147, 255, 0.5), 0 0 12px rgba(0, 88, 230, 0.45);
 }
+
+/* APEX TUI boot screen: match reference layout exactly */
+.apex-t > .apex-t-divider {
+  width: auto;
+  margin: 0 1.25rem;
+}
+.apex-t-boot {
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding-top: 0.85rem;
+}
+.apex-t-loading {
+  gap: 0.55rem;
+  color: #e8e6df;
+  letter-spacing: 0.01em;
+}
+.apex-t-boot .apex-t-progress-row {
+  gap: 0.85rem;
+}
+.apex-t-boot .apex-t-progress {
+  width: 205px;
+  flex: 0 0 205px;
+  max-width: 205px;
+  border: 0;
+  background: #2b2419;
+}
+.apex-t-boot .apex-t-progress-fill {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, #c9a971, #d4b47c);
+  box-shadow: none;
+}
+.apex-t-boot .apex-t-percent {
+  min-width: 3.2ch;
+  color: #b9a27a;
+  text-shadow: none;
+  font-size: 0.78rem;
+}
+.apex-t-boot .apex-t-muted {
+  color: #8a8a82;
+  font-size: 0.72rem;
+}
+.apex-t-boot-caret { color: #6c6a63; font-size: 0.72rem; }
+.apex-t-emblem { width: 56px; height: 56px; }

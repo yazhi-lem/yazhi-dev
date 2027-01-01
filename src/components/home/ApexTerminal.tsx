@@ -30,20 +30,20 @@ function DotMatrixEmblem() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const size = 52;
+    const size = 56;
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     ctx.scale(dpr, dpr);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const circles = [
-      { cx: 16, cy: 12, r: 7 },
-      { cx: 35, cy: 13, r: 8.4 },
-      { cx: 26, cy: 34, r: 11.6 },
+      { cx: 16, cy: 13, r: 7.2 },
+      { cx: 35, cy: 14, r: 8.8 },
+      { cx: 26, cy: 36, r: 12.2 },
     ];
     type Dot = { x: number; y: number; phase: number; base: number };
     const dots: Dot[] = [];
-    for (let y = 3; y <= 49; y += 4) {
-      for (let x = 3; x <= 49; x += 4) {
+    for (let y = 4; y <= 52; y += 4) {
+      for (let x = 4; x <= 52; x += 4) {
         if (circles.some((c) => Math.hypot(x - c.cx, y - c.cy) <= c.r)) {
           dots.push({ x, y, phase: (x * 1.7 + y * 2.3) % 6.28, base: 0.58 + ((x + y) % 5) * 0.08 });
         }
@@ -222,7 +222,7 @@ export function ApexTerminal({
         >
           <div className="apex-t-loading">
             <span className="apex-t-spinner">{SPINNER[spinner]}</span>
-            <span>loading apex · {phase}</span>
+            <span>loading apex  ·  {phase}</span>
           </div>
           <div className="apex-t-progress-row">
             <div className="apex-t-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
