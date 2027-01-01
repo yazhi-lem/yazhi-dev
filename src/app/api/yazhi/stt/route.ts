@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
   const endpoint =
     process.env.TINYASR_ENDPOINT?.trim() ||
-    `https://api-inference.huggingface.co/models/${MODEL_ID}`;
+    `https://router.huggingface.co/hf-inference/models/${MODEL_ID}`;
   const token =
     process.env.HF_TOKEN?.trim() ||
     process.env.HUGGINGFACE_API_KEY?.trim() ||

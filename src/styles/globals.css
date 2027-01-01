@@ -649,6 +649,7 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 .home-os-title {
   display: inline-flex;
   min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
   gap: 0.45rem;
   font-family: Tahoma, Verdana, "Segoe UI", sans-serif;
@@ -702,7 +703,7 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 .home-os-controls {
   display: inline-flex;
   gap: 2px;
-  margin-left: 0.25rem;
+  margin-left: auto;
 }
 .home-os-controls i {
   display: grid;
@@ -768,17 +769,17 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   display: flex;
   flex: none;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 1.55rem;
-  padding: 0.22rem 0.75rem;
+  gap: 0.3rem;
+  min-height: 0;
+  padding: 1px 8px;
   border-bottom: 1px solid #28425f;
   background: #13263d;
   color: #c9e4f8;
   font-family: Tahoma, Verdana, "Segoe UI", sans-serif;
-  font-size: 0.68rem;
-  line-height: 1.4;
+  font-size: 0.56rem;
+  line-height: 1.35;
 }
-.home-os-subbar svg { flex: none; }
+.home-os-subbar svg { width: 10px; height: 10px; flex: none; }
 
 /* slim beige XP status bar */
 .home-os-statusbar {

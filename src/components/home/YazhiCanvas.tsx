@@ -133,6 +133,55 @@ export function YazhiCanvas() {
     [],
   );
 
+  const appendSpeech = (text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setDraft((prev) => (prev.trim() ? `${prev.trim()} ${clean}` : clean));
+  };
+
+  const startBrowserSpeech = () => {
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: ((event: { error: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: ((event: { error: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+    };
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) {
+      setSttNote("STT unavailable — set HF_TOKEN for TinyASR");
+      setSttBusy(false);
+      return;
+    }
+    const rec = new Ctor();
+    rec.lang = "ta-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript ?? "";
+      appendSpeech(transcript);
+      setSttNote(transcript.trim() ? "" : "Heard nothing");
+    };
+    rec.onerror = (event) => setSttNote(`Browser STT: ${event.error}`);
+    rec.onend = () => setSttBusy(false);
+    setSttBusy(true);
+    setSttNote("Listening (browser STT fallback)…");
+    rec.start();
+  };
+
   const toggleMic = async () => {
     if (sttBusy) return;
     if (recording) {
@@ -140,7 +189,7 @@ export function YazhiCanvas() {
       return;
     }
     if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setSttNote("STT unavailable in this browser");
+      startBrowserSpeech();
       return;
     }
     try {
@@ -175,10 +224,11 @@ export function YazhiCanvas() {
             setSttNote("TinyASR heard nothing");
           }
         } catch (err) {
-          setSttNote((err as Error).message);
-        } finally {
-          setSttBusy(false);
+          setSttNote(`${(err as Error).message} — trying browser STT`);
+          startBrowserSpeech();
+          return;
         }
+        setSttBusy(false);
       };
       recorder.start();
       setRecording(true);
@@ -802,14 +852,6 @@ export function YazhiCanvas() {
             <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
             <span className="home-os-statussep" aria-hidden="true">|</span>
             <span>{sttNote || "Live Stream"}</span>
-            <span className="home-os-statussep" aria-hidden="true">|</span>
-            <button
-              type="button"
-              className="home-os-statusaction"
-              onClick={() => setMode(mode === "gui" ? "tui" : "gui")}
-            >
-              ⚡ switch to APEX TUI
-            </button>
           </footer>
         </div>
       </section>
