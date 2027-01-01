@@ -201,7 +201,7 @@ export function YazhiCanvas() {
     setQueueIndex(HOME_TALK_LINES.length);
     setDraft("");
     setConfirmNew(false);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     flash("New chat started");
   };
 
@@ -268,10 +268,10 @@ export function YazhiCanvas() {
     try {
       const text = await navigator.clipboard.readText();
       if (text) setDraft((prev) => (prev.trim() ? `${prev} ${text}` : text));
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
       flash("Pasted from clipboard");
     } catch {
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
       flash("Clipboard blocked — press Ctrl+V in the input");
     }
   };
@@ -287,7 +287,7 @@ export function YazhiCanvas() {
   const clearInput = () => {
     setOpenMenu(null);
     setDraft("");
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     flash("Input cleared");
   };
 

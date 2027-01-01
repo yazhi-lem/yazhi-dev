@@ -101,7 +101,7 @@ export function ApexTerminal({
   const extraId = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const promptInputRef = useRef<HTMLInputElement>(null);
-  const replyEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const visibleTurns = useMemo(() => history.slice(clearIndex), [history, clearIndex]);
 
@@ -141,15 +141,17 @@ export function ApexTerminal({
     return () => clearInterval(id);
   }, [stage, streaming]);
 
-  // keep keyboard focus inside the terminal through stage changes
+  // keep keyboard focus inside the terminal without ever scrolling the page
   useEffect(() => {
-    if (stage === 2) promptInputRef.current?.focus();
-    else rootRef.current?.focus();
+    if (stage === 2) promptInputRef.current?.focus({ preventScroll: true });
+    else rootRef.current?.focus({ preventScroll: true });
   }, [stage]);
 
-  // autoscroll newest replies
+  // autoscroll the terminal's own transcript container (never the page)
   useEffect(() => {
-    if (stage === 2) replyEndRef.current?.scrollIntoView({ block: "end" });
+    if (stage !== 2) return;
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [stage, visibleTurns.length, streamText, extraLines.length]);
 
   const phase = progress < 35 ? "starting apex" : progress < 75 ? "preparing interface" : "connecting session";
@@ -244,7 +246,7 @@ export function ApexTerminal({
           </div>
 
           <div className="apex-t-reply-label">Reply</div>
-          <div className="apex-t-scroll" role="log" aria-live="polite" aria-label="Terminal transcript">
+          <div ref={scrollRef} className="apex-t-scroll" role="log" aria-live="polite" aria-label="Terminal transcript">
             {visibleTurns.length === 0 && extraLines.length === 0 && !streaming ? (
               <div className="apex-t-welcome" lang="ta">
                 உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்...
@@ -289,7 +291,6 @@ export function ApexTerminal({
                 )}
               </>
             )}
-            <div ref={replyEndRef} />
           </div>
 
           <div className="apex-t-divider" />
@@ -297,7 +298,7 @@ export function ApexTerminal({
           <div className="apex-t-prompt-area">
             <div className="apex-t-muted">{streaming ? "Status: streaming..." : "Status: ready"}</div>
             <label className="apex-t-label apex-t-ask" htmlFor="apex-t-prompt">Ask</label>
-            <div className="apex-t-input" onClick={() => promptInputRef.current?.focus()}>
+            <div className="apex-t-input" onClick={() => promptInputRef.current?.focus({ preventScroll: true })}>
               {prompt ? (
                 <span className="apex-t-value">{prompt}</span>
               ) : (
