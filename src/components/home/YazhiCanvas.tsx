@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -9,6 +10,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { LOCALES, LOCALE_META, graphemes, isLocale } from "@yazhi/i18n";
 import { YazhiMark } from "@/components/ui/YazhiMark";
@@ -81,8 +83,14 @@ function useTypedCount(total: number, speed: number, delay: number, reduced: boo
     Talk brings the same marks back as feeling characters: they type their
     Tamil greeting one turn at a time, then wait behind a long pill composer
     to type a question. Each bubble still sounds its yazh when tapped. */
+type MenuName = "file" | "edit" | "view" | "help" | null;
+type WinSize = { w: number; h: number };
+
 export function YazhiCanvas() {
   const { locale, setLocale } = useLocale();
+  const router = useRouter();
+  const windowRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const experienceRef = useRef<HTMLElement>(null);
   const sea = useRef<HTMLCanvasElement>(null);
   const talkRef = useRef<HTMLElement>(null);
@@ -116,6 +124,16 @@ export function YazhiCanvas() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const liveRef = useRef<LiveSession | null>(null);
   const baseDraftRef = useRef("");
+  const [closed, setClosed] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+  const [winSize, setWinSize] = useState<WinSize | null>(null);
+  const [resizing, setResizing] = useState(false);
+  const resizeStart = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [openMenu, setOpenMenu] = useState<MenuName>(null);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [statusFlash, setStatusFlash] = useState("");
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stopAudio = () => {
     micStreamRef.current?.getTracks().forEach((track) => track.stop());
@@ -127,6 +145,7 @@ export function YazhiCanvas() {
   useEffect(
     () => () => {
       for (const timer of miniTimers.current) clearTimeout(timer);
+      if (flashTimer.current) clearTimeout(flashTimer.current);
       abortRef.current?.abort();
       stopAudio();
       void liveRef.current?.stop().catch(() => {});
@@ -156,6 +175,194 @@ export function YazhiCanvas() {
       }, 450),
     );
   };
+
+  const flash = (message: string) => {
+    setStatusFlash(message);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setStatusFlash(""), 2400);
+  };
+
+  const transcriptText = () => {
+    const lines = history.map(
+      (line) => `${line.role === "mark" ? "யாழி (Yazhi)" : "பயனர் (User)"}: ${line.text}`,
+    );
+    if (current) lines.push(`யாழி (Yazhi): ${current.text}`);
+    if (streamText) lines.push(`யாழி (Yazhi): ${streamText}`);
+    return lines.join("\n");
+  };
+
+  const startNewChat = () => {
+    abortRef.current?.abort();
+    setHistory([]);
+    setCurrent(null);
+    setStreaming(false);
+    setStreamText("");
+    setQueueIndex(HOME_TALK_LINES.length);
+    setDraft("");
+    setConfirmNew(false);
+    inputRef.current?.focus();
+    flash("New chat started");
+  };
+
+  const exportChat = () => {
+    const body = transcriptText();
+    const stamp = new Date().toLocaleString();
+    const blob = new Blob(
+      [`யாழி — உரையாடல் (Yazhi — Chat)\n${stamp}\n\n${body || "(no messages yet)"}\n`],
+      { type: "text/plain;charset=utf-8" },
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `yazhi-chat-${Date.now()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setOpenMenu(null);
+    flash("Chat exported");
+  };
+
+  const closeWindow = () => {
+    setOpenMenu(null);
+    setConfirmNew(false);
+    setAboutOpen(false);
+    setClosed(true);
+    stopAudio();
+    void liveRef.current?.stop().catch(() => {});
+    liveRef.current = null;
+    setRecording(false);
+  };
+
+  const copyText = async (text: string, okMessage: string) => {
+    setOpenMenu(null);
+    if (!text.trim()) {
+      flash("Nothing to copy");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      flash(okMessage);
+    } catch {
+      flash("Clipboard write failed");
+    }
+  };
+
+  const copyLastReply = () => {
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === "mark") {
+        void copyText(history[i].text, "Copied last reply");
+        return;
+      }
+    }
+    if (streamText.trim()) {
+      void copyText(streamText, "Copied last reply");
+      return;
+    }
+    void copyText("", "Nothing to copy");
+  };
+
+  const pasteIntoInput = async () => {
+    setOpenMenu(null);
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) setDraft((prev) => (prev.trim() ? `${prev} ${text}` : text));
+      inputRef.current?.focus();
+      flash("Pasted from clipboard");
+    } catch {
+      inputRef.current?.focus();
+      flash("Clipboard blocked — press Ctrl+V in the input");
+    }
+  };
+
+  const selectAllInput = () => {
+    setOpenMenu(null);
+    const el = inputRef.current;
+    el?.focus();
+    el?.select();
+    flash("Selected all input text");
+  };
+
+  const clearInput = () => {
+    setOpenMenu(null);
+    setDraft("");
+    inputRef.current?.focus();
+    flash("Input cleared");
+  };
+
+  const resetWindowSize = () => {
+    setOpenMenu(null);
+    setWinSize(null);
+    setMinimized(false);
+    flash("Window size reset");
+  };
+
+  const onResizeStart = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    e.preventDefault();
+    const rect = windowRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    resizeStart.current = { x: e.clientX, y: e.clientY, w: rect.width, h: rect.height };
+    setWinSize({ w: rect.width, h: rect.height });
+    setResizing(true);
+  };
+
+  // close menus on outside click or Escape
+  useEffect(() => {
+    if (!openMenu) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target?.closest(".home-os-menubar")) setOpenMenu(null);
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenu(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openMenu]);
+
+  // Escape closes the XP modals
+  useEffect(() => {
+    if (!confirmNew && !aboutOpen) return;
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setConfirmNew(false);
+        setAboutOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [confirmNew, aboutOpen]);
+
+  // pointer drag for the bottom-right resize grip with viewport clamping
+  useEffect(() => {
+    if (!resizing) return;
+    const onMove = (e: PointerEvent) => {
+      const start = resizeStart.current;
+      if (!start) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const minW = Math.min(420, Math.max(280, vw - 32));
+      const minH = Math.min(360, Math.max(240, vh - 80));
+      const maxW = Math.max(minW, vw - 32);
+      const maxH = Math.max(minH, vh - 80);
+      const w = Math.min(maxW, Math.max(minW, start.w + (e.clientX - start.x)));
+      const h = Math.min(maxH, Math.max(minH, start.h + (e.clientY - start.y)));
+      setWinSize({ w, h });
+    };
+    const onUp = () => setResizing(false);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [resizing]);
 
   const toggleMic = async () => {
     if (sttBusy) return;
@@ -593,126 +800,390 @@ export function YazhiCanvas() {
         aria-labelledby="talk-title"
       >
         <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
-        <div className="home-os-window" data-mode={mode}>
-          <div className="home-os-titlebar">
-            <span className="home-os-title">
-              <YazhiMark size={16} />
-              <span lang="ta">யாழி — உரையாடல் (Yazhi — Chat dialog)</span>
-            </span>
-            <span className="home-os-controls" aria-hidden="true">
-              <i>—</i>
-              <i>▢</i>
-              <i>✕</i>
-            </span>
+        {closed ? (
+          <div className="home-os-reopen-wrap">
+            <button
+              type="button"
+              className="home-os-reopen"
+              onClick={() => {
+                setClosed(false);
+                setMinimized(false);
+              }}
+            >
+              <YazhiMark size={18} />
+              <span lang="ta">யாழி — உரையாடலைத் திற (Open chat dialog)</span>
+            </button>
           </div>
-          <div className="home-os-menubar">
-            <span className="home-os-menuitem" aria-hidden="true">File</span>
-            <span className="home-os-menuitem" aria-hidden="true">Edit</span>
-            <span className="home-os-menuitem" aria-hidden="true">View</span>
-            <span className="home-os-menuitem" aria-hidden="true">Apex TUI</span>
-            <span className="home-os-menuitem" aria-hidden="true">Help</span>
-            <div className="home-os-tabs" role="tablist" aria-label="Chat view">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "gui"}
-                className={`home-os-tab${mode === "gui" ? " is-active" : ""}`}
-                onClick={() => setMode("gui")}
-              >
-                GUI (Active)
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "tui"}
-                className={`home-os-tab${mode === "tui" ? " is-active" : ""}`}
-                onClick={() => setMode("tui")}
-              >
-                APEX TUI (Terminal Mode)
-              </button>
+        ) : (
+          <div
+            ref={windowRef}
+            className={`home-os-window${minimized ? " is-minimized" : ""}${resizing ? " is-resizing" : ""}`}
+            data-mode={mode}
+            style={winSize ? { width: `${winSize.w}px`, height: `${winSize.h}px` } : undefined}
+          >
+            <div
+              className="home-os-titlebar"
+              onClick={(e) => {
+                if (minimized && !(e.target as Element).closest(".home-os-controls")) {
+                  setMinimized(false);
+                }
+              }}
+            >
+              <span className="home-os-title">
+                <YazhiMark size={16} />
+                <span lang="ta">யாழி — உரையாடல் (Yazhi — Chat dialog)</span>
+              </span>
+              <span className="home-os-controls">
+                <button
+                  type="button"
+                  className="home-os-ctl"
+                  aria-label="Minimize"
+                  title="Minimize"
+                  onClick={() => setMinimized((v) => !v)}
+                >
+                  —
+                </button>
+                <button
+                  type="button"
+                  className="home-os-ctl"
+                  aria-label="Maximize — open full /chat"
+                  title="Maximize"
+                  onClick={() => router.push("/chat")}
+                >
+                  ▢
+                </button>
+                <button
+                  type="button"
+                  className="home-os-ctl home-os-ctl--close"
+                  aria-label="Close"
+                  title="Close"
+                  onClick={closeWindow}
+                >
+                  ✕
+                </button>
+              </span>
             </div>
-          </div>
-          <div className="home-os-subbar">
-            <YazhiMark size={14} />
-            <span lang="ta">யாழி • இணைப்பில் • தமிழ்</span>
-          </div>
-
-          {mode === "gui" ? (
-            <div className="home-chat-panel">
-              <div
-                ref={dialogueRef}
-                className="home-dialogue"
-                role="log"
-                aria-live="polite"
-                aria-label={HOME_TALK_TITLE}
-              >
-                {history.map((line) =>
-                  line.role === "mark" ? (
-                    <div key={line.id} className="home-msg home-msg--mark">
-                      <span className="home-msg__name">
-                        <YazhiMark size={16} />
-                        <span lang="ta">யாழி (Yazhi)</span>
-                      </span>
-                      <div className="home-line-row">
-                        <p className="home-line home-line--mark" lang="ta">
-                          {line.text}
-                        </p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={line.id} className="home-msg home-msg--you">
-                      <span className="home-msg__name" lang="ta">
-                        பயனர்
-                        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-                          <circle cx="10" cy="6.5" r="3.2" fill="currentColor" />
-                          <path d="M3.8 17c.5-3.4 3-5 6.2-5s5.7 1.6 6.2 5" fill="currentColor" />
-                        </svg>
-                      </span>
-                      <p className="home-line home-line--you" lang="ta">
-                        {line.text}
-                      </p>
-                    </div>
-                  ),
-                )}
-                {current && (
-                  <div className="home-msg home-msg--mark">
-                    <span className="home-msg__name">
-                      <YazhiMark size={16} />
-                      <span lang="ta">
-                        யாழி (Yazhi) <em>[டைப் செய்கிறது... / Typing...]</em>
-                      </span>
-                    </span>
-                    <div className="home-line-row">
-                      <p className="home-line home-line--mark" lang="ta">
-                        {currentChars.slice(0, shown).join("")}
-                        <span className="home-cursor" aria-hidden="true" />
-                      </p>
-                    </div>
-                  </div>
-                )}
-                {streaming && (
-                  <div className="home-msg home-msg--mark">
-                    <span className="home-msg__name">
-                      <YazhiMark size={16} />
-                      <span lang="ta">
-                        யாழி (Yazhi) <em>[டைப் செய்கிறது... / Typing...]</em>
-                      </span>
-                    </span>
-                    <div className="home-line-row">
-                      <p className="home-line home-line--mark" lang="ta">
-                        {streamText}
-                        <span className="home-cursor" aria-hidden="true" />
-                      </p>
-                    </div>
+            <div className="home-os-menubar" role="menubar">
+              <div className="home-xp-menubar-item">
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-haspopup="menu"
+                  aria-expanded={openMenu === "file"}
+                  className={`home-os-menuitem${openMenu === "file" ? " is-open" : ""}`}
+                  onClick={() => setOpenMenu(openMenu === "file" ? null : "file")}
+                >
+                  File
+                </button>
+                {openMenu === "file" && (
+                  <div className="home-xp-menu" role="menu" aria-label="File">
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => { setOpenMenu(null); setConfirmNew(true); }}>
+                      <span>New Chat</span><kbd>Ctrl+N</kbd>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={exportChat}>
+                      <span>Export Chat (.txt)</span>
+                    </button>
+                    <div className="home-xp-sep" role="separator" />
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={closeWindow}>
+                      <span>Exit</span><kbd>Alt+F4</kbd>
+                    </button>
                   </div>
                 )}
               </div>
-              <form className="home-composer" onSubmit={submit}>
-                <label className="sr-only" htmlFor="home-composer-input" lang="ta">
-                  {HOME_COMPOSER_LABEL}
-                </label>
-                <div className="home-composer__field">
+              <div className="home-xp-menubar-item">
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-haspopup="menu"
+                  aria-expanded={openMenu === "edit"}
+                  className={`home-os-menuitem${openMenu === "edit" ? " is-open" : ""}`}
+                  onClick={() => setOpenMenu(openMenu === "edit" ? null : "edit")}
+                >
+                  Edit
+                </button>
+                {openMenu === "edit" && (
+                  <div className="home-xp-menu" role="menu" aria-label="Edit">
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={copyLastReply}>
+                      <span>Copy Last Reply</span><kbd>Ctrl+Shift+C</kbd>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => void copyText(transcriptText(), "Copied full conversation")}>
+                      <span>Copy Full Conversation</span>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => void pasteIntoInput()}>
+                      <span>Paste into Input</span><kbd>Ctrl+V</kbd>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={selectAllInput}>
+                      <span>Select All in Input</span><kbd>Ctrl+A</kbd>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={clearInput}>
+                      <span>Clear Input</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="home-xp-menubar-item">
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-haspopup="menu"
+                  aria-expanded={openMenu === "view"}
+                  className={`home-os-menuitem${openMenu === "view" ? " is-open" : ""}`}
+                  onClick={() => setOpenMenu(openMenu === "view" ? null : "view")}
+                >
+                  View
+                </button>
+                {openMenu === "view" && (
+                  <div className="home-xp-menu" role="menu" aria-label="View">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="home-xp-menuitem"
+                      onClick={() => { setMode("gui"); setOpenMenu(null); }}
+                    >
+                      <span className="home-xp-check">{mode === "gui" ? "✓" : ""}</span>
+                      <span>Switch to GUI Mode</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="home-xp-menuitem"
+                      onClick={() => { setMode("tui"); setOpenMenu(null); }}
+                    >
+                      <span className="home-xp-check">{mode === "tui" ? "✓" : ""}</span>
+                      <span>Switch to APEX TUI (Terminal Mode)</span>
+                    </button>
+                    <div className="home-xp-sep" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="home-xp-menuitem"
+                      onClick={() => { setOpenMenu(null); router.push("/chat"); }}
+                    >
+                      <span>Open Fullscreen (/chat)</span>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={resetWindowSize}>
+                      <span>Reset Window Size</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="home-xp-menubar-item">
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-haspopup="menu"
+                  aria-expanded={openMenu === "help"}
+                  className={`home-os-menuitem${openMenu === "help" ? " is-open" : ""}`}
+                  onClick={() => setOpenMenu(openMenu === "help" ? null : "help")}
+                >
+                  Help
+                </button>
+                {openMenu === "help" && (
+                  <div className="home-xp-menu" role="menu" aria-label="Help">
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => { setOpenMenu(null); setAboutOpen(true); }}>
+                      <span>About Yazhi (யாழி பற்றி)</span>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => { setOpenMenu(null); router.push("/policies"); }}>
+                      <span>Yazhi Policies</span>
+                    </button>
+                    <button type="button" role="menuitem" className="home-xp-menuitem" onClick={() => { setOpenMenu(null); router.push("/updates"); }}>
+                      <span>Check for Latest Updates</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="home-os-tabs" role="tablist" aria-label="Chat view">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "gui"}
+                  className={`home-os-tab${mode === "gui" ? " is-active" : ""}`}
+                  onClick={() => setMode("gui")}
+                >
+                  GUI (Active)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "tui"}
+                  className={`home-os-tab${mode === "tui" ? " is-active" : ""}`}
+                  onClick={() => setMode("tui")}
+                >
+                  APEX TUI (Terminal Mode)
+                </button>
+              </div>
+            </div>
+
+            {mode === "gui" ? (
+              <div className="home-chat-panel">
+                <div
+                  ref={dialogueRef}
+                  className="home-dialogue"
+                  role="log"
+                  aria-live="polite"
+                  aria-label={HOME_TALK_TITLE}
+                >
+                  {history.map((line) =>
+                    line.role === "mark" ? (
+                      <div key={line.id} className="home-msg home-msg--mark">
+                        <span className="home-msg__name">
+                          <YazhiMark size={16} />
+                          <span lang="ta">யாழி (Yazhi)</span>
+                        </span>
+                        <div className="home-line-row">
+                          <p className="home-line home-line--mark" lang="ta">
+                            {line.text}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div key={line.id} className="home-msg home-msg--you">
+                        <span className="home-msg__name" lang="ta">
+                          பயனர்
+                          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+                            <circle cx="10" cy="6.5" r="3.2" fill="currentColor" />
+                            <path d="M3.8 17c.5-3.4 3-5 6.2-5s5.7 1.6 6.2 5" fill="currentColor" />
+                          </svg>
+                        </span>
+                        <p className="home-line home-line--you" lang="ta">
+                          {line.text}
+                        </p>
+                      </div>
+                    ),
+                  )}
+                  {current && (
+                    <div className="home-msg home-msg--mark">
+                      <span className="home-msg__name">
+                        <YazhiMark size={16} />
+                        <span lang="ta">
+                          யாழி (Yazhi) <em>[டைப் செய்கிறது... / Typing...]</em>
+                        </span>
+                      </span>
+                      <div className="home-line-row">
+                        <p className="home-line home-line--mark" lang="ta">
+                          {currentChars.slice(0, shown).join("")}
+                          <span className="home-cursor" aria-hidden="true" />
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  {streaming && (
+                    <div className="home-msg home-msg--mark">
+                      <span className="home-msg__name">
+                        <YazhiMark size={16} />
+                        <span lang="ta">
+                          யாழி (Yazhi) <em>[டைப் செய்கிறது... / Typing...]</em>
+                        </span>
+                      </span>
+                      <div className="home-line-row">
+                        <p className="home-line home-line--mark" lang="ta">
+                          {streamText}
+                          <span className="home-cursor" aria-hidden="true" />
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <form className="home-composer" onSubmit={submit}>
+                  <label className="sr-only" htmlFor="home-composer-input" lang="ta">
+                    {HOME_COMPOSER_LABEL}
+                  </label>
+                  <div className="home-composer__field">
+                    <input
+                      ref={inputRef}
+                      id="home-composer-input"
+                      lang="ta"
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={onInputKeyDown}
+                      onCompositionStart={() => {
+                        composingRef.current = true;
+                      }}
+                      onCompositionEnd={() => {
+                        composingRef.current = false;
+                      }}
+                      placeholder="உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்... (Type your question in Tamil...)"
+                      autoComplete="off"
+                      enterKeyHint="send"
+                      aria-busy={busy}
+                    />
+                    <button
+                      type="button"
+                      className={`home-composer__icon${recording ? " is-recording" : ""}${sttBusy ? " is-busy" : ""}`}
+                      onClick={() => void toggleMic()}
+                      disabled={sttBusy}
+                      aria-label={recording ? "குரல் பதிவை நிறுத்து" : "குரல் மூலம் எழுது (TinyASR)"}
+                      title={recording ? "Stop recording" : "Voice input · TinyASR"}
+                    >
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+                      </svg>
+                    </button>
+                    <span className="home-composer__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20 11.5l-8.2 8.2a4.2 4.2 0 0 1-6-6l8.6-8.6a2.8 2.8 0 0 1 4 4l-8.6 8.6a1.4 1.4 0 0 1-2-2l7.9-7.9" />
+                      </svg>
+                    </span>
+                  </div>
+                  <button
+                    type="submit"
+                    className="home-composer__send"
+                    disabled={busy || !draft.trim()}
+                    aria-label={HOME_SEND}
+                  >
+                    அனுப்பு / Send
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="home-tui">
+                <div
+                  ref={dialogueRef}
+                  className="home-tui__body"
+                  role="log"
+                  aria-live="polite"
+                  aria-label={HOME_TALK_TITLE}
+                  lang="ta"
+                >
+                  <p className="home-tui__line home-tui__line--sys">
+                    yazhi-apex-tui 1.0.0 · tamil-first
+                  </p>
+                  <p className="home-tui__line home-tui__line--sys">
+                    type a prompt and press Enter · /chat for the full room
+                  </p>
+                  {history.map((line) =>
+                    line.role === "mark" ? (
+                      <p key={line.id} className="home-tui__line home-tui__line--mark">
+                        <span className="home-tui__who">யாழி ❯</span> {line.text}
+                      </p>
+                    ) : (
+                      <p key={line.id} className="home-tui__line home-tui__line--you">
+                        <span className="home-tui__who">$</span> {line.text}
+                      </p>
+                    ),
+                  )}
+                  {current && (
+                    <p className="home-tui__line home-tui__line--mark">
+                      <span className="home-tui__who">யாழி ❯</span>{" "}
+                      {currentChars.slice(0, shown).join("")}
+                      <span className="home-tui__cursor" aria-hidden="true">▋</span>
+                    </p>
+                  )}
+                  {streaming && (
+                    <p className="home-tui__line home-tui__line--mark">
+                      <span className="home-tui__who">யாழி ❯</span> {streamText}
+                      <span className="home-tui__cursor" aria-hidden="true">▋</span>
+                    </p>
+                  )}
+                </div>
+                <form className="home-tui__composer" onSubmit={submit}>
+                  <label className="sr-only" htmlFor="home-composer-input" lang="ta">
+                    {HOME_COMPOSER_LABEL}
+                  </label>
+                  <span className="home-tui__prompt" aria-hidden="true">yazhi@apex:~$</span>
                   <input
+                    ref={inputRef}
                     id="home-composer-input"
                     lang="ta"
                     value={draft}
@@ -724,117 +1195,87 @@ export function YazhiCanvas() {
                     onCompositionEnd={() => {
                       composingRef.current = false;
                     }}
-                    placeholder="உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்... (Type your question in Tamil...)"
+                    placeholder={HOME_COMPOSER_PLACEHOLDER}
                     autoComplete="off"
                     enterKeyHint="send"
                     aria-busy={busy}
+                    spellCheck={false}
                   />
-                  <button
-                    type="button"
-                    className={`home-composer__icon${recording ? " is-recording" : ""}${sttBusy ? " is-busy" : ""}`}
-                    onClick={() => void toggleMic()}
-                    disabled={sttBusy}
-                    aria-label={recording ? "குரல் பதிவை நிறுத்து" : "குரல் மூலம் எழுது (TinyASR)"}
-                    title={recording ? "Stop recording" : "Voice input · TinyASR"}
-                  >
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="9" y="3" width="6" height="11" rx="3" />
-                      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
-                    </svg>
+                  <button type="submit" className="home-tui__send" disabled={busy || !draft.trim()} aria-label={HOME_SEND}>
+                    ↵
                   </button>
-                  <span className="home-composer__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 11.5l-8.2 8.2a4.2 4.2 0 0 1-6-6l8.6-8.6a2.8 2.8 0 0 1 4 4l-8.6 8.6a1.4 1.4 0 0 1-2-2l7.9-7.9" />
-                    </svg>
-                  </span>
-                </div>
-                <button
-                  type="submit"
-                  className="home-composer__send"
-                  disabled={busy || !draft.trim()}
-                  aria-label={HOME_SEND}
-                >
-                  அனுப்பு / Send
-                </button>
-              </form>
-            </div>
-          ) : (
-            <div className="home-tui">
-              <div
-                ref={dialogueRef}
-                className="home-tui__body"
-                role="log"
-                aria-live="polite"
-                aria-label={HOME_TALK_TITLE}
-                lang="ta"
-              >
-                <p className="home-tui__line home-tui__line--sys">
-                  yazhi-apex-tui 1.0.0 · tamil-first
-                </p>
-                <p className="home-tui__line home-tui__line--sys">
-                  type a prompt and press Enter · /chat for the full room
-                </p>
-                {history.map((line) =>
-                  line.role === "mark" ? (
-                    <p key={line.id} className="home-tui__line home-tui__line--mark">
-                      <span className="home-tui__who">யாழி ❯</span> {line.text}
-                    </p>
-                  ) : (
-                    <p key={line.id} className="home-tui__line home-tui__line--you">
-                      <span className="home-tui__who">$</span> {line.text}
-                    </p>
-                  ),
-                )}
-                {current && (
-                  <p className="home-tui__line home-tui__line--mark">
-                    <span className="home-tui__who">யாழி ❯</span>{" "}
-                    {currentChars.slice(0, shown).join("")}
-                    <span className="home-tui__cursor" aria-hidden="true">▋</span>
-                  </p>
-                )}
-                {streaming && (
-                  <p className="home-tui__line home-tui__line--mark">
-                    <span className="home-tui__who">யாழி ❯</span> {streamText}
-                    <span className="home-tui__cursor" aria-hidden="true">▋</span>
-                  </p>
-                )}
+                </form>
               </div>
-              <form className="home-tui__composer" onSubmit={submit}>
-                <label className="sr-only" htmlFor="home-composer-input" lang="ta">
-                  {HOME_COMPOSER_LABEL}
-                </label>
-                <span className="home-tui__prompt" aria-hidden="true">yazhi@apex:~$</span>
-                <input
-                  id="home-composer-input"
-                  lang="ta"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={onInputKeyDown}
-                  onCompositionStart={() => {
-                    composingRef.current = true;
-                  }}
-                  onCompositionEnd={() => {
-                    composingRef.current = false;
-                  }}
-                  placeholder={HOME_COMPOSER_PLACEHOLDER}
-                  autoComplete="off"
-                  enterKeyHint="send"
-                  aria-busy={busy}
-                  spellCheck={false}
-                />
-                <button type="submit" className="home-tui__send" disabled={busy || !draft.trim()} aria-label={HOME_SEND}>
-                  ↵
-                </button>
-              </form>
-            </div>
-          )}
-          <footer className="home-os-statusbar" lang="ta">
-            <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
-            <span className="home-os-statussep" aria-hidden="true">|</span>
-            <span>{sttNote || "Live Stream"}</span>
-          </footer>
-        </div>
+            )}
+            <footer className="home-os-statusbar" lang="ta">
+              <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
+              <span className="home-os-statussep" aria-hidden="true">|</span>
+              <span>{statusFlash || sttNote || "Live Stream"}</span>
+              <span
+                className="home-os-grip"
+                role="separator"
+                aria-label="Resize window"
+                onPointerDown={onResizeStart}
+              />
+            </footer>
+          </div>
+        )}
       </section>
+
+      {confirmNew && (
+        <div className="home-xp-backdrop" role="presentation" onClick={() => setConfirmNew(false)}>
+          <div
+            className="home-xp-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="xp-confirm-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="home-xp-modal__title">
+              <span id="xp-confirm-title">யாழி — New Chat</span>
+              <button type="button" className="home-xp-modal__x" aria-label="Close dialog" onClick={() => setConfirmNew(false)}>✕</button>
+            </div>
+            <div className="home-xp-modal__body">
+              <p>Start a new conversation? Current unsaved chat messages will be cleared.</p>
+              <div className="home-xp-modal__actions">
+                <button type="button" className="home-xp-modal__btn" onClick={startNewChat}>Yes</button>
+                <button type="button" className="home-xp-modal__btn" onClick={() => setConfirmNew(false)}>No</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {aboutOpen && (
+        <div className="home-xp-backdrop" role="presentation" onClick={() => setAboutOpen(false)}>
+          <div
+            className="home-xp-modal home-xp-modal--about"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="xp-about-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="home-xp-modal__title">
+              <span id="xp-about-title">About Yazhi</span>
+              <button type="button" className="home-xp-modal__x" aria-label="Close dialog" onClick={() => setAboutOpen(false)}>✕</button>
+            </div>
+            <div className="home-xp-modal__body home-xp-about">
+              <YazhiMark size={46} />
+              <div>
+                <strong>யாழி — Yazhi Chat Dialog</strong>
+                <p>Version 1.0.0 · Tamil-first sovereign AI interface</p>
+                <p>
+                  யாழி — தமிழ் மொழிக்கான இறையாண்மைச் செயற்கை நுண்ணறிவு. Live chat with Tamil
+                  transcription and on-device TinyASR voice input.
+                </p>
+              </div>
+              <div className="home-xp-modal__actions">
+                <button type="button" className="home-xp-modal__btn" onClick={() => setAboutOpen(false)}>OK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
