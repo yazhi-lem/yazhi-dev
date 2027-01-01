@@ -20,7 +20,6 @@ import { runOcean } from "@/components/home/ocean";
 import {
   HOME_COMPOSER_LABEL,
   HOME_COMPOSER_PLACEHOLDER,
-  HOME_KICKER,
   HOME_MARK_LABEL,
   HOME_QUOTE,
   HOME_QUOTE_ATTRIBUTION,
@@ -106,14 +105,30 @@ export function YazhiCanvas() {
   const [draft, setDraft] = useState("");
   const [typed, setTyped] = useState<{ id: number; count: number }>({ id: -1, count: 0 });
   const [leaving, setLeaving] = useState(false);
+  const [poppedMini, setPoppedMini] = useState<Record<string, boolean>>({});
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const miniTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(
     () => () => {
       if (leaveTimer.current) clearTimeout(leaveTimer.current);
+      for (const timer of miniTimers.current) clearTimeout(timer);
     },
     [],
   );
+
+  const popMini = (key: string) => {
+    setPoppedMini((prev) => ({ ...prev, [key]: true }));
+    miniTimers.current.push(
+      setTimeout(() => {
+        setPoppedMini((prev) => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+      }, 450),
+    );
+  };
 
   const currentChars = useMemo(() => (current ? graphemes(current.text) : []), [current]);
   const shown =
@@ -195,6 +210,51 @@ export function YazhiCanvas() {
     return () => io.disconnect();
   }, []);
 
+  // one wheel gesture moves to the next section, never scrolling through both
+  useEffect(() => {
+    const root = experienceRef.current;
+    if (!root) return;
+    let locked = false;
+    let unlock: ReturnType<typeof setTimeout> | null = null;
+    const scheduleUnlock = (ms: number) => {
+      if (unlock) clearTimeout(unlock);
+      unlock = setTimeout(() => {
+        locked = false;
+      }, ms);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (leaving) return;
+      const target = e.target as Element | null;
+      const dialogue = target?.closest(".home-dialogue") as HTMLElement | null;
+      if (dialogue) {
+        const canDown = dialogue.scrollTop + dialogue.clientHeight < dialogue.scrollHeight - 1;
+        const canUp = dialogue.scrollTop > 0;
+        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
+      }
+      const dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
+      if (dir === 0) return;
+      e.preventDefault();
+      if (locked) {
+        scheduleUnlock(260);
+        return;
+      }
+      locked = true;
+      scheduleUnlock(900);
+      const talk = talkRef.current;
+      if (!talk) return;
+      const vh = window.innerHeight || 1;
+      const atTalk = window.scrollY >= talk.offsetTop - vh * 0.35;
+      const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+      if (dir > 0 && !atTalk) window.scrollTo({ top: talk.offsetTop, behavior });
+      else if (dir < 0) window.scrollTo({ top: 0, behavior });
+    };
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      root.removeEventListener("wheel", onWheel);
+      if (unlock) clearTimeout(unlock);
+    };
+  }, [reduced, leaving]);
+
   // start the next scripted turn when the stage is free
   useEffect(() => {
     if (!talkSeen || current || queueIndex >= HOME_TALK_LINES.length) return;
@@ -269,10 +329,20 @@ export function YazhiCanvas() {
     <main ref={experienceRef} className="home-experience">
       <canvas ref={sea} className="home-ocean" aria-hidden="true" />
       <div className="home-depth" aria-hidden="true" />
-      <div className="home-bubbles" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <span key={i} />
-        ))}
+      <div className={`home-bubbles${talkSeen ? " is-active" : ""}`} aria-hidden={!talkSeen}>
+        {Array.from({ length: 12 }, (_, i) => {
+          const key = `ocean-${i}`;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`mini-bubble${poppedMini[key] ? " is-popped" : ""}`}
+              aria-label={`குமிழி ${i + 1}`}
+              tabIndex={talkSeen ? 0 : -1}
+              onClick={() => popMini(key)}
+            />
+          );
+        })}
       </div>
       <header className={`home-nav${talkSeen ? " is-visible" : ""}`}>
         <Link href="/" className="home-nav__brand" aria-label={HOME_MARK_LABEL}>
@@ -305,10 +375,19 @@ export function YazhiCanvas() {
       </div>
 
       <section className="home-intro" aria-labelledby="home-quote">
-        <div className="home-cosmos" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
-            <span key={i} />
-          ))}
+        <div className="home-cosmos">
+          {Array.from({ length: 18 }, (_, i) => {
+            const key = `cosmos-${i}`;
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`mini-bubble${poppedMini[key] ? " is-popped" : ""}`}
+                aria-label={`குமிழி ${i + 1}`}
+                onClick={() => popMini(key)}
+              />
+            );
+          })}
         </div>
         <div className="home-intro__marks">
           <FluidMarks
@@ -317,9 +396,6 @@ export function YazhiCanvas() {
             markLabel={HOME_MARK_LABEL}
           />
         </div>
-        <p className="home-kicker">
-          <span className="home-kicker__ta" lang="ta">{HOME_KICKER}</span>
-        </p>
         <h1 id="home-quote" className="home-quote" lang="ta" aria-label={HOME_QUOTE}>
           <span aria-hidden="true">{quoteChars.slice(0, quoteCount).join("")}</span>
           {!quoteDone && <span className="home-cursor" aria-hidden="true" />}
@@ -414,7 +490,7 @@ export function YazhiCanvas() {
         <div className="home-transition" aria-hidden="true">
           <div className="home-transition__cosmos">
             {Array.from({ length: 16 }, (_, i) => (
-              <span key={i} />
+              <span key={i} className="mini-bubble" />
             ))}
           </div>
           <div className="home-transition__marks">
