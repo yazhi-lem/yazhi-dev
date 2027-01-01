@@ -11,6 +11,7 @@ type Particle = {
   size: number;
   seed: number;
   color: string;
+  group: number;
   alpha: number;
 };
 
@@ -20,12 +21,13 @@ const PALETTE = {
   cream: [248, 245, 239] as const,
 };
 
-function colorFor(index: number): { color: string; alpha: number } {
+function colorFor(index: number): { color: string; group: number; alpha: number } {
   // ~25% gold, ~30% cobalt, ~45% cream/soft white — deterministic distribution
   const bucket = (index * 37 + 11) % 100;
-  const rgb = bucket < 25 ? PALETTE.gold : bucket < 55 ? PALETTE.cobalt : PALETTE.cream;
-  const alpha = 0.55 + (((index * 53 + 7) % 36) / 100); // 0.55 – 0.90
-  return { color: `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`, alpha };
+  const group = bucket < 25 ? 0 : bucket < 55 ? 1 : 2;
+  const rgb = group === 0 ? PALETTE.gold : group === 1 ? PALETTE.cobalt : PALETTE.cream;
+  const alpha = 0.58 + (((index * 53 + 7) % 33) / 100); // 0.58 – 0.90
+  return { color: `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`, group, alpha };
 }
 
 /** High-density microscopic particle wordmark: யாழி anchored along the
@@ -59,9 +61,8 @@ export function FluidWordmark() {
 
       const text = "யாழி";
       const family = '"Baloo Thambi 2", "Noto Serif Tamil", serif';
-      const padX = Math.max(20, w * 0.03);
       const padY = Math.max(10, h * 0.08);
-      const maxW = Math.max(80, w * 0.56);
+      const maxW = Math.max(120, w * 0.88);
       const maxH = Math.max(60, h - padY * 2);
       octx.font = `700 100px ${family}`;
       const base = octx.measureText(text).width || 100;
@@ -91,12 +92,12 @@ export function FluidWordmark() {
       octx.clearRect(0, 0, w, h);
       octx.font = `700 ${fontSize}px ${family}`;
       octx.fillStyle = "#fff";
-      octx.textAlign = "right";
+      octx.textAlign = "center";
       octx.textBaseline = "alphabetic";
-      octx.fillText(text, w - padX, baselineY);
+      octx.fillText(text, w / 2, baselineY);
 
       const image = octx.getImageData(0, 0, off.width, off.height).data;
-      const gap = 2;
+      const gap = 1.8;
       const points: { x: number; y: number }[] = [];
       for (let y = 0; y < h; y += gap) {
         for (let x = 0; x < w; x += gap) {
@@ -105,7 +106,7 @@ export function FluidWordmark() {
         }
       }
       // cap to a refined density while keeping full glyph coverage
-      const maxCount = 8000;
+      const maxCount = 7200;
       if (points.length > maxCount) {
         const stride = points.length / maxCount;
         return Array.from({ length: maxCount }, (_, i) => points[Math.min(points.length - 1, Math.floor(i * stride))]);
@@ -125,7 +126,7 @@ export function FluidWordmark() {
         const hx = p.x + jitterX * 0.9;
         const hy = p.y + jitterY * 0.9;
         const existing = prev[i];
-        const { color, alpha } = colorFor(i);
+        const { color, group, alpha } = colorFor(i);
         next[i] = {
           hx,
           hy,
@@ -133,9 +134,10 @@ export function FluidWordmark() {
           y: existing ? existing.y : hy,
           vx: 0,
           vy: 0,
-          size: 0.7 + (((i * 13 + 2) % 8) / 10) * 0.7,
+          size: 0.72 + (((i * 13 + 2) % 8) / 10) * 0.78,
           seed: i * 0.19 + ((i * 7) % 11) * 0.31,
           color,
+          group,
           alpha,
         };
       }
@@ -153,51 +155,72 @@ export function FluidWordmark() {
       rebuild();
     };
 
+    let rippleX = 0;
+    let rippleY = 0;
+    let rippleAge = 99;
     const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.045, (now - last) / 1000);
       last = now;
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
+      if (rippleAge < 2.5) rippleAge += dt;
 
-      for (const p of particles) {
-        const driftX = Math.sin(t * 0.55 + p.seed) * 1.4 + Math.sin(t * 0.23 + p.seed * 1.7) * 0.8;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const driftX = Math.sin(t * 0.55 + p.seed) * 1.35 + Math.sin(t * 0.23 + p.seed * 1.7) * 0.75;
         const driftY = Math.cos(t * 0.47 + p.seed * 1.3) * 1.2;
         const tx = p.hx + driftX;
         const ty = p.hy + driftY;
 
-        // spring return toward home
-        p.vx += (tx - p.x) * 0.085;
-        p.vy += (ty - p.y) * 0.085;
+        p.vx += (tx - p.x) * 0.09;
+        p.vy += (ty - p.y) * 0.09;
 
         if (mouse.active) {
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 105 && dist > 0.01) {
-            const force = (1 - dist / 105) * 5.5;
-            p.vx += (dx / dist) * force;
-            p.vy += (dy / dist) * force;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 11804 && d2 > 0.01) {
+            const dist = Math.sqrt(d2);
+            const falloff = 1 - dist / 108;
+            const force = falloff * 5.2;
+            // push outward + gentle tangential swirl for a fluid, live feel
+            p.vx += (dx / dist) * force - (dy / dist) * falloff * 2.1;
+            p.vy += (dy / dist) * force + (dx / dist) * falloff * 2.1;
           }
         }
-        // damped integration (delta-time scaled)
-        const damp = Math.pow(0.86, dt * 60);
+        if (rippleAge < 1.6) {
+          const rd = 220 * rippleAge;
+          const dx = p.x - rippleX;
+          const dy = p.y - rippleY;
+          const dist = Math.hypot(dx, dy);
+          const band = Math.abs(dist - rd);
+          if (band < 26 && dist > 0.01) {
+            const push = (1 - band / 26) * (1 - rippleAge / 1.6) * 3.4;
+            p.vx += (dx / dist) * push;
+            p.vy += (dy / dist) * push;
+          }
+        }
+
+        const damp = Math.pow(0.855, dt * 60);
         p.vx *= damp;
         p.vy *= damp;
         p.x += p.vx * dt * 60;
         p.y += p.vy * dt * 60;
       }
 
-      for (const p of particles) {
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = reduced ? 0.85 : p.alpha;
+      // draw cream core first, then cobalt depth, then gold accents on top
+      const order = [2, 1, 0];
+      ctx.globalCompositeOperation = "lighter";
+      for (const g of order) {
+        ctx.fillStyle = g === 0 ? "rgba(211, 179, 106, 0.82)" : g === 1 ? "rgba(24, 64, 216, 0.78)" : "rgba(248, 245, 239, 0.84)";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        for (const p of particles) {
+          if (p.group !== g) continue;
+          ctx.rect(p.x, p.y, p.size, p.size);
+        }
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-
       if (!reduced) raf = requestAnimationFrame(draw);
     };
 
@@ -209,6 +232,15 @@ export function FluidWordmark() {
     };
     const onPointerLeave = () => {
       mouse.active = false;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      rippleX = e.clientX - rect.left;
+      rippleY = e.clientY - rect.top;
+      rippleAge = 0;
+      mouse.x = rippleX;
+      mouse.y = rippleY;
+      mouse.active = true;
     };
 
     const start = () => {
@@ -225,6 +257,7 @@ export function FluidWordmark() {
     ro.observe(canvas);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerleave", onPointerLeave);
+    canvas.addEventListener("pointerdown", onPointerDown);
 
     const init = () => {
       if (destroyed) return;
@@ -240,6 +273,7 @@ export function FluidWordmark() {
       ro.disconnect();
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
+      canvas.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 
