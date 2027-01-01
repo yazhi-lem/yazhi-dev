@@ -7,6 +7,7 @@
 
 import type { ChatChunk } from "./types";
 import { buildYazhiMessages, normalizeHarnessMessages } from "./yazhi-harness";
+import { transcribeToTamil } from "./tamil";
 
 const DEFAULT_BASE_URL = "https://api.sarvam.ai";
 const DEFAULT_MODEL = "sarvam-105b";
@@ -92,6 +93,13 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
   const history = normalizeHarnessMessages(input);
   if (!history.length) return errorStream("செய்தி தேவை.");
 
+  // bring a Latin-script prompt into Tamil before the model sees it
+  const last = history[history.length - 1];
+  if (last.role === "user") {
+    const tamil = await transcribeToTamil(last.content);
+    if (tamil !== last.content) history[history.length - 1] = { ...last, content: tamil };
+  }
+
   const baseUrl = (process.env.SARVAM_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
   const model = process.env.SARVAM_MODEL?.trim() || DEFAULT_MODEL;
   const reasoningEffort = process.env.SARVAM_REASONING_EFFORT?.trim() || "low";
@@ -110,7 +118,7 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
         messages: buildYazhiMessages(history),
         stream: true,
         temperature: 0.4,
-        max_tokens: 1024,
+        max_tokens: 4096,
         reasoning_effort: reasoningEffort,
       }),
     });
@@ -128,6 +136,7 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
   const reader = upstream.body.getReader();
   const decoder = new TextDecoder();
   const think = createThinkFilter();
+  let pendingSse = "";
 
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
@@ -158,8 +167,9 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
           return;
         }
 
-        const sse = decoder.decode(result.value, { stream: true });
+        const sse = pendingSse + decoder.decode(result.value, { stream: true });
         const lines = sse.split("\n");
+        pendingSse = lines.pop() ?? "";
         for (const raw of lines) {
           const line = raw.trim();
           if (!line.startsWith("data:")) continue;

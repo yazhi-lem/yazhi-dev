@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
-import { sameOrigin } from "@/lib/circle/session";
+import { streamYazhiFromSarvam } from "@/lib/chat/sarvam";
+import { sameOrigin } from "@/lib/http/same-origin";
 import type { ChatRequest } from "@/lib/chat/types";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
 
@@ -74,7 +75,9 @@ export async function POST(req: NextRequest) {
   const localeCookie = req.cookies.get(LOCALE_COOKIE)?.value;
   const language = localeCookie ? readLocaleFromCookies(localeCookie) : undefined;
 
-  const stream = await streamFromBackend({ agent, messages: safeMessages, language });
+  const stream = process.env.YAZHI_API_URL
+    ? await streamFromBackend({ agent, messages: safeMessages, language })
+    : await streamYazhiFromSarvam(safeMessages);
 
   return new Response(stream, {
     headers: {

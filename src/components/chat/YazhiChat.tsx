@@ -75,10 +75,27 @@ export function YazhiChat() {
     const text = (override ?? draft).trim();
     if (!text || streaming) return;
     if (override === undefined) setDraft("");
+    // transcribe an English/Tanglish prompt into Tamil before it is stored/sent
+    let tamilText = text;
+    if (/[A-Za-z]/.test(text)) {
+      try {
+        const tr = await fetch("/api/yazhi/tamil", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (tr.ok) {
+          const data = (await tr.json()) as { text?: string };
+          if (data.text?.trim()) tamilText = data.text.trim();
+        }
+      } catch {
+        // translation unavailable — send the original; server/harness still replies in Tamil
+      }
+    }
     const session = override !== undefined ? store.createSession(agent) : activeSession ?? store.createSession(agent);
     const now = clock();
     const runtime = online ? "cloud" : "device";
-    const user: ChatTurn = { id: uid(), role: "user", content: text, createdAt: now };
+    const user: ChatTurn = { id: uid(), role: "user", content: tamilText, createdAt: now };
     const reply: ChatTurn = { id: uid(), role: "assistant", content: "", createdAt: now + 1, via: runtime };
     store.addMessage(session.id, user);
     store.addMessage(session.id, reply);

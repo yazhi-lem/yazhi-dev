@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sameOrigin } from "@/lib/circle/session";
+import { sameOrigin } from "@/lib/http/same-origin";
 import { streamYazhiFromSarvam } from "@/lib/chat/sarvam";
 
 export const runtime = "nodejs";
