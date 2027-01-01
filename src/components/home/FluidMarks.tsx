@@ -19,6 +19,7 @@ type DragState = {
   maxDx: number;
   minDy: number;
   maxDy: number;
+  moved: boolean;
 };
 
 export function FluidMarks({
@@ -57,6 +58,7 @@ export function FluidMarks({
       maxDx: current.x + (box.right - rect.right),
       minDy: current.y + (box.top - rect.top),
       maxDy: current.y + (box.bottom - rect.bottom),
+      moved: false,
     };
     el.setPointerCapture(e.pointerId);
     setDragging(i);
@@ -65,8 +67,15 @@ export function FluidMarks({
   const onPointerMove = (i: number, e: ReactPointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     if (!d || d.index !== i || d.pointerId !== e.pointerId) return;
-    const rawX = d.originX + (e.clientX - d.startX);
-    const rawY = d.originY + (e.clientY - d.startY);
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved) {
+      // a plain click/tap must never nudge the mark; wait for a real drag
+      if (Math.hypot(dx, dy) < 6) return;
+      d.moved = true;
+    }
+    const rawX = d.originX + dx;
+    const rawY = d.originY + dy;
     const x = Math.min(d.maxDx, Math.max(d.minDx, rawX));
     const y = Math.min(d.maxDy, Math.max(d.minDy, rawY));
     setOffsets((prev) => ({ ...prev, [i]: { x, y } }));
@@ -77,6 +86,10 @@ export function FluidMarks({
     if (!d || d.index !== i || d.pointerId !== e.pointerId) return;
     drag.current = null;
     setDragging(null);
+    if (!d.moved) {
+      // snap back any sub-threshold jitter so clicks leave the mark in place
+      setOffsets((prev) => ({ ...prev, [i]: { x: d.originX, y: d.originY } }));
+    }
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -126,6 +139,7 @@ export function FluidMarks({
             onPointerMove={(e) => onPointerMove(i, e)}
             onPointerUp={(e) => endDrag(i, e)}
             onPointerCancel={(e) => endDrag(i, e)}
+            onLostPointerCapture={(e) => endDrag(i, e)}
           >
             <span className="fluid-mark__blob" aria-hidden="true" />
           </button>
