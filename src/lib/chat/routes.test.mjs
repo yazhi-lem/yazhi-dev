@@ -1,4 +1,5 @@
-// The public chat routes (/api/chat, /api/yazhi/chat, /api/yazhi/tamil), called directly with fetch faked. No server, no network.
+// The public chat routes (/api/chat, /api/yazhi/chat, /api/yazhi/tamil) and
+// the agent lookup, called directly with fetch faked. No server, no network.
 //   node --test --experimental-strip-types --import ./scripts/api-kernel.hooks.mjs \
 //     --import ./packages/i18n/scripts/ts-resolve.mjs src/lib/chat/routes.test.mjs
 import { registerHooks } from "node:module";
@@ -21,7 +22,7 @@ const { NextRequest } = await import("next/server");
 const { POST: chatPost } = await import("@/app/api/chat/route.ts");
 const { POST: yazhiChatPost } = await import("@/app/api/yazhi/chat/route.ts");
 const { POST: tamilPost } = await import("@/app/api/yazhi/tamil/route.ts");
-const { AGENTS } = await import("./agents.ts");
+const { getAgent, AGENTS } = await import("./agents.ts");
 
 const routes = [
   ["/api/chat", chatPost],
@@ -106,3 +107,11 @@ test("/api/yazhi/tamil refuses a body over 16 KiB before parsing it", async () =
   assert.ok(pulled < 200, `stopped reading early (pulled ${pulled})`);
 });
 
+test("agent ids that name prototype members are unknown agents", async () => {
+  for (const id of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+    assert.equal(getAgent(id), undefined, id);
+    const res = await chatPost(post("/api/chat", JSON.stringify({ agentId: id, messages: [] })));
+    assert.equal(res.status, 400, id);
+  }
+  assert.equal(getAgent(AGENTS[0].id)?.id, AGENTS[0].id);
+});
