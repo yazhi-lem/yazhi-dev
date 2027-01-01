@@ -3069,3 +3069,31 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   font-size: 0.72rem;
   opacity: 0.85;
 }
+
+/* premium full-footer fluid layer */
+.site-footer {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(3rem, 8vh, 5rem);
+  padding-bottom: 1.1rem;
+}
+.site-footer__fluid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0.95;
+}
+.site-footer__inner { position: relative; z-index: 1; }
+.site-footer .site-footer__wordmark {
+  height: clamp(230px, 26vw, 380px);
+  background:
+    radial-gradient(60% 90% at 25% 55%, rgba(211, 179, 106, 0.2), transparent 68%),
+    radial-gradient(55% 90% at 76% 50%, rgba(24, 64, 216, 0.24), transparent 70%),
+    radial-gradient(36% 60% at 50% 45%, rgba(111, 168, 255, 0.1), transparent 72%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}

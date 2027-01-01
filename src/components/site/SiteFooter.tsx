@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { YazhiMark } from "@/components/ui/YazhiMark";
 import { FluidWordmark } from "@/components/site/FluidWordmark";
+import { FooterFluid } from "@/components/site/FooterFluid";
 
 function IndiaFlag() {
   return (
@@ -30,6 +31,7 @@ function IndiaFlag() {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
+      <FooterFluid />
       <div className="site-footer__inner">
         <div className="site-footer__top">
           <div className="site-footer__brand">

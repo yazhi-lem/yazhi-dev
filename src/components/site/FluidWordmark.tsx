@@ -68,7 +68,7 @@ export function FluidWordmark() {
       octx.textBaseline = "middle";
       octx.fillText(text, w / 2, h * 0.52);
       const data = octx.getImageData(0, 0, off.width, off.height).data;
-      const gap = Math.max(3, Math.round(Math.min(w, h) / 120));
+      const gap = Math.max(2.5, Math.round(Math.min(w, h) / 150));
       const pts: Point[] = [];
       for (let y = 0; y < h; y += gap) {
         for (let x = 0; x < w; x += gap) {
@@ -88,7 +88,7 @@ export function FluidWordmark() {
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       targets = [sampleText("யாழி", true), sampleText("YAZHI", false)];
-      const maxCount = Math.min(1350, Math.max(targets[0].length, targets[1].length, 260));
+      const maxCount = Math.min(2400, Math.max(targets[0].length, targets[1].length, 420));
       if (!hasSize || particles.length !== maxCount) {
         particles = Array.from({ length: maxCount }, (_, i) => ({
           x: w / 2 + (Math.random() - 0.5) * w,
@@ -96,7 +96,7 @@ export function FluidWordmark() {
           vx: 0,
           vy: 0,
           seed: i * 0.37 + Math.random() * 6,
-          size: 1.15 + Math.random() * 1.35,
+          size: 1.25 + Math.random() * 1.55,
           tone: Math.random(),
         }));
         hasSize = true;
@@ -122,7 +122,9 @@ export function FluidWordmark() {
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const target = current.length ? current[i % current.length] : { x: w / 2, y: h / 2 };
+        const target = current.length
+          ? current[Math.min(current.length - 1, Math.floor((i / particles.length) * current.length))]
+          : { x: w / 2, y: h / 2 };
         const tx = target.x + Math.sin(time * 0.9 + p.seed) * 2.2;
         const ty = target.y + Math.cos(time * 0.8 + p.seed * 1.4) * 2.2;
         p.vx += (tx - p.x) * 0.016;
@@ -147,7 +149,7 @@ export function FluidWordmark() {
 
         const grad = p.tone * 0.55 + (p.x / Math.max(1, w)) * 0.75;
         const [r, g, b] = colorAt(grad);
-        const alpha = 0.5 + 0.38 * Math.abs(Math.sin(time * 0.7 + p.seed));
+        const alpha = 0.62 + 0.36 * Math.abs(Math.sin(time * 0.7 + p.seed));
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
