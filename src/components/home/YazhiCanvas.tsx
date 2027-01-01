@@ -133,6 +133,7 @@ export function YazhiCanvas() {
   const [confirmNew, setConfirmNew] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [statusFlash, setStatusFlash] = useState("");
+  const [langOpen, setLangOpen] = useState(false);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stopAudio = () => {
@@ -323,6 +324,23 @@ export function YazhiCanvas() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [openMenu]);
+
+  useEffect(() => {
+    if (!langOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target?.closest(".home-lang")) setLangOpen(false);
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setLangOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [langOpen]);
 
   // Escape closes the XP modals
   useEffect(() => {
@@ -733,24 +751,40 @@ export function YazhiCanvas() {
         <label className="sr-only" htmlFor="home-lang-select" lang={locale}>
           {switcherText("locale.regionLabel", locale)}
         </label>
-        <select
+        <button
           id="home-lang-select"
-          className="home-lang__select"
-          value={locale}
-          onChange={(e) => {
-            if (isLocale(e.target.value)) setLocale(e.target.value);
-          }}
+          type="button"
+          className="home-lang__button"
+          aria-haspopup="listbox"
+          aria-expanded={langOpen}
           aria-label={switcherText("locale.regionLabel", locale)}
+          onClick={() => setLangOpen((v) => !v)}
         >
-          {LOCALES.map((option) => (
-            <option key={option} value={option} lang={option}>
-              {LOCALE_META[option].nativeName}
-            </option>
-          ))}
-        </select>
-        <svg className="home-lang__caret" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4 6l4 4 4-4" />
-        </svg>
+          <span lang={locale}>{LOCALE_META[locale].nativeName}</span>
+          <svg className="home-lang__caret" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+        {langOpen && (
+          <div className="home-lang__menu" role="listbox" aria-label={switcherText("locale.regionLabel", locale)}>
+            {LOCALES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-selected={option === locale}
+                lang={option}
+                className={`home-lang__option${option === locale ? " is-active" : ""}`}
+                onClick={() => {
+                  if (isLocale(option)) setLocale(option);
+                  setLangOpen(false);
+                }}
+              >
+                {LOCALE_META[option].nativeName}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <section className="home-intro" aria-labelledby="home-quote">
