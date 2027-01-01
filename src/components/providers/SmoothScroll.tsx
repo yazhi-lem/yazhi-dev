@@ -10,6 +10,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({ lerp: 0.085 });
+    (window as unknown as { __yazhiLenis?: Lenis }).__yazhiLenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -17,6 +18,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
     return () => {
       gsap.ticker.remove(raf);
+      delete (window as unknown as { __yazhiLenis?: Lenis }).__yazhiLenis;
       lenis.destroy();
     };
   }, []);

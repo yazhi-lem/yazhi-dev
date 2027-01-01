@@ -536,6 +536,57 @@ export function YazhiCanvas() {
     return () => io.disconnect();
   }, []);
 
+  // one calm scroll gesture glides to the next section using Lenis
+  useEffect(() => {
+    const root = experienceRef.current;
+    if (!root) return;
+    let locked = false;
+    let unlock: ReturnType<typeof setTimeout> | null = null;
+    const scheduleUnlock = (ms: number) => {
+      if (unlock) clearTimeout(unlock);
+      unlock = setTimeout(() => {
+        locked = false;
+      }, ms);
+    };
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 1) return;
+      const targetEl = e.target as Element | null;
+      const scroller = targetEl?.closest(".home-dialogue, .apex-t-reply-area, .apex-t-cmd-menu") as HTMLElement | null;
+      if (scroller) {
+        const canDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
+        const canUp = scroller.scrollTop > 0;
+        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
+      }
+      const dir = e.deltaY > 0 ? 1 : -1;
+      e.preventDefault();
+      e.stopPropagation();
+      if (locked) {
+        scheduleUnlock(300);
+        return;
+      }
+      locked = true;
+      scheduleUnlock(1500);
+      const talk = talkRef.current;
+      if (!talk) return;
+      const vh = window.innerHeight || 1;
+      const atTalk = window.scrollY >= talk.offsetTop - vh * 0.35;
+      const target = dir > 0 ? (atTalk ? null : talk.offsetTop) : 0;
+      if (target === null) return;
+      const lenis = (window as unknown as { __yazhiLenis?: { scrollTo: (to: number, opts: Record<string, unknown>) => void } }).__yazhiLenis;
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.25, easing: ease, lock: true, force: true });
+      } else {
+        window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
+      }
+    };
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      if (unlock) clearTimeout(unlock);
+    };
+  }, [reduced]);
+
   // start the next scripted turn when the stage is free
   useEffect(() => {
     if (!talkSeen || current || queueIndex >= HOME_TALK_LINES.length) return;
