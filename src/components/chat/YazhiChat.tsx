@@ -70,8 +70,12 @@ export function YazhiChat() {
   const name = locale === "ta" ? "யாழி" : "Yazhi";
   const welcome =
     locale === "ta"
-      ? "வணக்கம்! நான் யாழி — தமிழுக்கான இறையாண்மைச் செயற்கை நுண்ணறிவு. எதைப் பற்றிப் பேசலாம்?"
-      : "Hello! I'm Yazhi — sovereign AI for the Tamil language. What would you like to talk about?";
+      ? "வணக்கம், அன்புடன் வாருங்கள். நான் யாழி; உங்களுடன் இயல்பாக உரையாட இங்கே இருக்கிறேன். தமிழ், தமிங்கிலம், ஆங்கிலம் என எதிலும் எதைப் பற்றியும் தயங்காமல் வினவுங்கள்."
+      : "Hello, welcome with love. I'm Yazhi — here to talk with you naturally. Ask me anything, in Tamil, Tanglish or English, without hesitation.";
+  const placeholder =
+    locale === "ta"
+      ? "தமிழ், தமிங்கிலம், ஆங்கிலம் — எதிலும் வினவுங்கள்…"
+      : t("chat.placeholder", { agent: name });
   const agent = { ...baseAgent, name: "Yazhi", taName: "யாழி", greeting: welcome };
   const messages: ChatTurn[] = activeSession?.messages ?? [
     { id: "greeting", role: "assistant", content: welcome, createdAt: 0 },
@@ -342,8 +346,8 @@ export function YazhiChat() {
                 <div className="yz-chat__welcome-mark">
                   <YazhiMark size={38} />
                 </div>
-                <h2>யாழி — தமிழில் உரையாடுங்கள்</h2>
-                <p>உங்கள் கேள்வியைத் தமிழிலோ ஆங்கிலத்திலோ எழுதுங்கள். யாழி அதைத் தமிழாக்கி, தமிழிலேயே பதிலளிக்கும்.</p>
+                <h2>யாழி உரையாடல்</h2>
+                <p>{welcome}</p>
                 <div className="yz-chat__suggestions">
                   {SUGGESTIONS.map((q) => (
                     <button key={q} type="button" className="yz-chat__suggestion" onClick={() => void send(q)}>
@@ -420,8 +424,8 @@ export function YazhiChat() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKey}
-                aria-label={t("chat.placeholder", { agent: name })}
-                placeholder={t("chat.placeholder", { agent: name })}
+                aria-label={placeholder}
+                placeholder={placeholder}
                 lang="ta"
               />
               {streaming ? (

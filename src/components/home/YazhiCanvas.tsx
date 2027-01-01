@@ -1141,7 +1141,7 @@ export function YazhiCanvas() {
                       onCompositionEnd={() => {
                         composingRef.current = false;
                       }}
-                      placeholder="உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்... (Type your question in Tamil...)"
+                      placeholder="தமிழ், தமிங்கிலம், ஆங்கிலம் — எதிலும் வினவுங்கள்…"
                       autoComplete="off"
                       enterKeyHint="send"
                       aria-busy={busy}

@@ -16,7 +16,7 @@ export const HOME_SCROLL = "யாழி ஆரம்பம்";
 export const HOME_MARK_LABEL = "யாழியின் மூன்று குறிகள்";
 export const HOME_TALK_TITLE = "யாழியுடன் பேசுங்கள்";
 export const HOME_COMPOSER_LABEL = "தமிழில் எழுதுங்கள்";
-export const HOME_COMPOSER_PLACEHOLDER = "உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்...";
+export const HOME_COMPOSER_PLACEHOLDER = "தமிழ், தமிங்கிலம், ஆங்கிலம் — எதிலும் வினவுங்கள்…";
 export const HOME_SEND = "அனுப்பு";
 export const HOME_OPEN_CHAT = "முழு உரையாடல்";
 
