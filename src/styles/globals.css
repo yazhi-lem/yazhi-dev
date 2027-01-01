@@ -3144,3 +3144,15 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
 }
 .site-footer .site-footer__wordmark-canvas { width: 100%; height: 100%; }
+
+/* footer full-bleed: brand leftmost, columns rightmost */
+.site-footer {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding-left: clamp(1rem, 2vw, 1.75rem);
+  padding-right: clamp(1rem, 2vw, 1.75rem);
+}
+.site-footer__inner { padding-left: 0; padding-right: 0; max-width: none; }
+.site-footer__brand { margin-right: auto; }
+.site-footer__cols { margin-left: auto; }
