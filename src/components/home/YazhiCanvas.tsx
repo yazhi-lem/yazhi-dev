@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -83,7 +82,6 @@ function useTypedCount(total: number, speed: number, delay: number, reduced: boo
     to type a question. Each bubble still sounds its yazh when tapped. */
 export function YazhiCanvas() {
   const { locale, setLocale } = useLocale();
-  const router = useRouter();
   const experienceRef = useRef<HTMLElement>(null);
   const sea = useRef<HTMLCanvasElement>(null);
   const talkRef = useRef<HTMLElement>(null);
@@ -104,15 +102,17 @@ export function YazhiCanvas() {
   const [queueIndex, setQueueIndex] = useState(0);
   const [draft, setDraft] = useState("");
   const [typed, setTyped] = useState<{ id: number; count: number }>({ id: -1, count: 0 });
-  const [leaving, setLeaving] = useState(false);
+  const [mode, setMode] = useState<"gui" | "tui">("gui");
+  const [streaming, setStreaming] = useState(false);
+  const [streamText, setStreamText] = useState("");
   const [poppedMini, setPoppedMini] = useState<Record<string, boolean>>({});
-  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const miniTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(
     () => () => {
-      if (leaveTimer.current) clearTimeout(leaveTimer.current);
       for (const timer of miniTimers.current) clearTimeout(timer);
+      abortRef.current?.abort();
     },
     [],
   );
@@ -139,7 +139,7 @@ export function YazhiCanvas() {
         : reduced
           ? currentChars.length
           : 0;
-  const busy = current !== null || !talkSeen || queueIndex < HOME_TALK_LINES.length || leaving;
+  const busy = current !== null || streaming || !talkSeen || queueIndex < HOME_TALK_LINES.length;
   let lastMarkId: number | null = null;
   if (!current) {
     for (let i = history.length - 1; i >= 0; i--) {
@@ -223,7 +223,6 @@ export function YazhiCanvas() {
       }, ms);
     };
     const onWheel = (e: WheelEvent) => {
-      if (leaving) return;
       const target = e.target as Element | null;
       const dialogue = target?.closest(".home-dialogue") as HTMLElement | null;
       if (dialogue) {
@@ -253,7 +252,7 @@ export function YazhiCanvas() {
       root.removeEventListener("wheel", onWheel);
       if (unlock) clearTimeout(unlock);
     };
-  }, [reduced, leaving]);
+  }, [reduced]);
 
   // start the next scripted turn when the stage is free
   useEffect(() => {
@@ -307,15 +306,93 @@ export function YazhiCanvas() {
     talkRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const toTamilPrompt = async (raw: string): Promise<string> => {
+    if (!/[A-Za-z]/.test(raw)) return raw;
+    try {
+      const res = await fetch("/api/yazhi/tamil", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: raw }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { text?: string };
+        if (data.text?.trim()) return data.text.trim();
+      }
+    } catch {
+      // fall back to the original; the harness still answers in Tamil
+    }
+    return raw;
+  };
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const text = draft.trim();
-    if (!text || busy || composingRef.current) return;
+    const raw = draft.trim();
+    if (!raw || busy || composingRef.current) return;
     setDraft("");
-    setLeaving(true);
-    const target = `/chat?q=${encodeURIComponent(text)}`;
-    const delay = reduced ? 0 : 1100;
-    leaveTimer.current = setTimeout(() => router.push(target), delay);
+    const text = await toTamilPrompt(raw);
+    const userLine: ChatLine = { id: nextId.current++, role: "you", text };
+    const turns = [...history, userLine].map((line) => ({
+      role: line.role === "mark" ? ("assistant" as const) : ("user" as const),
+      content: line.text,
+    }));
+    setHistory((h) => [...h, userLine]);
+    setStreaming(true);
+    setStreamText("");
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let acc = "";
+    try {
+      const res = await fetch("/api/yazhi/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: turns }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) {
+        const detail = await res.text().catch(() => "");
+        let message = detail;
+        try {
+          message = JSON.parse(detail).error ?? detail;
+        } catch {
+          // plain-text body
+        }
+        throw new Error(message || `Request failed (${res.status})`);
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          const chunk = JSON.parse(trimmed) as { text?: string; error?: string; done?: boolean };
+          if (chunk.error) throw new Error(chunk.error);
+          if (chunk.text) {
+            acc += chunk.text;
+            setStreamText(acc);
+          }
+        }
+      }
+      if (!acc.trim()) acc = "மன்னிக்கவும் — பதில் இல்லாமல் போனது.";
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") {
+        acc = acc || `மன்னிக்கவும் — ${(err as Error).message}`;
+        setStreamText(acc);
+      }
+    } finally {
+      if (acc.trim()) {
+        const reply: ChatLine = { id: nextId.current++, role: "mark", text: acc };
+        setHistory((h) => [...h, reply]);
+      }
+      setStreamText("");
+      setStreaming(false);
+      abortRef.current = null;
+    }
   };
 
   const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -423,91 +500,208 @@ export function YazhiCanvas() {
         aria-labelledby="talk-title"
       >
         <h2 id="talk-title" className="sr-only" lang="ta">{HOME_TALK_TITLE}</h2>
-        <div className="home-chat-panel">
-          <div
-            ref={dialogueRef}
-            className="home-dialogue"
-            role="log"
-            aria-live="polite"
-            aria-label={HOME_TALK_TITLE}
-          >
-            {history.map((line) =>
-              line.role === "mark" ? (
-                <div key={line.id} className="home-line-row">
-                  {line.id === lastMarkId && (
-                    <YazhiMark size={22} className="home-line__avatar" />
-                  )}
-                  <p className="home-line home-line--mark" lang="ta">
-                    {line.text}
-                  </p>
-                </div>
-              ) : (
-                <p key={line.id} className="home-line home-line--you" lang="ta">
-                  {line.text}
-                </p>
-              ),
-            )}
-            {current && (
-              <div className="home-line-row">
-                <YazhiMark size={22} className="home-line__avatar" />
-                <p className="home-line home-line--mark" lang="ta">
-                  {currentChars.slice(0, shown).join("")}
-                  <span className="home-cursor" aria-hidden="true" />
-                </p>
-              </div>
-            )}
+        <div className="home-os-window" data-mode={mode}>
+          <div className="home-os-titlebar">
+            <span className="home-os-title">
+              <YazhiMark size={16} />
+              <span lang="ta">யாழி — உரையாடல்</span>
+            </span>
+            <div className="home-os-tabs" role="tablist" aria-label="Chat view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "gui"}
+                className={`home-os-tab${mode === "gui" ? " is-active" : ""}`}
+                onClick={() => setMode("gui")}
+              >
+                GUI
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "tui"}
+                className={`home-os-tab${mode === "tui" ? " is-active" : ""}`}
+                onClick={() => setMode("tui")}
+              >
+                APEX TUI
+              </button>
+            </div>
+            <span className="home-os-controls" aria-hidden="true">
+              <i>—</i>
+              <i>▢</i>
+              <i>✕</i>
+            </span>
           </div>
-          <form className="home-composer" onSubmit={submit}>
-            <label className="sr-only" htmlFor="home-composer-input" lang="ta">
-              {HOME_COMPOSER_LABEL}
-            </label>
-            <input
-              id="home-composer-input"
-              lang="ta"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={onInputKeyDown}
-              onCompositionStart={() => {
-                composingRef.current = true;
-              }}
-              onCompositionEnd={() => {
-                composingRef.current = false;
-              }}
-              placeholder={HOME_COMPOSER_PLACEHOLDER}
-              autoComplete="off"
-              enterKeyHint="send"
-              aria-busy={busy}
-            />
-            <button
-              type="submit"
-              className="home-composer__send"
-              disabled={busy || !draft.trim()}
-              aria-label={HOME_SEND}
-            >
-              <YazhiMark size={18} tone="currentColor" />
-            </button>
-          </form>
+          <div className="home-os-menubar" aria-hidden="true">
+            <span>File</span>
+            <span>Edit</span>
+            <span>View</span>
+            <span>Apex</span>
+            <span>Help</span>
+            <span className="home-os-menubar__status">
+              {mode === "gui" ? "yazhi-chat · GUI" : "yazhi@apex · TUI"}
+            </span>
+          </div>
+
+          {mode === "gui" ? (
+            <div className="home-chat-panel">
+              <header className="home-chat-header">
+                <span className="home-chat-header__avatar" aria-hidden="true">
+                  <YazhiMark size={24} />
+                </span>
+                <span className="home-chat-header__meta">
+                  <span className="home-chat-header__name" lang="ta">யாழி</span>
+                  <span className="home-chat-header__status" lang="ta">
+                    <span className="home-chat-header__dot" aria-hidden="true" />
+                    இணைப்பில் · தமிழ்
+                  </span>
+                </span>
+              </header>
+              <div
+                ref={dialogueRef}
+                className="home-dialogue"
+                role="log"
+                aria-live="polite"
+                aria-label={HOME_TALK_TITLE}
+              >
+                {history.map((line) =>
+                  line.role === "mark" ? (
+                    <div key={line.id} className="home-line-row">
+                      {line.id === lastMarkId && (
+                        <YazhiMark size={22} className="home-line__avatar" />
+                      )}
+                      <p className="home-line home-line--mark" lang="ta">
+                        {line.text}
+                      </p>
+                    </div>
+                  ) : (
+                    <p key={line.id} className="home-line home-line--you" lang="ta">
+                      {line.text}
+                    </p>
+                  ),
+                )}
+                {current && (
+                  <div className="home-line-row">
+                    <YazhiMark size={22} className="home-line__avatar" />
+                    <p className="home-line home-line--mark" lang="ta">
+                      {currentChars.slice(0, shown).join("")}
+                      <span className="home-cursor" aria-hidden="true" />
+                    </p>
+                  </div>
+                )}
+                {streaming && (
+                  <div className="home-line-row">
+                    <YazhiMark size={22} className="home-line__avatar" />
+                    <p className="home-line home-line--mark" lang="ta">
+                      {streamText}
+                      <span className="home-cursor" aria-hidden="true" />
+                    </p>
+                  </div>
+                )}
+              </div>
+              <form className="home-composer" onSubmit={submit}>
+                <label className="sr-only" htmlFor="home-composer-input" lang="ta">
+                  {HOME_COMPOSER_LABEL}
+                </label>
+                <input
+                  id="home-composer-input"
+                  lang="ta"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={onInputKeyDown}
+                  onCompositionStart={() => {
+                    composingRef.current = true;
+                  }}
+                  onCompositionEnd={() => {
+                    composingRef.current = false;
+                  }}
+                  placeholder={HOME_COMPOSER_PLACEHOLDER}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  aria-busy={busy}
+                />
+                <button
+                  type="submit"
+                  className="home-composer__send"
+                  disabled={busy || !draft.trim()}
+                  aria-label={HOME_SEND}
+                >
+                  <YazhiMark size={18} tone="currentColor" />
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="home-tui">
+              <div
+                ref={dialogueRef}
+                className="home-tui__body"
+                role="log"
+                aria-live="polite"
+                aria-label={HOME_TALK_TITLE}
+                lang="ta"
+              >
+                <p className="home-tui__line home-tui__line--sys">
+                  yazhi-apex-tui 1.0.0 · tamil-first
+                </p>
+                <p className="home-tui__line home-tui__line--sys">
+                  type a prompt and press Enter · /chat for the full room
+                </p>
+                {history.map((line) =>
+                  line.role === "mark" ? (
+                    <p key={line.id} className="home-tui__line home-tui__line--mark">
+                      <span className="home-tui__who">யாழி ❯</span> {line.text}
+                    </p>
+                  ) : (
+                    <p key={line.id} className="home-tui__line home-tui__line--you">
+                      <span className="home-tui__who">$</span> {line.text}
+                    </p>
+                  ),
+                )}
+                {current && (
+                  <p className="home-tui__line home-tui__line--mark">
+                    <span className="home-tui__who">யாழி ❯</span>{" "}
+                    {currentChars.slice(0, shown).join("")}
+                    <span className="home-tui__cursor" aria-hidden="true">▋</span>
+                  </p>
+                )}
+                {streaming && (
+                  <p className="home-tui__line home-tui__line--mark">
+                    <span className="home-tui__who">யாழி ❯</span> {streamText}
+                    <span className="home-tui__cursor" aria-hidden="true">▋</span>
+                  </p>
+                )}
+              </div>
+              <form className="home-tui__composer" onSubmit={submit}>
+                <label className="sr-only" htmlFor="home-composer-input" lang="ta">
+                  {HOME_COMPOSER_LABEL}
+                </label>
+                <span className="home-tui__prompt" aria-hidden="true">yazhi@apex:~$</span>
+                <input
+                  id="home-composer-input"
+                  lang="ta"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={onInputKeyDown}
+                  onCompositionStart={() => {
+                    composingRef.current = true;
+                  }}
+                  onCompositionEnd={() => {
+                    composingRef.current = false;
+                  }}
+                  placeholder={HOME_COMPOSER_PLACEHOLDER}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  aria-busy={busy}
+                  spellCheck={false}
+                />
+                <button type="submit" className="home-tui__send" disabled={busy || !draft.trim()} aria-label={HOME_SEND}>
+                  ↵
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </section>
-
-      {leaving && (
-        <div className="home-transition" aria-hidden="true">
-          <div className="home-transition__cosmos">
-            {Array.from({ length: 16 }, (_, i) => (
-              <span key={i} className="mini-bubble">
-                <span className="mini-bubble__core" />
-              </span>
-            ))}
-          </div>
-          <div className="home-transition__marks">
-            <FluidMarks
-              variant="intro"
-              interactive={false}
-              labels={[HOME_MARK_LABEL, HOME_MARK_LABEL, HOME_MARK_LABEL]}
-            />
-          </div>
-        </div>
-      )}
     </main>
   );
 }
