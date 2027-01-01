@@ -3097,3 +3097,38 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
 }
+
+/* footer layout polish + Blood fluid premium background + bottom-anchored wordmark */
+.site-footer {
+  padding-top: clamp(2.5rem, 6vh, 4rem);
+  padding-bottom: 1.35rem;
+  background: linear-gradient(180deg, rgba(3, 7, 14, 0.94), #02050a 88%);
+}
+.site-footer__fluid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  filter: saturate(1.08);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 88%, transparent 100%);
+}
+.site-footer__inner { position: relative; z-index: 1; display: flex; flex-direction: column; }
+.site-footer__top { padding-bottom: 1.25rem; }
+.site-footer__bottom { margin-top: 0.35rem; padding-top: 0.85rem; }
+.site-footer .site-footer__wordmark {
+  height: clamp(185px, 21vw, 300px);
+  margin: 0.15rem 0 0;
+  border-radius: 0;
+  background:
+    radial-gradient(55% 85% at 28% 55%, rgba(211, 179, 106, 0.14), transparent 68%),
+    radial-gradient(48% 80% at 72% 50%, rgba(24, 64, 216, 0.18), transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+}
+.site-footer .site-footer__wordmark-canvas { width: 100%; height: 100%; }

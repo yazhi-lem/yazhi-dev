@@ -563,6 +563,21 @@ export function YazhiCanvas() {
         if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
       }
       const dir = e.deltaY > 0 ? 1 : -1;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const rawTargets = [
+        0,
+        talkRef.current?.offsetTop ?? 0,
+        pillarsRef.current?.offsetTop ?? 0,
+        footerRef.current?.offsetTop ?? 0,
+      ].map((v) => Math.max(0, Math.min(maxScroll, v)));
+      const targets = rawTargets.filter((v, i, a) => i === 0 || v > a[i - 1]);
+      const y = window.scrollY;
+      let current = 0;
+      for (let i = 0; i < targets.length; i++) {
+        if (Math.abs(y - targets[i]) < Math.abs(y - targets[current])) current = i;
+      }
+      const next = Math.max(0, Math.min(targets.length - 1, current + dir));
+      if (next === current) return;
       e.preventDefault();
       e.stopPropagation();
       if (locked) {
@@ -571,19 +586,6 @@ export function YazhiCanvas() {
       }
       locked = true;
       scheduleUnlock(1500);
-      const targets = [
-        0,
-        talkRef.current?.offsetTop ?? 0,
-        pillarsRef.current?.offsetTop ?? 0,
-        footerRef.current?.offsetTop ?? 0,
-      ].filter((v, i, a) => i === 0 || v > a[i - 1]);
-      const y = window.scrollY;
-      let current = 0;
-      for (let i = 0; i < targets.length; i++) {
-        if (Math.abs(y - targets[i]) < Math.abs(y - targets[current])) current = i;
-      }
-      const next = Math.max(0, Math.min(targets.length - 1, current + dir));
-      if (next === current) return;
       const target = targets[next];
       const lenis = (window as unknown as { __yazhiLenis?: { scrollTo: (to: number, opts: Record<string, unknown>) => void } }).__yazhiLenis;
       if (lenis) {

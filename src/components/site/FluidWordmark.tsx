@@ -56,17 +56,17 @@ export function FluidWordmark() {
       const octx = off.getContext("2d");
       if (!octx) return [];
       const family = isTamil
-        ? '"Noto Serif Tamil", "Baloo Thambi 2", serif'
+        ? '"Baloo Thambi 2", "Noto Serif Tamil", serif'
         : '"Playfair Display", Georgia, serif';
-      octx.font = `700 100px ${family}`;
+      octx.font = `italic 700 100px ${family}`;
       const baseWidth = octx.measureText(text).width || 100;
-      const fontSize = Math.min(h * 0.76, (w * 0.78 * 100) / baseWidth, 320);
+      const fontSize = Math.min(h * 0.84, (w * 0.8 * 100) / baseWidth, 350);
       octx.clearRect(0, 0, w, h);
-      octx.font = `700 ${fontSize}px ${family}`;
+      octx.font = `italic 700 ${fontSize}px ${family}`;
       octx.fillStyle = "#fff";
       octx.textAlign = "center";
       octx.textBaseline = "middle";
-      octx.fillText(text, w / 2, h * 0.52);
+      octx.fillText(text, w / 2, h * 0.56);
       const data = octx.getImageData(0, 0, off.width, off.height).data;
       const gap = Math.max(2.5, Math.round(Math.min(w, h) / 150));
       const pts: Point[] = [];
@@ -113,7 +113,7 @@ export function FluidWordmark() {
       ctx.globalCompositeOperation = "lighter";
 
       // switch Tamil ↔ English every ~4.4s
-      if (!reduced && now - lastSwitch > 4400) {
+      if (!reduced && now - lastSwitch > 5200) {
         shape = (shape + 1) % 2;
         lastSwitch = now;
       }
@@ -127,8 +127,8 @@ export function FluidWordmark() {
           : { x: w / 2, y: h / 2 };
         const tx = target.x + Math.sin(time * 0.9 + p.seed) * 2.2;
         const ty = target.y + Math.cos(time * 0.8 + p.seed * 1.4) * 2.2;
-        p.vx += (tx - p.x) * 0.016;
-        p.vy += (ty - p.y) * 0.016;
+        p.vx += (tx - p.x) * 0.013;
+        p.vy += (ty - p.y) * 0.013;
         p.vx += Math.sin(time * 1.1 + p.seed) * 0.022;
         p.vy += Math.cos(time * 1.3 + p.seed) * 0.022;
 
@@ -142,8 +142,8 @@ export function FluidWordmark() {
             p.vy += (dy / dist) * force;
           }
         }
-        p.vx *= 0.9;
-        p.vy *= 0.9;
+        p.vx *= 0.915;
+        p.vy *= 0.915;
         p.x += p.vx;
         p.y += p.vy;
 

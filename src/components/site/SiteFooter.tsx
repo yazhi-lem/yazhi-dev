@@ -68,13 +68,13 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        <FluidWordmark />
         <div className="site-footer__bottom">
           <span>© {new Date().getFullYear()} Yazhi · யாழி</span>
           <span className="site-footer__dot" aria-hidden="true">·</span>
           <span>Made with care for Tamil</span>
           <span className="site-footer__flag-wrap"><IndiaFlag /></span>
         </div>
+        <FluidWordmark />
       </div>
     </footer>
   );
