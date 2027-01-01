@@ -365,18 +365,9 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   position: absolute;
   inset: 0;
   background: var(--ivory);
-  border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%;
-  animation: fluid-morph 9s ease-in-out infinite;
-  will-change: border-radius, transform;
+  border-radius: 50%;
 }
-.fluid-mark--1 .fluid-mark__blob { animation-duration: 10s; animation-delay: -3.4s; }
-.fluid-mark--2 .fluid-mark__blob { animation-duration: 14s; animation-delay: -6.2s; }
-@keyframes fluid-morph {
-  0%, 100% { border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%; transform: rotate(0deg) scale(1); }
-  25% { border-radius: 42% 58% 45% 55% / 58% 42% 57% 43%; transform: rotate(-5deg) scale(1.04, 0.96); }
-  50% { border-radius: 62% 38% 52% 48% / 40% 60% 42% 58%; transform: rotate(4deg) scale(0.97, 1.03); }
-  75% { border-radius: 46% 54% 40% 60% / 56% 44% 58% 42%; transform: rotate(-2deg) scale(1.015, 0.985); }
-}
+
 @keyframes mark-bob {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-3.5%) rotate(1.5deg); }
