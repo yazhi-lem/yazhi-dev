@@ -92,14 +92,16 @@ export function ApexTerminal({
   onSend: (text: string) => void;
   onExit: () => void;
 }) {
-  const [stage, setStage] = useState<1 | 2>(1);
+  const [stage, setStage] = useState<1 | 2 | 3>(1);
   const [progress, setProgress] = useState(20);
   const [spinner, setSpinner] = useState(0);
   const [prompt, setPrompt] = useState("");
+  const [apiKey, setApiKey] = useState("");
   const [clearIndex, setClearIndex] = useState(0);
   const [extraLines, setExtraLines] = useState<ExtraLine[]>([]);
   const extraId = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const keyInputRef = useRef<HTMLInputElement>(null);
   const promptInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -143,13 +145,14 @@ export function ApexTerminal({
 
   // keep keyboard focus inside the terminal without ever scrolling the page
   useEffect(() => {
-    if (stage === 2) promptInputRef.current?.focus({ preventScroll: true });
+    if (stage === 2) keyInputRef.current?.focus({ preventScroll: true });
+    else if (stage === 3) promptInputRef.current?.focus({ preventScroll: true });
     else rootRef.current?.focus({ preventScroll: true });
   }, [stage]);
 
   // autoscroll the terminal's own transcript container (never the page)
   useEffect(() => {
-    if (stage !== 2) return;
+    if (stage !== 3) return;
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [stage, visibleTurns.length, streamText, extraLines.length]);
@@ -190,6 +193,10 @@ export function ApexTerminal({
     if (e.key === "Escape") {
       e.preventDefault();
       if (stage === 1) setStage(2);
+      else if (stage === 2) {
+        setProgress(20);
+        setStage(1);
+      }
       return;
     }
     if (e.key === "Enter" && stage === 1) {
@@ -198,6 +205,11 @@ export function ApexTerminal({
       return;
     }
     if (e.key === "Enter" && stage === 2) {
+      e.preventDefault();
+      setStage(3);
+      return;
+    }
+    if (e.key === "Enter" && stage === 3) {
       e.preventDefault();
       submitPrompt();
     }
@@ -236,6 +248,36 @@ export function ApexTerminal({
       )}
 
       {stage === 2 && (
+        <section className="apex-t-body apex-t-signin">
+          <h3 className="apex-t-h">Sign in</h3>
+          <div className="apex-t-signin-sub">Circle API key</div>
+          <label className="apex-t-label" htmlFor="apex-t-key">API key</label>
+          <div className="apex-t-input apex-t-input--key" onClick={() => keyInputRef.current?.focus({ preventScroll: true })}>
+            {apiKey ? (
+              <span className="apex-t-masked">{"*".repeat(apiKey.length)}</span>
+            ) : (
+              <span className="apex-t-placeholder">Paste YAZHI_API_KEY</span>
+            )}
+            <span className="apex-t-cursor" aria-hidden="true">█</span>
+            <input
+              id="apex-t-key"
+              ref={keyInputRef}
+              className="apex-t-hidden-input"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              aria-label="API key"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <div className="apex-t-hints apex-t-signin-hints">
+            <div>Endpoint 127.0.0.1:36061</div>
+            <div>Enter continues · Esc back · Ctrl-C exit</div>
+          </div>
+        </section>
+      )}
+
+      {stage === 3 && (
         <section className="apex-t-body apex-t-ready">
           <div className="apex-t-session">
             <span className="apex-t-session-left">
