@@ -2,18 +2,26 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
 type TerminalLine = { id: number; role: "mark" | "you"; text: string };
+type ExtraLine = { id: number; role: "system" | "you"; text: string };
 
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
+const BOOT_MS = 3000;
 const PROGRESS_FRAMES: { at: number; value: number }[] = [
   { at: 0, value: 20 },
-  { at: 700, value: 45 },
-  { at: 1600, value: 69 },
-  { at: 2500, value: 94 },
-  { at: 3400, value: 100 },
+  { at: 600, value: 45 },
+  { at: 1350, value: 69 },
+  { at: 2100, value: 94 },
+  { at: 2850, value: 100 },
 ];
-const BOOT_MS = 3500;
+const HELP_TEXT = [
+  "available commands:",
+  "  /clear   clear the terminal transcript",
+  "  /help    show this help",
+  "  /gui     switch back to GUI chat",
+  "  /chat    open full /chat page",
+].join("\n");
 
-/** Animated braille/dot-matrix Yazhi emblem for the terminal header. */
+/** Animated dot-matrix Yazhi emblem for the terminal header. */
 function DotMatrixEmblem() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -22,32 +30,36 @@ function DotMatrixEmblem() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const size = 46;
+    const size = 52;
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     ctx.scale(dpr, dpr);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const circles = [
-      { cx: 15, cy: 11, r: 6.4 },
-      { cx: 31, cy: 12, r: 7.6 },
-      { cx: 23, cy: 30, r: 10.4 },
+      { cx: 16, cy: 12, r: 7 },
+      { cx: 35, cy: 13, r: 8.4 },
+      { cx: 26, cy: 34, r: 11.6 },
     ];
     type Dot = { x: number; y: number; phase: number; base: number };
     const dots: Dot[] = [];
-    for (let y = 3; y <= 44; y += 4) {
-      for (let x = 3; x <= 44; x += 4) {
-        const inside = circles.some((c) => Math.hypot(x - c.cx, y - c.cy) <= c.r);
-        if (inside) dots.push({ x, y, phase: (x * 1.7 + y * 2.3) % 6.28, base: 0.55 + ((x + y) % 5) * 0.08 });
+    for (let y = 3; y <= 49; y += 4) {
+      for (let x = 3; x <= 49; x += 4) {
+        if (circles.some((c) => Math.hypot(x - c.cx, y - c.cy) <= c.r)) {
+          dots.push({ x, y, phase: (x * 1.7 + y * 2.3) % 6.28, base: 0.58 + ((x + y) % 5) * 0.08 });
+        }
       }
     }
     const draw = (time: number) => {
       ctx.clearRect(0, 0, size, size);
       for (const d of dots) {
-        const pulse = reduced ? 0 : 0.26 * Math.sin(time * 1.9 + d.phase) + 0.12 * Math.sin(time * 0.8 - d.phase);
-        const b = Math.max(0.18, Math.min(1, d.base + pulse));
-        const r = 1.15 + b * 0.35;
+        const pulse = reduced ? 0 : 0.28 * Math.sin(time * 1.9 + d.phase) + 0.12 * Math.sin(time * 0.8 - d.phase);
+        const b = Math.max(0.2, Math.min(1, d.base + pulse));
+        const r = 1.15 + b * 0.4;
+        const rr = Math.round(143 + (232 - 143) * b);
+        const gg = Math.round(122 + (213 - 122) * b);
+        const bb = Math.round(88 + (181 - 88) * b);
         ctx.beginPath();
-        ctx.fillStyle = `rgba(${Math.round(213 * b + 40)}, ${Math.round(188 * b + 36)}, ${Math.round(132 * b + 28)}, ${0.45 + 0.55 * b})`;
+        ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${0.42 + 0.58 * b})`;
         ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
         ctx.fill();
       }
@@ -84,18 +96,16 @@ export function ApexTerminal({
   const [progress, setProgress] = useState(20);
   const [spinner, setSpinner] = useState(0);
   const [prompt, setPrompt] = useState("");
+  const [clearIndex, setClearIndex] = useState(0);
+  const [extraLines, setExtraLines] = useState<ExtraLine[]>([]);
+  const extraId = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const promptInputRef = useRef<HTMLInputElement>(null);
   const replyEndRef = useRef<HTMLDivElement>(null);
 
-  const lastReply = useMemo(() => {
-    for (let i = history.length - 1; i >= 0; i--) {
-      if (history[i].role === "mark") return history[i].text;
-    }
-    return "";
-  }, [history]);
+  const visibleTurns = useMemo(() => history.slice(clearIndex), [history, clearIndex]);
 
-  // Stage 1: boot animation (~3.5s), fresh on every mount (GUI → TUI toggle)
+  // Stage 1: boot animation (~3s), fresh on every mount (GUI → TUI toggle)
   useEffect(() => {
     if (stage !== 1) return;
     let raf = 0;
@@ -124,25 +134,50 @@ export function ApexTerminal({
     return () => cancelAnimationFrame(raf);
   }, [stage]);
 
-  // Stage 1 spinner, 80ms per glyph
+  // braille spinner at 80ms during boot and while awaiting a reply
   useEffect(() => {
-    if (stage !== 1) return;
+    if (stage !== 1 && !(stage === 2 && streaming)) return;
     const id = setInterval(() => setSpinner((i) => (i + 1) % SPINNER.length), 80);
     return () => clearInterval(id);
-  }, [stage]);
+  }, [stage, streaming]);
 
-  // keep keyboard focus inside the terminal through every stage change
+  // keep keyboard focus inside the terminal through stage changes
   useEffect(() => {
     if (stage === 2) promptInputRef.current?.focus();
     else rootRef.current?.focus();
   }, [stage]);
 
-  // keep the newest reply visible
+  // autoscroll newest replies
   useEffect(() => {
     if (stage === 2) replyEndRef.current?.scrollIntoView({ block: "end" });
-  }, [stage, lastReply, streamText]);
+  }, [stage, visibleTurns.length, streamText, extraLines.length]);
 
-  const phase = progress < 35 ? "starting apex" : progress < 75 ? "preparing interface" : "warming up";
+  const phase = progress < 35 ? "starting apex" : progress < 75 ? "preparing interface" : "connecting session";
+
+  const submitPrompt = () => {
+    const text = prompt.trim();
+    if (!text) return;
+    setPrompt("");
+    if (text === "/gui") {
+      onExit();
+      return;
+    }
+    if (text === "/clear") {
+      setClearIndex(history.length);
+      setExtraLines([]);
+      return;
+    }
+    if (text === "/help") {
+      setExtraLines((prev) => [
+        ...prev,
+        { id: ++extraId.current, role: "you", text: "/help" },
+        { id: ++extraId.current, role: "system", text: HELP_TEXT },
+      ]);
+      return;
+    }
+    setExtraLines([]);
+    onSend(text);
+  };
 
   const handleKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "c") {
@@ -155,20 +190,15 @@ export function ApexTerminal({
       if (stage === 1) setStage(2);
       return;
     }
+    if (e.key === "Enter" && stage === 1) {
+      e.preventDefault();
+      setStage(2);
+      return;
+    }
     if (e.key === "Enter" && stage === 2) {
       e.preventDefault();
-      const text = prompt.trim();
-      if (!text) return;
-      setPrompt("");
-      onSend(text);
+      submitPrompt();
     }
-  };
-
-  const submitPrompt = () => {
-    const text = prompt.trim();
-    if (!text) return;
-    setPrompt("");
-    onSend(text);
   };
 
   return (
@@ -183,7 +213,11 @@ export function ApexTerminal({
       <div className="apex-t-divider" />
 
       {stage === 1 && (
-        <section className="apex-t-body apex-t-boot" aria-live="polite" onClick={(e) => { if ((e.target as Element).closest("button")) return; setStage(2); }}>
+        <section
+          className="apex-t-body apex-t-boot"
+          aria-live="polite"
+          onClick={() => setStage(2)}
+        >
           <div className="apex-t-loading">
             <span className="apex-t-spinner">{SPINNER[spinner]}</span>
             <span>loading apex · {phase}</span>
@@ -201,24 +235,67 @@ export function ApexTerminal({
 
       {stage === 2 && (
         <section className="apex-t-body apex-t-ready">
-          <div className="apex-t-output">
-            <div className="apex-t-muted">Circle: not connected</div>
-            <div className="apex-t-h">Reply</div>
-            {streaming && streamText ? (
-              <pre className="apex-t-reply">
-                {streamText}
-                <span className="apex-t-cursor" aria-hidden="true">█</span>
-              </pre>
-            ) : lastReply ? (
-              <pre className="apex-t-reply">{lastReply}</pre>
+          <div className="apex-t-session">
+            <span className="apex-t-session-left">
+              <span className="apex-t-conn-dot" aria-hidden="true">●</span>
+              Session: connected · tamil · local stream
+            </span>
+            <span className="apex-t-session-tag">[LIVE]</span>
+          </div>
+
+          <div className="apex-t-reply-label">Reply</div>
+          <div className="apex-t-scroll" role="log" aria-live="polite" aria-label="Terminal transcript">
+            {visibleTurns.length === 0 && extraLines.length === 0 && !streaming ? (
+              <div className="apex-t-welcome" lang="ta">
+                உங்கள் கேள்வியைத் தமிழில் எழுதுங்கள்...
+              </div>
             ) : (
-              <div className="apex-t-dim">(no reply yet)</div>
+              <>
+                {visibleTurns.map((line) =>
+                  line.role === "you" ? (
+                    <div key={line.id} className="apex-t-turn apex-t-turn--user">
+                      <span className="apex-t-prompt-prefix">&gt;</span>
+                      <span lang="ta">{line.text}</span>
+                    </div>
+                  ) : (
+                    <div key={line.id} className="apex-t-turn apex-t-turn--assistant">
+                      <pre lang="ta">{line.text}</pre>
+                    </div>
+                  ),
+                )}
+                {extraLines.map((line) =>
+                  line.role === "you" ? (
+                    <div key={`x-${line.id}`} className="apex-t-turn apex-t-turn--user">
+                      <span className="apex-t-prompt-prefix">&gt;</span>
+                      <span>{line.text}</span>
+                    </div>
+                  ) : (
+                    <pre key={`x-${line.id}`} className="apex-t-help">{line.text}</pre>
+                  ),
+                )}
+                {streaming && (
+                  <div className="apex-t-turn apex-t-turn--assistant">
+                    {streamText ? (
+                      <pre lang="ta">
+                        {streamText}
+                        <span className="apex-t-cursor" aria-hidden="true">█</span>
+                      </pre>
+                    ) : (
+                      <span className="apex-t-thinking">
+                        <span className="apex-t-spinner">{SPINNER[spinner]}</span> thinking...
+                      </span>
+                    )}
+                  </div>
+                )}
+              </>
             )}
             <div ref={replyEndRef} />
           </div>
+
           <div className="apex-t-divider" />
+
           <div className="apex-t-prompt-area">
-            <div className="apex-t-muted">Status: ready</div>
+            <div className="apex-t-muted">{streaming ? "Status: streaming..." : "Status: ready"}</div>
             <label className="apex-t-label apex-t-ask" htmlFor="apex-t-prompt">Ask</label>
             <div className="apex-t-input" onClick={() => promptInputRef.current?.focus()}>
               {prompt ? (
@@ -238,9 +315,8 @@ export function ApexTerminal({
                 spellCheck={false}
               />
             </div>
-            <button type="button" className="apex-t-sr-submit" onClick={submitPrompt} aria-label="Send prompt" />
             <div className="apex-t-hints">
-              <div>Enter send · Ctrl-C quit</div>
+              <div>Enter send · /clear reset · /gui exit · Ctrl-C quit</div>
             </div>
           </div>
         </section>
