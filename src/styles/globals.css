@@ -101,7 +101,6 @@ body {
    typed over the three fluid marks and a scroll cue. Talk brings the marks
    back as feeling characters that type their Tamil turns above a long pill
    composer. The mark fill stays solid ivory; the faces use the trench ink. */
-html:has(.home-experience) { scroll-snap-type: y proximity; }
 .home-experience {
   position: relative;
   min-height: 200dvh;
@@ -2413,6 +2412,7 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   overflow: hidden;
 }
 .apex-t-prompt-line .apex-t-cursor { color: var(--apex-gold); }
+.apex-t-prompt-line .apex-t-prompt-prefix { color: var(--apex-gold); margin-right: 0.55rem; flex: none; }
 .apex-t-hints { flex: none; color: #6c6963; font-size: 0.7rem; padding-top: 0.1rem; }
 
 /* slash command menu: fixed 5-line window, no layout jitter */

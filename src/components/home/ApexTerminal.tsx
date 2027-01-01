@@ -387,6 +387,7 @@ export function ApexTerminal({
           <div className="apex-t-status-line">{statusText}</div>
           <div className="apex-t-rule" />
           <div className="apex-t-prompt-line" onClick={() => promptInputRef.current?.focus({ preventScroll: true })}>
+            <span className="apex-t-prompt-prefix" aria-hidden="true">&gt;&gt;</span>
             {prompt ? (
               <span className="apex-t-value">{prompt}</span>
             ) : (
