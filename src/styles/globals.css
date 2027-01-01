@@ -330,26 +330,34 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 .home-cosmos .mini-bubble:nth-child(17) { left: 20%; top: 88%; --sz: 0.4rem; --delay: 0.4s; }
 .home-cosmos .mini-bubble:nth-child(18) { left: 70%; top: 90%; --sz: 0.7rem; --delay: 0.16s; }
 
-/* the three fluid marks: morphing bubbles, no faces */
+/* the three fluid marks: solid ivory morphing bubbles, no faces */
 .fluid-marks {
   position: relative;
   aspect-ratio: 1;
   flex: none;
   font-size: clamp(0.85rem, 2.4vmin, 1.15rem);
 }
-.fluid-marks--intro { width: clamp(15rem, 58vmin, 30rem); }
-.fluid-marks--intro .fluid-mark {
-  animation: mark-zoom-in 1.15s cubic-bezier(0.2, 0.85, 0.25, 1.08) var(--zoom-delay, 0s) both;
+.fluid-marks--intro { width: clamp(8rem, 24vmin, 11rem); }
+.fluid-marks--talk { width: clamp(11.5rem, 36vmin, 16rem); }
+.fluid-mark {
+  --bob-delay: 0s;
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: mark-bob 5.8s ease-in-out var(--bob-delay) infinite;
+  transform-origin: 50% 60%;
+  scale: 1;
 }
-.fluid-marks--intro .fluid-mark--0 { --zoom-delay: 0.15s; }
-.fluid-marks--intro .fluid-mark--1 { --zoom-delay: 0.05s; }
-.fluid-marks--intro .fluid-mark--2 { --zoom-delay: 0.25s; }
-@keyframes mark-zoom-in {
-  0% { scale: 0.1; opacity: 0; }
-  60% { opacity: 1; }
-  100% { scale: 1; opacity: 1; }
-}
-.fluid-marks--intro .fluid-mark__blob {
+.fluid-mark--0 { --bob-delay: -1.4s; }
+.fluid-mark--1 { --bob-delay: -3.1s; }
+.fluid-mark--2 { --bob-delay: -4.7s; }
+.fluid-mark:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+.fluid-mark__blob {
   position: absolute;
   inset: 0;
   background: var(--ivory);
@@ -385,39 +393,14 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
 .fluid-mark__ring {
   position: absolute;
   inset: -7%;
-  border: 1.5px solid color-mix(in oklab, var(--ivory) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ivory) 65%, transparent);
   border-radius: 50%;
-  box-shadow: 0 0 14px color-mix(in oklab, var(--neytal) 45%, transparent);
   opacity: 0;
   pointer-events: none;
 }
-.fluid-mark__ring::before,
-.fluid-mark__ring::after {
-  content: "";
-  position: absolute;
-  width: 8%;
-  height: 8%;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--ivory) 78%, transparent);
-  opacity: 0;
-}
-.fluid-mark__ring::before { left: 12%; top: 10%; }
-.fluid-mark__ring::after { right: 10%; bottom: 14%; }
 .fluid-mark.is-popping { pointer-events: none; }
 .fluid-mark.is-popping .fluid-mark__blob { animation: mark-pop 0.42s cubic-bezier(0.22, 0.75, 0.3, 1) forwards; }
 .fluid-mark.is-popping .fluid-mark__ring { animation: mark-ring 0.5s ease-out forwards; }
-.fluid-mark.is-popping .fluid-mark__ring::before { animation: mark-droplet-a 0.55s ease-out forwards; }
-.fluid-mark.is-popping .fluid-mark__ring::after { animation: mark-droplet-b 0.55s ease-out forwards; }
-@keyframes mark-droplet-a {
-  0% { opacity: 0; translate: 0 0; scale: 0.4; }
-  25% { opacity: 0.9; }
-  100% { opacity: 0; translate: -90% -130%; scale: 1.2; }
-}
-@keyframes mark-droplet-b {
-  0% { opacity: 0; translate: 0 0; scale: 0.4; }
-  25% { opacity: 0.85; }
-  100% { opacity: 0; translate: 110% 120%; scale: 1.1; }
-}
 @keyframes mark-pop {
   0% { transform: scale(1); opacity: 1; }
   35% { transform: scale(1.14) rotate(-2deg); }
@@ -882,8 +865,6 @@ html:has(.home-experience) { scroll-snap-type: y proximity; }
   .fluid-mark,
   .fluid-mark__blob,
   .fluid-mark__ring,
-  .fluid-mark__ring::before,
-  .fluid-mark__ring::after,
   .home-quote,
   .home-cursor,
   .home-scroll-cue__arrows svg { animation: none !important; }
