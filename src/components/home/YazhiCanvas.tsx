@@ -403,15 +403,15 @@ export function YazhiCanvas() {
         const text = (await session?.stop())?.trim() ?? "";
         const base = baseDraftRef.current.trim();
         if (text) setDraft(base ? `${base} ${text}` : text);
-        setSttNote(text ? "" : "TinyASR heard nothing");
+        setSttNote(text ? "" : "Listening");
       } catch (err) {
-        setSttNote(`TinyASR: ${(err as Error).message}`);
+        setSttNote("Listening failed — tap mic to retry");
       }
       setSttBusy(false);
       return;
     }
     if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
-      setSttNote("STT needs microphone recording support");
+      setSttNote("Microphone unavailable");
       return;
     }
     setSttBusy(true);
@@ -426,9 +426,9 @@ export function YazhiCanvas() {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
       micStreamRef.current = stream;
-      setSttNote("Starting TinyASR…");
+      setSttNote("Listening");
       const session = await createLiveTinyASR("ta", {
-        onStage: setSttNote,
+        onStage: () => setSttNote("Listening"),
         onInterim: (text) => {
           const base = baseDraftRef.current.trim();
           setDraft(base ? `${base} ${text}` : text);
@@ -453,7 +453,7 @@ export function YazhiCanvas() {
       mute.connect(ctx.destination);
       if (ctx.state === "suspended") await ctx.resume();
       setRecording(true);
-      setSttNote("Listening (TinyASR live)… speak now");
+      setSttNote("Listening");
       setSttBusy(false);
     } catch (err) {
       stopAudio();
@@ -461,7 +461,7 @@ export function YazhiCanvas() {
       liveRef.current = null;
       setRecording(false);
       setSttBusy(false);
-      setSttNote(`TinyASR: ${(err as Error).message}`);
+      setSttNote("Listening failed — tap mic to retry");
     }
   };
 
@@ -1180,8 +1180,8 @@ export function YazhiCanvas() {
                       className={`home-composer__icon${recording ? " is-recording" : ""}${sttBusy ? " is-busy" : ""}`}
                       onClick={() => void toggleMic()}
                       disabled={sttBusy}
-                      aria-label={recording ? "குரல் பதிவை நிறுத்து" : "குரல் மூலம் எழுது (TinyASR)"}
-                      title={recording ? "Stop recording" : "Voice input · TinyASR"}
+                      aria-label={recording ? "குரல் பதிவை நிறுத்து" : "குரல் மூலம் எழுது"}
+                      title={recording ? "Stop recording" : "Voice input"}
                     >
                       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -1231,7 +1231,16 @@ export function YazhiCanvas() {
             <footer className="home-os-statusbar" lang="ta">
               <span>இணைப்பில்: தமிழ் (Connected: Tamil)</span>
               <span className="home-os-statussep" aria-hidden="true">|</span>
-              <span>{statusFlash || sttNote || "Live Stream"}</span>
+              {statusFlash ? (
+                <span>{statusFlash}</span>
+              ) : sttNote === "Listening" ? (
+                <span className="home-os-listening">
+                  Listening
+                  <span className="home-os-listening-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+                </span>
+              ) : (
+                <span>{sttNote || "Live Stream"}</span>
+              )}
               <span
                 className="home-os-grip"
                 role="separator"
@@ -1287,7 +1296,7 @@ export function YazhiCanvas() {
                 <p>Version 1.0.0 · Tamil-first sovereign AI interface</p>
                 <p>
                   யாழி — தமிழ் மொழிக்கான இறையாண்மைச் செயற்கை நுண்ணறிவு. Live chat with Tamil
-                  transcription and on-device TinyASR voice input.
+                  transcription and on-device voice input.
                 </p>
               </div>
               <div className="home-xp-modal__actions">

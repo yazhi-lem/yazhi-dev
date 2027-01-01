@@ -57,7 +57,7 @@ async function gunzip(buf: ArrayBuffer): Promise<ArrayBuffer> {
 function boot(onStage: (stage: string) => void): Promise<Engine> {
   if (engine) return engine;
   engine = (async () => {
-    onStage("Loading TinyASR (cached after first use)…");
+    onStage("Listening");
     const worker = new Worker(WORKER_URL);
     const pending = new Map<number, { resolve: (text: string) => void; reject: (err: Error) => void }>();
     let readyResolve: (() => void) | null = null;
