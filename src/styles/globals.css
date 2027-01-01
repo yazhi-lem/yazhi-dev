@@ -2235,7 +2235,7 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
    Spec tokens: ink #0a0a0a, night2 #161616, cream #f8f5ef, ivory dim #cbc9c4,
    gold #d3b36a, bronze #c49a38, cobalt #1840d8, mark grey #6c6963. */
 .apex-t {
-  --apex-ink: #0a0a0a;
+  --apex-ink: #000000;
   --apex-night2: #161616;
   --apex-cream: #f8f5ef;
   --apex-ivory-dim: #cbc9c4;
@@ -2249,7 +2249,7 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   flex: 1 1 auto;
   flex-direction: column;
   overflow: hidden;
-  background: var(--apex-ink);
+  background: #000000;
   color: var(--apex-cream);
   font-family: var(--font-mono), "IBM Plex Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: clamp(0.68rem, 1.35vmin, 0.82rem);
@@ -2421,8 +2421,8 @@ button.home-composer__icon:focus-visible { outline: 1px dotted #000; outline-off
   flex: none;
   flex-direction: column;
   gap: 0.1rem;
-  min-height: calc(5 * 1.5em);
-  max-height: calc(5 * 1.5em);
+  min-height: calc(4 * 1.5em);
+  max-height: calc(4 * 1.5em);
   overflow: hidden;
   padding-top: 0.1rem;
   font-size: 0.72rem;

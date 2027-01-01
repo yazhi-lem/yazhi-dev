@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AGENTS } from "@/lib/chat/agents";
 
 type TerminalLine = { id: number; role: "mark" | "you"; text: string };
-type ExtraLine = { id: number; role: "system" | "you"; text: string };
+type ExtraLine = { id: number; role: "system"; text: string };
 
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
 const TICK_MS = 90;
@@ -19,37 +18,11 @@ const PROGRESS_FRAMES: { at: number; value: number }[] = [
 
 type Command = { name: string; desc: string };
 const COMMANDS: Command[] = [
-  { name: "/help", desc: "show commands & shortcuts" },
-  { name: "/shortcuts", desc: "show keyboard shortcuts" },
-  { name: "/clear", desc: "clear conversation" },
   { name: "/new", desc: "start a fresh conversation" },
-  { name: "/reset", desc: "reset the session view" },
-  { name: "/status", desc: "session status" },
-  { name: "/account", desc: "show Circle account" },
-  { name: "/agent", desc: "switch agent: /agent <id>" },
-  { name: "/agents", desc: "list agents" },
-  { name: "/endpoint", desc: "show API endpoint" },
-  { name: "/retry", desc: "resend last prompt" },
-  { name: "/login", desc: "change API key" },
-  { name: "/version", desc: "show Apex version" },
-  { name: "/quit", desc: "exit apex" },
+  { name: "/chat", desc: "open full /chat page" },
+  { name: "/clear", desc: "clear conversation" },
+  { name: "/close", desc: "close terminal · back to GUI" },
 ];
-
-const HELP_LINES = [
-  "Commands:",
-  ...COMMANDS.map((c) => `  ${c.name.padEnd(12)} ${c.desc}`),
-].join("\n");
-
-const SHORTCUT_LINES = [
-  "Keyboard shortcuts:",
-  "  Enter      send prompt / confirm",
-  "  Ctrl-L     clear conversation",
-  "  Esc        clear input / back from submenu",
-  "  Ctrl-C     quit",
-  "  ↑ / ↓      command menu selection; sign-in chooser",
-  "  Tab        switch fields in Circle account flow",
-  "  /          open command menu",
-].join("\n");
 
 function mix(a: [number, number, number], b: [number, number, number], t: number): string {
   const r = Math.round(a[0] + (b[0] - a[0]) * t);
@@ -83,18 +56,18 @@ function DotMatrixEmblem({ busy }: { busy: boolean }) {
     ctx.scale(dpr, dpr);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // brand geometry 100x100: small-to-large bubbles
     const scale = size / 100;
     const circles = [
       { cx: 30.8 * scale, cy: 30.6 * scale, r: 12.3 * scale },
       { cx: 65.2 * scale, cy: 26.9 * scale, r: 16.3 * scale },
       { cx: 47.2 * scale, cy: 67.4 * scale, r: 22 * scale },
     ];
-    const dots: { x: number; y: number; b: number; phase: number }[] = [];
+    const dots: { x: number; y: number; phase: number }[] = [];
     for (let y = 2; y <= size - 2; y += 3.4) {
       for (let x = 2; x <= size - 2; x += 3.4) {
-        const b = circles.findIndex((c) => Math.hypot(x - c.cx, y - c.cy) <= c.r);
-        if (b >= 0) dots.push({ x, y, b, phase: (x / size) * 0.55 + (y / size) * 0.15 });
+        if (circles.some((c) => Math.hypot(x - c.cx, y - c.cy) <= c.r)) {
+          dots.push({ x, y, phase: (x / size) * 0.55 + (y / size) * 0.15 });
+        }
       }
     }
 
@@ -111,7 +84,7 @@ function DotMatrixEmblem({ busy }: { busy: boolean }) {
           else if (w < 0.65) color = mix(C_WHITE, C_COBALT, (w - 0.3) / 0.35);
           else color = mix(C_COBALT, C_GREY, (w - 0.65) / 0.35);
         }
-        ctx.globalAlpha = 0.88;
+        ctx.globalAlpha = 0.9;
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(d.x, d.y, 1.45, 0, Math.PI * 2);
@@ -151,43 +124,29 @@ export function ApexTerminal({
   onExit: () => void;
   onReset: () => void;
 }) {
-  const [stage, setStage] = useState<1 | 2 | 3>(1);
+  const [stage, setStage] = useState<1 | 2>(1);
   const [tick, setTick] = useState(0);
   const [progress, setProgress] = useState(20);
-
-  // Sign in (stage 2)
-  const [signinMode, setSigninMode] = useState<"choose" | "apikey" | "account">("choose");
-  const [chooseIndex, setChooseIndex] = useState(0);
-  const [apiKey, setApiKey] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fieldIndex, setFieldIndex] = useState(0);
-
-  // Chat (stage 3)
   const [prompt, setPrompt] = useState("");
   const [clearIndex, setClearIndex] = useState(() => history.length);
   const [extraLines, setExtraLines] = useState<ExtraLine[]>([]);
   const [menuIndex, setMenuIndex] = useState(0);
-  const [agentNote, setAgentNote] = useState("");
   const extraId = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const keyInputRef = useRef<HTMLInputElement>(null);
-  const emailInputRef = useRef<HTMLInputElement>(null);
-  const passwordInputRef = useRef<HTMLInputElement>(null);
   const promptInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const visibleTurns = useMemo(() => history.slice(clearIndex), [history, clearIndex]);
   const busyMark = stage === 1 || streaming;
 
-  // global 90ms motion tick (spinner, processing dots, cursor phase)
+  // global 90ms motion tick (spinner, processing dots)
   useEffect(() => {
     if (!(stage === 1 || streaming)) return;
     const id = setInterval(() => setTick((t) => t + 1), TICK_MS);
     return () => clearInterval(id);
   }, [stage, streaming]);
 
-  // Stage 1: 4s boot progress, keys ignored except Ctrl-C
+  // Stage 1: 4s boot progress, keys ignored except Ctrl-C, auto-loads chat
   useEffect(() => {
     if (stage !== 1) return;
     let raf = 0;
@@ -218,21 +177,13 @@ export function ApexTerminal({
 
   // focus management (never scrolls the page)
   useEffect(() => {
-    if (stage === 2) {
-      if (signinMode === "apikey") keyInputRef.current?.focus({ preventScroll: true });
-      else if (signinMode === "account") {
-        (fieldIndex === 0 ? emailInputRef : passwordInputRef).current?.focus({ preventScroll: true });
-      } else rootRef.current?.focus({ preventScroll: true });
-    } else if (stage === 3) {
-      promptInputRef.current?.focus({ preventScroll: true });
-    } else {
-      rootRef.current?.focus({ preventScroll: true });
-    }
-  }, [stage, signinMode, fieldIndex]);
+    if (stage === 2) promptInputRef.current?.focus({ preventScroll: true });
+    else rootRef.current?.focus({ preventScroll: true });
+  }, [stage]);
 
   // autoscroll only the transcript container
   useEffect(() => {
-    if (stage !== 3) return;
+    if (stage !== 2) return;
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [stage, visibleTurns.length, streamText, extraLines.length]);
@@ -251,12 +202,12 @@ export function ApexTerminal({
   const procDot = tick % 3;
   const procWord = ["working", "thinking", "processing"][Math.floor(tick / 11) % 3];
 
-  const commandMenuOpen = stage === 3 && prompt.startsWith("/") && !prompt.includes(" ");
+  const commandMenuOpen = stage === 2 && prompt.startsWith("/") && !prompt.includes(" ");
   const menuMatches = useMemo(
     () => COMMANDS.filter((c) => c.name.startsWith(prompt.toLowerCase())),
     [prompt],
   );
-  const menuVisibleStart = Math.max(0, Math.min(menuIndex - 2, menuMatches.length - 5));
+  const menuVisibleStart = Math.max(0, Math.min(menuIndex - 2, menuMatches.length - 4));
 
   const lastAssistant = useMemo(() => {
     for (let i = visibleTurns.length - 1; i >= 0; i--) {
@@ -284,72 +235,25 @@ export function ApexTerminal({
   };
 
   const runSlash = (raw: string) => {
-    const [cmd, ...args] = raw.trim().split(/\s+/);
-    const arg = args.join(" ").trim();
+    const cmd = raw.trim().split(/\s+/)[0];
     switch (cmd) {
-      case "/help":
-        pushSystem(HELP_LINES);
-        return;
-      case "/shortcuts":
-        pushSystem(SHORTCUT_LINES);
-        return;
       case "/clear":
         setClearIndex(history.length);
         setExtraLines([]);
         return;
-      case "/reset":
-        setClearIndex(history.length);
-        setExtraLines([]);
-        promptInputRef.current?.focus({ preventScroll: true });
-        return;
       case "/new":
-        setClearIndex(0);
         setExtraLines([]);
+        setClearIndex(0);
         onReset();
         return;
-      case "/status":
-        pushSystem(`os: web-demo\nstage: chat\n${statusText.toLowerCase()}\nagent: ${agentNote || "yazhi"}${arg ? "" : ""}`);
+      case "/chat":
+        onSend("/chat");
         return;
-      case "/account":
-        pushSystem("Circle: not connected");
-        return;
-      case "/agent":
-        if (!arg) {
-          pushSystem(`agent: ${agentNote || "yazhi"}\nusage: /agent <id>`);
-        } else {
-          setAgentNote(arg);
-          pushSystem(`agent → ${arg}`);
-        }
-        return;
-      case "/agents":
-        pushSystem(AGENTS.map((a) => `${a.id.padEnd(14)} ${a.name}`).join("\n"));
-        return;
-      case "/endpoint":
-        pushSystem("Endpoint 127.0.0.1:36061");
-        return;
-      case "/retry": {
-        for (let i = visibleTurns.length - 1; i >= 0; i--) {
-          if (visibleTurns[i].role === "you") {
-            setExtraLines([]);
-            onSend(visibleTurns[i].text);
-            return;
-          }
-        }
-        pushSystem("nothing to retry");
-        return;
-      }
-      case "/login":
-        setStage(2);
-        setSigninMode("choose");
-        return;
-      case "/version":
-        pushSystem("Apex TUI 1.0.0 · yazhi-dev web demo");
-        return;
-      case "/quit":
+      case "/close":
         onExit();
         return;
       default:
-        pushSystem(`unknown command: ${cmd}`);
+        pushSystem(`unknown command: ${cmd} · try /new /chat /clear /close`);
     }
   };
 
@@ -379,39 +283,6 @@ export function ApexTerminal({
       setExtraLines([]);
       return;
     }
-    if (stage === 2) {
-      if (signinMode === "choose") {
-        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-          e.preventDefault();
-          setChooseIndex((i) => (i + 1) % 2);
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          setSigninMode(chooseIndex === 0 ? "apikey" : "account");
-          setFieldIndex(0);
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          setProgress(20);
-          setStage(1);
-        }
-        return;
-      }
-      if (signinMode === "account" && e.key === "Tab") {
-        e.preventDefault();
-        setFieldIndex((i) => (i + 1) % 2);
-        return;
-      }
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setSigninMode("choose");
-        return;
-      }
-      if (e.key === "Enter") {
-        e.preventDefault();
-        setStage(3);
-      }
-      return;
-    }
-    // stage 3
     if (e.key === "Escape") {
       e.preventDefault();
       setPrompt("");
@@ -435,10 +306,6 @@ export function ApexTerminal({
       if (commandMenuOpen && menuMatches.length > 0) {
         const chosen = menuMatches[menuIndex] ?? menuMatches[0];
         setPrompt("");
-        if (chosen.name === "/agent") {
-          setPrompt("/agent ");
-          return;
-        }
         runSlash(chosen.name);
         return;
       }
@@ -473,85 +340,6 @@ export function ApexTerminal({
       )}
 
       {stage === 2 && (
-        <section className="apex-t-body apex-t-signin">
-          <div className="apex-t-section-label">Sign in</div>
-          {signinMode === "choose" ? (
-            <div className="apex-t-choices" role="listbox" aria-label="Sign in method">
-              {["API key", "Circle account"].map((label, i) => (
-                <div key={label} className={`apex-t-choice${chooseIndex === i ? " is-active" : ""}`}>
-                  <span>{chooseIndex === i ? "▸" : " "}</span>
-                  <span>{label}</span>
-                </div>
-              ))}
-              <div className="apex-t-muted apex-t-signin-help">↑ / ↓ choose · Enter select · Esc back · Ctrl-C quit</div>
-            </div>
-          ) : signinMode === "apikey" ? (
-            <>
-              <label className="apex-t-section-label" htmlFor="apex-t-key">API key</label>
-              <div className="apex-t-input" onClick={() => keyInputRef.current?.focus({ preventScroll: true })}>
-                {apiKey ? (
-                  <span className="apex-t-value">{"*".repeat(apiKey.length)}</span>
-                ) : (
-                  <span className="apex-t-placeholder">Paste YAZHI_API_KEY</span>
-                )}
-                <span className="apex-t-cursor" aria-hidden="true">█</span>
-                <input
-                  id="apex-t-key"
-                  ref={keyInputRef}
-                  className="apex-t-hidden-input"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  aria-label="API key"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </div>
-              <div className="apex-t-signin-hints">
-                <div>Endpoint 127.0.0.1:36061</div>
-                <div>Enter continues · Esc back · Ctrl-C exit</div>
-              </div>
-            </>
-          ) : (
-            <>
-              <label className="apex-t-section-label" htmlFor="apex-t-email">Account</label>
-              <div className="apex-t-input" onClick={() => emailInputRef.current?.focus({ preventScroll: true })}>
-                {email ? <span className="apex-t-value">{email}</span> : <span className="apex-t-placeholder">Circle email</span>}
-                <span className="apex-t-cursor" aria-hidden="true">█</span>
-                <input
-                  id="apex-t-email"
-                  ref={emailInputRef}
-                  className="apex-t-hidden-input"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  aria-label="Circle email"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </div>
-              <div className="apex-t-input" onClick={() => passwordInputRef.current?.focus({ preventScroll: true })}>
-                {password ? <span className="apex-t-value">{"*".repeat(password.length)}</span> : <span className="apex-t-placeholder">Circle password</span>}
-                <span className="apex-t-cursor" aria-hidden="true">█</span>
-                <input
-                  id="apex-t-password"
-                  ref={passwordInputRef}
-                  className="apex-t-hidden-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  aria-label="Circle password"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </div>
-              <div className="apex-t-signin-hints">
-                <div>Endpoint 127.0.0.1:36061</div>
-                <div>Tab switch field · Enter continues · Esc back · Ctrl-C exit</div>
-              </div>
-            </>
-          )}
-        </section>
-      )}
-
-      {stage === 3 && (
         <section className="apex-t-body apex-t-ready">
           <div className="apex-t-muted">Circle: not connected</div>
           <div className="apex-t-reply-label">Reply</div>
@@ -570,16 +358,9 @@ export function ApexTerminal({
                     <pre key={line.id} className="apex-t-turn apex-t-turn--assistant" lang="ta">{line.text}</pre>
                   ),
                 )}
-                {extraLines.map((line) =>
-                  line.role === "you" ? (
-                    <div key={`x-${line.id}`} className="apex-t-turn apex-t-turn--user">
-                      <span className="apex-t-prompt-prefix">&gt;</span>
-                      <span>{line.text}</span>
-                    </div>
-                  ) : (
-                    <pre key={`x-${line.id}`} className="apex-t-help">{line.text}</pre>
-                  ),
-                )}
+                {extraLines.map((line) => (
+                  <pre key={`x-${line.id}`} className="apex-t-help">{line.text}</pre>
+                ))}
                 {streaming && (
                   <div className="apex-t-turn apex-t-turn--assistant">
                     {streamText ? (
@@ -588,7 +369,7 @@ export function ApexTerminal({
                         <span className="apex-t-cursor" aria-hidden="true">█</span>
                       </pre>
                     ) : (
-                      <span className="apex-t-processing" aria-label={`${procWord}`}>
+                      <span className="apex-t-processing" aria-label={procWord}>
                         <span>—</span>
                         {[0, 1, 2].map((i) => (
                           <span key={i} className="apex-t-proc-dot">{i === procDot ? "●" : "○"}</span>
@@ -631,7 +412,7 @@ export function ApexTerminal({
           {commandMenuOpen && menuMatches.length > 0 ? (
             <div className="apex-t-cmd-menu" role="listbox" aria-label="Commands">
               {menuMatches
-                .slice(menuVisibleStart, menuVisibleStart + 5)
+                .slice(menuVisibleStart, menuVisibleStart + 4)
                 .map((cmd, idx) => {
                   const absolute = menuVisibleStart + idx;
                   const active = absolute === menuIndex;
