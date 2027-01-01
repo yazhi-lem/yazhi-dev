@@ -404,7 +404,7 @@ export function YazhiCanvas() {
         const base = baseDraftRef.current.trim();
         if (text) setDraft(base ? `${base} ${text}` : text);
         setSttNote(text ? "" : "Listening");
-      } catch (err) {
+      } catch {
         setSttNote("Listening failed — tap mic to retry");
       }
       setSttBusy(false);
@@ -455,7 +455,7 @@ export function YazhiCanvas() {
       setRecording(true);
       setSttNote("Listening");
       setSttBusy(false);
-    } catch (err) {
+    } catch {
       stopAudio();
       void liveRef.current?.stop().catch(() => {});
       liveRef.current = null;
