@@ -645,12 +645,13 @@ export function YazhiCanvas() {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const raw = draft.trim();
-    if (!raw || busy || composingRef.current) return;
+    if (!raw || composingRef.current) return;
     if (mode === "tui" && raw.toLowerCase() === "/chat") {
       setDraft("");
       router.push("/chat");
       return;
     }
+    if (busy) return;
     setDraft("");
     const text = await toTamilPrompt(raw);
     const userLine: ChatLine = { id: nextId.current++, role: "you", text };
