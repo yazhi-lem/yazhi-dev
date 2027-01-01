@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react";
-import { Bubble, BubbleContent, Message, MessageContent, TypingDots } from "@yazhi/bubble/ui";
 import { parseColor } from "@/components/home/fireworks";
 import { runOcean } from "@/components/home/ocean";
 import { YazhiMark } from "@/components/ui/YazhiMark";
@@ -15,6 +14,12 @@ import { Markdown } from "./Markdown";
 let counter = 0;
 const uid = () => `m-${Date.now().toString(36)}-${(counter += 1).toString(36)}`;
 const clock = () => Date.now();
+
+const SUGGESTIONS = [
+  "திருக்குறள் பற்றி சுருக்கமாக சொல்லுங்கள்.",
+  "யாழி என்றால் என்ன?",
+  "தமிழ் இலக்கணத்தில் புணர்ச்சி விதிகள் எளிமையாக விளக்குங்கள்.",
+];
 
 function subscribeOnline(cb: () => void) {
   window.addEventListener("online", cb);
@@ -41,9 +46,8 @@ function useOcean() {
   return sea;
 }
 
-/** Yazhi Chat: bubbles over the Blood ocean, and one box to write in.
-    Replies stream from yazhi-api through /api/chat, or from a model on this
-    device when offline. Threads stay in the browser's storage. */
+/** Yazhi Chat: a focused two-pane workspace over the Blood ocean —
+    persistent local threads on the left, a calm live conversation on the right. */
 export function YazhiChat() {
   const t = useUiT();
   const { locale } = useLocale();
@@ -55,6 +59,8 @@ export function YazhiChat() {
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -64,18 +70,30 @@ export function YazhiChat() {
   const messages: ChatTurn[] = activeSession?.messages ?? [
     { id: "greeting", role: "assistant", content: agent.greeting, createdAt: 0 },
   ];
+  const hasUserMessage = messages.some((m) => m.role === "user");
 
   // keep the newest words in view while a reply streams
   const last = messages[messages.length - 1].content;
   useEffect(() => {
-    if (messages.length > 1) end.current?.scrollIntoView({ block: "end" });
+    if (messages.length > 1) end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [messages.length, last]);
+
+  const formatTime = (ts: number) => {
+    if (!ts) return "";
+    try {
+      return new Intl.DateTimeFormat(locale === "ta" ? "ta-IN" : locale === "hi" ? "hi-IN" : "en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(ts));
+    } catch {
+      return "";
+    }
+  };
 
   const send = async (override?: string) => {
     const text = (override ?? draft).trim();
     if (!text || streaming) return;
     if (override === undefined) setDraft("");
-    // transcribe an English/Tanglish prompt into Tamil before it is stored/sent
     let tamilText = text;
     if (/[A-Za-z]/.test(text)) {
       try {
@@ -89,7 +107,7 @@ export function YazhiChat() {
           if (data.text?.trim()) tamilText = data.text.trim();
         }
       } catch {
-        // translation unavailable — send the original; server/harness still replies in Tamil
+        // translation unavailable — send the original; harness still replies in Tamil
       }
     }
     const session = override !== undefined ? store.createSession(agent) : activeSession ?? store.createSession(agent);
@@ -103,6 +121,7 @@ export function YazhiChat() {
     const controller = new AbortController();
     abort.current = controller;
     setStreaming(true);
+    setSidebarOpen(false);
     let acc = "";
     try {
       await streamReply({
@@ -147,6 +166,14 @@ export function YazhiChat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.loaded]);
 
+  // auto-grow the composer textarea
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [draft]);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     void send();
@@ -162,69 +189,249 @@ export function YazhiChat() {
 
   const newThread = () => {
     abort.current?.abort();
-    store.reset();
-    input.current?.focus();
+    store.createSession(agent);
+    setSidebarOpen(false);
+    setTimeout(() => input.current?.focus(), 0);
   };
+
+  const copyMessage = async (m: ChatTurn) => {
+    try {
+      await navigator.clipboard.writeText(m.content);
+      setCopiedId(m.id);
+      setTimeout(() => setCopiedId((id) => (id === m.id ? null : id)), 1600);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const sessions = store.sessions;
 
   return (
     <main className="home-experience yz-chat">
       <canvas ref={sea} className="home-ocean" aria-hidden="true" />
-      <header className="yz-chat__bar">
-        <Link href="/" className="yz-chat__pill" aria-label={t("chat.homeLabel")}>
-          <YazhiMark size={24} />
-          <span lang="ta">யாழி</span>
-        </Link>
-        <button type="button" className="yz-chat__pill" onClick={newThread}>
-          {t("chat.newThread")}
-        </button>
-      </header>
-      <h1 className="sr-only">{t("chat.pageTitle", { agent: name })}</h1>
-
-      <div className="yz-chat__thread" role="log" aria-label={t("chat.messages")} aria-busy={streaming}>
-        {messages.map((m) => {
-          const align = m.role === "user" ? "end" : "start";
-          return (
-            <Message key={m.id} align={align}>
-              <MessageContent>
-                <span className="sr-only">{m.role === "user" ? t("chat.you") : `${name}:`} </span>
-                <Bubble align={align}>
-                  <BubbleContent>
-                    {m.role === "user" ? (
-                      m.content
-                    ) : m.content ? (
-                      <Markdown>{m.content}</Markdown>
-                    ) : (
-                      <TypingDots label={t("chat.agentIsThinking", { agent: name })} />
-                    )}
-                  </BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
-          );
-        })}
-        <div ref={end} className="yz-chat__end" />
-      </div>
-
-      <form className="yz-chat__composer" onSubmit={submit}>
-        <textarea
-          ref={input}
-          rows={1}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={onKey}
-          aria-label={t("chat.placeholder", { agent: name })}
-          placeholder={t("chat.placeholder", { agent: name })}
-        />
-        {streaming ? (
-          <button type="button" className="yz-chat__send" onClick={() => abort.current?.abort()} aria-label={t("chat.stopReply")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
-          </button>
-        ) : (
-          <button type="submit" className="yz-chat__send" disabled={!draft.trim()} aria-label={t("chat.send")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" /></svg>
-          </button>
+      <div className="yz-chat__shell">
+        {sidebarOpen && (
+          <button
+            type="button"
+            className="yz-chat__overlay"
+            aria-label={t("chat.closePanel")}
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
-      </form>
+        <aside className={`yz-chat__sidebar${sidebarOpen ? " is-open" : ""}`}>
+          <Link href="/" className="yz-chat__brand" aria-label={t("chat.homeLabel")}>
+            <span className="yz-chat__brand-mark">
+              <YazhiMark size={26} />
+            </span>
+            <span className="yz-chat__brand-text">
+              <strong lang="ta">{t("chat.brand")}</strong>
+              <span>{t("chat.brandSuffix")}</span>
+            </span>
+          </Link>
+
+          <button type="button" className="yz-chat__new" onClick={newThread}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            {t("chat.newThread")}
+          </button>
+
+          <div className="yz-chat__threads-head">
+            <span>{t("chat.threads")}</span>
+            <span className="yz-chat__count">{sessions.length}</span>
+          </div>
+          <div className="yz-chat__threads">
+            {sessions.length === 0 ? (
+              <p className="yz-chat__threads-empty">{t("chat.noThreads")}</p>
+            ) : (
+              sessions.map((s) => (
+                <div
+                  key={s.id}
+                  className={`yz-chat__thread-item${s.id === store.activeId ? " is-active" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className="yz-chat__thread-select"
+                    onClick={() => {
+                      store.selectSession(s.id);
+                      setSidebarOpen(false);
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z" />
+                    </svg>
+                    <span className="yz-chat__thread-title">{s.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="yz-chat__thread-delete"
+                    aria-label={t("chat.deleteThread", { title: s.title })}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      store.deleteSession(s.id);
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12" />
+                    </svg>
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="yz-chat__sidebar-foot">
+            <span className="yz-chat__agent-avatar">
+              <YazhiMark size={22} />
+            </span>
+            <span className="yz-chat__agent-meta">
+              <strong>{name}</strong>
+              <span>
+                <span className={`yz-chat__dot${online ? "" : " is-offline"}`} aria-hidden="true" />
+                {online ? (locale === "ta" ? "இணைப்பில் · தமிழ்" : "Connected · Tamil") : t("chat.offlineSuffix")}
+              </span>
+            </span>
+          </div>
+        </aside>
+
+        <section className="yz-chat__main">
+          <header className="yz-chat__topbar">
+            <button
+              type="button"
+              className="yz-chat__menu-btn"
+              aria-label={t("chat.threads")}
+              onClick={() => setSidebarOpen((v) => !v)}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+            <div className="yz-chat__heading">
+              <span className="yz-chat__heading-mark">
+                <YazhiMark size={26} />
+              </span>
+              <div>
+                <h1>{name}</h1>
+                <span className="yz-chat__subhead">
+                  <span className={`yz-chat__dot${online ? "" : " is-offline"}`} aria-hidden="true" />
+                  {online ? "யாழி • இணைப்பில் • தமிழ்" : t("chat.offlineSuffix")}
+                </span>
+              </div>
+            </div>
+            <div className="yz-chat__top-actions">
+              <Link href="/" className="yz-chat__ghost-btn">
+                {t("chat.homeLabel").split("—")[0].trim()}
+              </Link>
+              <button type="button" className="yz-chat__ghost-btn yz-chat__ghost-btn--icon" onClick={newThread} aria-label={t("chat.newThread")} title={t("chat.newThread")}>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <div className="yz-chat__thread" role="log" aria-label={t("chat.messages")} aria-busy={streaming}>
+            {!hasUserMessage && (
+              <section className="yz-chat__welcome" aria-label={t("chat.welcomeStarts")}>
+                <div className="yz-chat__welcome-mark">
+                  <YazhiMark size={38} />
+                </div>
+                <h2>யாழி — தமிழில் உரையாடுங்கள்</h2>
+                <p>உங்கள் கேள்வியைத் தமிழிலோ ஆங்கிலத்திலோ எழுதுங்கள். யாழி அதைத் தமிழாக்கி, தமிழிலேயே பதிலளிக்கும்.</p>
+                <div className="yz-chat__suggestions">
+                  {SUGGESTIONS.map((q) => (
+                    <button key={q} type="button" className="yz-chat__suggestion" onClick={() => void send(q)}>
+                      <span lang="ta">{q}</span>
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {messages.map((m) => {
+              const isUser = m.role === "user";
+              const isInitialGreeting = !isUser && m.id === "greeting";
+              if (isInitialGreeting && !hasUserMessage) return null;
+              return (
+                <article key={m.id} className={`yz-chat__msg${isUser ? " is-user" : " is-agent"}`}>
+                  <span className="yz-chat__msg-avatar" aria-hidden="true">
+                    {isUser ? (
+                      <svg viewBox="0 0 20 20" width="18" height="18">
+                        <circle cx="10" cy="6.5" r="3.2" fill="currentColor" />
+                        <path d="M3.8 17c.5-3.4 3-5 6.2-5s5.7 1.6 6.2 5" fill="currentColor" />
+                      </svg>
+                    ) : (
+                      <YazhiMark size={20} />
+                    )}
+                  </span>
+                  <div className="yz-chat__msg-body">
+                    <div className="yz-chat__msg-meta">
+                      <strong>{isUser ? (locale === "ta" ? "பயனர்" : t("chat.you")) : name}</strong>
+                      <time>{formatTime(m.createdAt)}</time>
+                      {!isUser && m.content && !streaming && (
+                        <button
+                          type="button"
+                          className="yz-chat__copy"
+                          onClick={() => void copyMessage(m)}
+                          aria-label={t("chat.copy")}
+                        >
+                          {copiedId === m.id ? t("chat.copied") : t("chat.copy")}
+                        </button>
+                      )}
+                    </div>
+                    <div className={`yz-chat__bubble${isUser ? " yz-chat__bubble--user" : ""}`}>
+                      {isUser ? (
+                        <p>{m.content}</p>
+                      ) : m.content ? (
+                        <Markdown>{m.content}</Markdown>
+                      ) : (
+                        <span className="yz-chat__typing" aria-label={t("chat.agentIsThinking", { agent: name })}>
+                          <i /><i /><i />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+            <div ref={end} className="yz-chat__end" />
+          </div>
+
+          <div className="yz-chat__composer-wrap">
+            <form className="yz-chat__composer" onSubmit={submit}>
+              <label htmlFor="yz-chat-input" className="sr-only">
+                {t("chat.composerLabel")}
+              </label>
+              <textarea
+                id="yz-chat-input"
+                ref={input}
+                rows={1}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={onKey}
+                aria-label={t("chat.placeholder", { agent: name })}
+                placeholder={t("chat.placeholder", { agent: name })}
+                lang="ta"
+              />
+              {streaming ? (
+                <button type="button" className="yz-chat__send yz-chat__send--stop" onClick={() => abort.current?.abort()} aria-label={t("chat.stopReply")}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /></svg>
+                </button>
+              ) : (
+                <button type="submit" className="yz-chat__send" disabled={!draft.trim()} aria-label={t("chat.send")}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
+                  </svg>
+                </button>
+              )}
+            </form>
+            <p className="yz-chat__hint">{t("chat.hintEnter")}</p>
+          </div>
+        </section>
+      </div>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announce}
