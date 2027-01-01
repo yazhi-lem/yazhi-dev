@@ -118,8 +118,6 @@ export function YazhiCanvas() {
   const [mode, setMode] = useState<"gui" | "tui">("gui");
   const [streaming, setStreaming] = useState(false);
   const [streamText, setStreamText] = useState("");
-  const [poppedMini, setPoppedMini] = useState<Record<string, boolean>>({});
-  const miniTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const [recording, setRecording] = useState(false);
   const [sttBusy, setSttBusy] = useState(false);
@@ -149,7 +147,6 @@ export function YazhiCanvas() {
 
   useEffect(
     () => () => {
-      for (const timer of miniTimers.current) clearTimeout(timer);
       if (flashTimer.current) clearTimeout(flashTimer.current);
       abortRef.current?.abort();
       stopAudio();
@@ -167,19 +164,6 @@ export function YazhiCanvas() {
     }, 400);
     return () => clearTimeout(timer);
   }, [talkSeen]);
-
-  const popMini = (key: string) => {
-    setPoppedMini((prev) => ({ ...prev, [key]: true }));
-    miniTimers.current.push(
-      setTimeout(() => {
-        setPoppedMini((prev) => {
-          const next = { ...prev };
-          delete next[key];
-          return next;
-        });
-      }, 450),
-    );
-  };
 
   const switchMode = (next: "gui" | "tui") => {
     if (next === "tui") {
@@ -764,23 +748,6 @@ export function YazhiCanvas() {
     <main ref={experienceRef} className="home-experience">
       <canvas ref={sea} className="home-ocean" aria-hidden="true" />
       <div className="home-depth" aria-hidden="true" />
-      <div className={`home-bubbles${talkSeen ? " is-active" : ""}`} aria-hidden={!talkSeen}>
-        {Array.from({ length: 12 }, (_, i) => {
-          const key = `ocean-${i}`;
-          return (
-            <button
-              key={key}
-              type="button"
-              className={`mini-bubble${poppedMini[key] ? " is-popped" : ""}`}
-              aria-label={`குமிழி ${i + 1}`}
-              tabIndex={talkSeen ? 0 : -1}
-              onClick={() => popMini(key)}
-            >
-              <span className="mini-bubble__core" />
-            </button>
-          );
-        })}
-      </div>
       <header className="home-nav is-visible">
         <Link href="/" className="home-nav__brand" aria-label={HOME_MARK_LABEL}>
           <YazhiMark size={28} />
@@ -834,22 +801,6 @@ export function YazhiCanvas() {
       </div>
 
       <section className="home-intro" aria-labelledby="home-quote">
-        <div className="home-cosmos">
-          {Array.from({ length: 18 }, (_, i) => {
-            const key = `cosmos-${i}`;
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`mini-bubble${poppedMini[key] ? " is-popped" : ""}`}
-                aria-label={`குமிழி ${i + 1}`}
-                onClick={() => popMini(key)}
-              >
-                <span className="mini-bubble__core" />
-              </button>
-            );
-          })}
-        </div>
         <div className="home-intro__marks">
           <FluidMarks
             variant="intro"
