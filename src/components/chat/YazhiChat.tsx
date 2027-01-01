@@ -47,6 +47,16 @@ function useOcean() {
   return sea;
 }
 
+/** The greeting saved in chats from before /chat dropped the Pulavar name
+    (packages/bubble agents, id "pulavar"). Only this exact text is shown as
+    the current welcome; replies that mention Pulavar are left alone. */
+const OLD_PULAVAR_GREETING =
+  "வணக்கம். நான் புலவர். தமிழ் இலக்கியம், இலக்கணம், சொற்பொருள், வழக்கு — எதைக் கேட்டாலும் சான்றோடு சொல்வேன்; சான்று இல்லையென்றால் “தெரியவில்லை” என்பேன்.\n\nHello, I'm Pulavar. Ask me about Tamil literature, grammar, meaning and usage. I answer with a source, or I tell you I don't know.";
+
+function isOldPulavarGreeting(content: string): boolean {
+  return content.trim() === OLD_PULAVAR_GREETING;
+}
+
 /** Yazhi Chat: a focused two-pane workspace over the Blood ocean —
     persistent local threads on the left, a calm live conversation on the right. */
 export function YazhiChat() {
@@ -366,7 +376,7 @@ export function YazhiChat() {
               const isInitialGreeting = !isUser && m.id === "greeting";
               if (isInitialGreeting && !hasUserMessage) return null;
               const displayContent =
-                !isUser && /புலவர்|Pulavar/.test(m.content) && m.content.length < 260 ? welcome : m.content;
+                !isUser && isOldPulavarGreeting(m.content) ? welcome : m.content;
               return (
                 <article key={m.id} className={`yz-chat__msg${isUser ? " is-user" : " is-agent"}`}>
                   <span className="yz-chat__msg-avatar" aria-hidden="true">
