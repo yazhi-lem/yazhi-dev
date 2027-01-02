@@ -1,6 +1,6 @@
 # .yazhi/skills/ — repo-local procedures (yazhi-dev)
 
-Status: current · Owner: Vajra · Verified: 2027-01-02
+Status: current · Owner: maintainers · Verified: 2027-01-02
 Scope: repo-specific `SKILL.md` procedures for `yazhi-dev`. Shared workflow is in [`../dev/skills.md`](../dev/skills.md) and the [`yazhi-skills`](https://github.com/yazhi-lem/yazhi-skills) catalogue.
 
 No repo-local `SKILL.md` files exist yet. Add one only when the procedure is specific to this repository (real modules, tests, commands) and cannot live in `yazhi-skills`.

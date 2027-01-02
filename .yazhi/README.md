@@ -1,6 +1,6 @@
 # .yazhi/ — agent map (yazhi-dev)
 
-Status: current · Owner: Vajra · Verified: 2027-01-02 against `main`
+Status: current · Owner: maintainers · Verified: 2027-01-02 against `main`
 Entry chain: `AGENTS.md` → [`YAZHI.md`](../YAZHI.md) → this file → `.yazhi/dev/`.
 
 ## Dev fragments

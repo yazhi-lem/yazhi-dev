@@ -1,6 +1,6 @@
 # docs/assets/
 
-Status: current · Owner: Vajra (site/docs) · Verified: 2026-11-21 against `main`
+Status: current · Owner: site maintainers · Verified: 2026-11-21 against `main`
 
 Reference images for the documentation. These files are **not** served by the
 site; copy one into `public/` if a page needs to render it.

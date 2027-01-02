@@ -1,6 +1,6 @@
 # docs/
 
-Status: current · Owner: Vajra (site/docs) · Verified: 2026-11-21 against `main`
+Status: current · Owner: site maintainers · Verified: 2026-11-21 against `main`
 
 Documentation index for yazhi.dev. Product overview and contribution rules are
 in [`../README.md`](../README.md) and [`../CONTRIBUTING.md`](../CONTRIBUTING.md);

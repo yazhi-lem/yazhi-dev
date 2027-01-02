@@ -1,6 +1,6 @@
 # docs/i18n/
 
-Status: current · Owner: Vajra (site/docs) · Verified: 2026-11-21 against `main`
+Status: current · Owner: site maintainers · Verified: 2026-11-21 against `main`
 
 Generated and review material for the site's three languages (Tamil, English,
 Hindi).

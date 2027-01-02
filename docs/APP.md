@@ -1,6 +1,6 @@
 # `/app` — the Bubble UI host
 
-Status: current · Owner: Vajra (site/app) · Verified: 2026-12-02 against `feat/bubble-ui-simple`
+Status: current · Owner: site maintainers · Verified: 2026-12-02 against `feat/bubble-ui-simple`
 
 **An app is a set of bubbles in one host.** `/app` is that host: a tray of app
 bubbles, a canvas that runs the selected one, a composer, and deep links for

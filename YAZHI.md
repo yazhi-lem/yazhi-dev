@@ -1,6 +1,6 @@
 # YAZHI.md — yazhi-dev
 
-Status: current · Owner: Vajra · Verified: 2027-01-02 against `main`
+Status: current · Owner: maintainers · Verified: 2027-01-02 against `main`
 Scope: The yazhi.dev public site and Indian developer community space, including the 3D Sangam world and the shared Bubble UI packages. This file is the identity and entry point; details are fragmented under `.yazhi/dev/` and linked from there.
 
 ## Vision
@@ -18,7 +18,7 @@ yazhi.dev is the public home of Yazhi's sovereign Tamil AI work and a welcoming 
 | Role | Who / where | Owns |
 |---|---|---|
 | Federal lead | Dev Spaces federal lead named in Linear | Product outcome, priorities, final goal, scope-change approval |
-| Repo owner / reviewer | Vajra (repo owner per AGENTS.md) and site maintainers | Harness, CI gates, security-sensitive and contract review |
+| Repo owner / reviewer | Repo maintainers and site maintainers | Harness, CI gates, security-sensitive and contract review |
 | Contributors | Pulavars, agents and community contributors | Small focused PRs under `.yazhi/dev/pr-contract.md` |
 | Shared workflow | [`yazhi-skills`](https://github.com/yazhi-lem/yazhi-skills) maintainers | Portable skills; link, never copy |
 | Consumers / producers | `yazhi-api` (HTTP `/chat` contract consumer); public site users; shared `yazhi-skills` | Contract merge order via `org-cross-repo-change` |
