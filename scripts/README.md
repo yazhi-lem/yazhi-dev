@@ -6,7 +6,7 @@ Development, test and deployment helpers. Run them from the repo root.
 |---|---|
 | `deploy.sh` | Builds the site and packages a static deployment into `.deployments/` (CI uses it to make a build record; it does not publish) |
 | `i18n-extract.mjs` | Derives `docs/i18n/CATALOGUE.json` from source; `--check` fails on catalogue problems |
-| `gen-hindi-review.mjs` | Regenerates the machine-draft Hindi review in `archives/` |
+| `gen-hindi-review.mjs` | Regenerates the machine-draft Hindi review file |
 | `gen-locale-switcher.mjs` | Regenerates `src/components/ui/locale-switcher-strings.ts` |
 | `api-kernel.hooks.mjs` | Node module hooks (path aliases and stubs) for the API-kernel tests |
 | `api-kernel.test.mjs` | Tests for the pure parts of the Yazhi API kernel |

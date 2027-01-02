@@ -15,21 +15,12 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`API.md`](API.md) | Yazhi API v1 contract |
 | [`factory-board.md`](factory-board.md) | Factory board spec |
 | [`YAZHI_ZERO.md`](YAZHI_ZERO.md) | Yazhi Zero product face: waitlist, on-premise consent and privacy screens, API boundary (draft) |
-## Team and community records
+## Community records
 
 | Document | Covers |
 |---|---|
-| [`team/ACCEPTANCE-20261109.md`](team/ACCEPTANCE-20261109.md) | Multilingual/API/Bubble acceptance |
-| [`team/API-KERNEL-HANDOFF.md`](team/API-KERNEL-HANDOFF.md) | API kernel handoff |
-| [`team/BOUNDARIES-20261109.md`](team/BOUNDARIES-20261109.md) | Team boundaries |
-| [`team/DELIVERY-20261109.md`](team/DELIVERY-20261109.md) | Delivery notes |
-| [`team/ROUTE-CONTRACTS-20261109.md`](team/ROUTE-CONTRACTS-20261109.md) | Route contracts |
-| [`team/SCOUT-20261109.md`](team/SCOUT-20261109.md) | Rollout inventory |
-| [`team/VERIFY-PLAN-20261109.md`](team/VERIFY-PLAN-20261109.md) | Verification runbook |
 | [`community/MODERATION_ROTA.md`](community/MODERATION_ROTA.md) | Moderation rota |
 | [`community/PRD-DEVELOPER-COMMUNITY.md`](community/PRD-DEVELOPER-COMMUNITY.md) | Community PRD |
-| [`community/PROPOSAL-YAZHI-DEV-V3.md`](community/PROPOSAL-YAZHI-DEV-V3.md) | Draft v3 proposal — dates replanning, not a live plan |
-
 ## Content drafts
 
 | Document | Covers |
@@ -45,9 +36,7 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`../brand-kit/`](../brand-kit/README.md) | Canonical brand kit: logos, specimen and the Brand Identity System PDF |
 | [`../packages/bubble/`](../packages/bubble/README.md) | The Bubble UI: M3 tokens and the `bub-` component set, plus the data a bubble is made of |
 
-Retired or unreviewed evidence lives in [`../archives/`](../archives/), including
-the machine-draft Hindi review. Superseded `factory/` planning docs were removed
-on 2026-11-21; do not relink to them.
+Retired or unreviewed evidence was removed; git history keeps it.
 
 ## Rules
 

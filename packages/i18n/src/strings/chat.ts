@@ -7,7 +7,7 @@
 
     ⚠️ Tamil here is a DRAFT pending native review; ⚠️ Hindi here is a
     MACHINE DRAFT (`origin: "mt"`, `reviewRequired: true`). See
-    `archives/2026-11-09-hindi-machine-review.md`.
+    git history.
 
     One entry per line, `[ta, en, hi]`. */
 export type UiTriple = [ta: string, en: string, hi: string];

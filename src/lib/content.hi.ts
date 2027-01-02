@@ -8,7 +8,7 @@
     serves an `mt` entry as `reviewed`:
 
       - A native Hindi speaker reviews each line against
-        `archives/2026-11-09-hindi-machine-review.md` (one row per key: Hindi vs English
+        git history (one row per key: Hindi vs English
         source), then sets `origin: "reviewed", reviewRequired: false` here.
       - Until then the Hindi string may appear behind the `hi` locale, always
         labelled as a draft in the review doc.

@@ -110,7 +110,7 @@ handle is listed by name only.
 
 | Area (paths) | R | A | C | I | Source |
 |---|---|---|---|---|---|
-| Contributor PR triage (`docs/community/CONTRIBUTOR_PR_TRIAGE_2026-11-09.md`) | Maintainers on rotation | @valav-lem | Area owner | Contributors | `CONTRIBUTING.md` (first review within 48 hours) |
+| Contributor PR triage | Maintainers on rotation | @valav-lem | Area owner | Contributors | `CONTRIBUTING.md` (first review within 48 hours) |
 | Community moderation (`docs/community/MODERATION_ROTA.md`) | Moderators on the rota | Supriya Padmashini K (rota owner) | @valav-lem | Community | Moderation rota header |
 | External communication and Code of Conduct reports (`CODE_OF_CONDUCT.md`) | Maintainers | @valav-lem | @vizi-lem | Community | Proposed |
 

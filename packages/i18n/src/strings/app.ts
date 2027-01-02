@@ -2,7 +2,7 @@
     chrome and the onboarding / profile pages.
 
     ⚠️ Tamil here is a DRAFT pending native review; ⚠️ Hindi here is a
-    MACHINE DRAFT. See `archives/2026-11-09-hindi-machine-review.md`. One entry per line,
+    MACHINE DRAFT. See git history. One entry per line,
     `[ta, en, hi]`.
 
     Persona text, system prompts and conversation starters are NOT here —

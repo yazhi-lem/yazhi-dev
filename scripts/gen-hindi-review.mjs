@@ -1,4 +1,4 @@
-// Generates archives/2026-11-09-hindi-machine-review.md from the catalogues
+// Generates git history from the catalogues
 // (one row per key).
 // Run: node --experimental-strip-types --import ./packages/i18n/scripts/register.mjs scripts/gen-hindi-review.mjs
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -77,7 +77,7 @@ bubbleKeys.forEach((k, i) => {
 });
 
 mkdirSync("archives", { recursive: true });
-writeFileSync("archives/2026-11-09-hindi-machine-review.md", out);
+writeFileSync("git history", out);
 console.log(
-  `wrote archives/2026-11-09-hindi-machine-review.md — ${keys.length} site rows + ${chromeKeys.length} chrome rows + ${bubbleKeys.length} bubble rows`
+  `wrote git history — ${keys.length} site rows + ${chromeKeys.length} chrome rows + ${bubbleKeys.length} bubble rows`
 );
