@@ -13,20 +13,12 @@ repo-local skills are in [`../skills/README.md`](../skills/README.md).
 | [`SITE.md`](SITE.md) | 3D world, design tokens, audio, build |
 | [`APP.md`](APP.md) | `/app` Bubble UI host |
 | [`API.md`](API.md) | Yazhi API v1 contract |
-| [`factory-board.md`](factory-board.md) | Factory board spec |
-| [`YAZHI_ZERO.md`](YAZHI_ZERO.md) | Yazhi Zero product face: waitlist, on-premise consent and privacy screens, API boundary (draft) |
 ## Community records
 
 | Document | Covers |
 |---|---|
 | [`community/MODERATION_ROTA.md`](community/MODERATION_ROTA.md) | Moderation rota |
 | [`community/PRD-DEVELOPER-COMMUNITY.md`](community/PRD-DEVELOPER-COMMUNITY.md) | Community PRD |
-## Content drafts
-
-| Document | Covers |
-|---|---|
-| [`content/home-ta.md`](content/home-ta.md) | Tamil home page copy (draft for review; not live on the site) |
-
 ## Reference and generated material
 
 | Path | Covers |
