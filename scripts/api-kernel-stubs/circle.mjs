@@ -47,10 +47,10 @@ export async function createAccountAndSignIn() {
   throw new CircleCallError("Not configured in test stub", 503);
 }
 
-/** Same rule as the real sameOrigin(): an absent Origin is same-origin. */
+/** Same rule as the real sameOrigin(): an absent Origin passes only with Sec-Fetch-Site: same-origin. */
 export function sameOrigin(req) {
   const origin = req.headers.get("origin");
-  if (!origin) return true;
+  if (!origin) return req.headers.get("sec-fetch-site") === "same-origin";
   try {
     return new URL(origin).host === req.headers.get("host");
   } catch {

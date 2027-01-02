@@ -33,7 +33,7 @@ import {
   type TalkLine,
 } from "@/lib/home-intro";
 import { useLocale } from "@/lib/i18n";
-import { createLiveTinyASR, prefetchTinyASR, type LiveSession } from "@/lib/stt/tinyasr";
+import { createLiveTinyASR, type LiveSession } from "@/lib/stt/tinyasr";
 
 type ChatLine = { id: number; role: "mark" | "you"; text: string };
 type CurrentLine = TalkLine & { id: number; kind: "script" | "reply" };
@@ -155,15 +155,6 @@ export function YazhiCanvas() {
     },
     [],
   );
-
-  // warm the on-device model once the chat stage is visible so mic is instant
-  useEffect(() => {
-    if (!talkSeen) return;
-    const timer = setTimeout(() => {
-      void prefetchTinyASR().catch(() => {});
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [talkSeen]);
 
   const switchMode = (next: "gui" | "tui") => {
     if (next === "tui") {

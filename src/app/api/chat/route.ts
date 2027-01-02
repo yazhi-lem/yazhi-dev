@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAgent } from "@/lib/chat/agents";
 import { streamFromBackend } from "@/lib/chat/backend";
 import { streamYazhiFromSarvam } from "@/lib/chat/sarvam";
+import { UpstreamTimeoutError } from "@/lib/chat/upstream";
+import { isJsonObject, readBoundedText } from "@/lib/http/json-body";
 import { sameOrigin } from "@/lib/http/same-origin";
 import type { ChatRequest } from "@/lib/chat/types";
 import { LOCALE_COOKIE, readLocaleFromCookies } from "@/lib/locale-cookie";
@@ -12,31 +14,6 @@ export const dynamic = "force-dynamic";
 const MAX_CHAT_BODY_BYTES = 64 * 1024;
 const MAX_TURNS = 40;
 const MAX_TURN_CHARS = 8000;
-
-async function readBoundedText(req: NextRequest, limit: number): Promise<string | null> {
-  const declared = Number(req.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > limit) return null;
-  if (!req.body) return "";
-  const reader = req.body.getReader();
-  const decoder = new TextDecoder();
-  let size = 0;
-  let text = "";
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > limit) {
-        await reader.cancel().catch(() => {});
-        return null;
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-    return text + decoder.decode();
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 /** Streams a chat completion from the yazhi-api backend as NDJSON lines
     (ChatChunk). The system prompt for the agent is added here, server-side,
@@ -51,12 +28,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Request body too large" }, { status: 413 });
   }
 
-  let body: ChatRequest;
+  let parsed: unknown;
   try {
-    body = JSON.parse(rawBody) as ChatRequest;
+    parsed = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
+  if (!isJsonObject(parsed)) {
+    return NextResponse.json({ error: "JSON body must be an object" }, { status: 400 });
+  }
+  const body = parsed as unknown as ChatRequest;
 
   const agent = getAgent(body.agentId);
   if (!agent) {
@@ -75,9 +56,17 @@ export async function POST(req: NextRequest) {
   const localeCookie = req.cookies.get(LOCALE_COOKIE)?.value;
   const language = localeCookie ? readLocaleFromCookies(localeCookie) : undefined;
 
-  const stream = process.env.YAZHI_API_URL
-    ? await streamFromBackend({ agent, messages: safeMessages, language })
-    : await streamYazhiFromSarvam(safeMessages);
+  let stream: ReadableStream<Uint8Array>;
+  try {
+    stream = process.env.YAZHI_API_URL
+      ? await streamFromBackend({ agent, messages: safeMessages, language })
+      : await streamYazhiFromSarvam(safeMessages, req.signal);
+  } catch (err) {
+    if (err instanceof UpstreamTimeoutError) {
+      return NextResponse.json({ error: "யாழி பதில் தாமதமாகிறது — சிறிது நேரம் கழித்து முயற்சிக்கவும்." }, { status: 504 });
+    }
+    throw err;
+  }
 
   return new Response(stream, {
     headers: {

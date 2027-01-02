@@ -24,5 +24,7 @@ export const AGENT_BY_ID: Record<string, Agent> = Object.fromEntries(
 );
 
 export function getAgent(id: string): Agent | undefined {
-  return AGENT_BY_ID[id];
+  // Object.hasOwn: plain lookup would return inherited members such as
+  // Object.prototype.constructor for the id "constructor".
+  return typeof id === "string" && Object.hasOwn(AGENT_BY_ID, id) ? AGENT_BY_ID[id] : undefined;
 }

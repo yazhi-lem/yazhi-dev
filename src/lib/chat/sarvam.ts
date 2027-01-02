@@ -8,6 +8,7 @@
 import type { ChatChunk } from "./types";
 import { buildYazhiMessages, normalizeHarnessMessages } from "./yazhi-harness";
 import { transcribeToTamil } from "./tamil";
+import { SARVAM_CHAT_TIMEOUT_MS, UpstreamTimeoutError, newErrorRef } from "./upstream";
 
 const DEFAULT_BASE_URL = "https://api.sarvam.ai";
 const DEFAULT_MODEL = "sarvam-105b";
@@ -81,13 +82,21 @@ function createThinkFilter() {
 
 /** Stream a Yazhi-harness completion from Sarvam. Throws never cross the
     route boundary: configuration and upstream failures become an NDJSON
-    error chunk the client can show visibly. */
-export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStream<Uint8Array>> {
+    error chunk the client can show visibly. Upstream error text and
+    configuration names stay in the server log, under a short ref.
+
+    Pass the request's signal so the upstream call stops when the visitor
+    leaves. Throws UpstreamTimeoutError when Sarvam does not start
+    answering within SARVAM_CHAT_TIMEOUT_MS, so the route can answer 504. */
+export async function streamYazhiFromSarvam(
+  input: unknown,
+  signal?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
   const apiKey = process.env.SARVAM_API_KEY?.trim();
   if (!apiKey) {
-    return errorStream(
-      "யாழி இன்னும் சார்வம் API-க்கு இணைக்கப்படவில்லை — சூழல் மாறியில் SARVAM_API_KEY அமைக்கவும்.",
-    );
+    const ref = newErrorRef();
+    console.error(`[sarvam] ref=${ref} SARVAM_API_KEY is not set`);
+    return errorStream(`யாழி இப்போது பதிலளிக்க முடியவில்லை — சிறிது நேரம் கழித்து முயற்சிக்கவும். (ref ${ref})`);
   }
 
   const history = normalizeHarnessMessages(input);
@@ -96,13 +105,28 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
   // bring a Latin-script prompt into Tamil before the model sees it
   const last = history[history.length - 1];
   if (last.role === "user") {
-    const tamil = await transcribeToTamil(last.content);
-    if (tamil !== last.content) history[history.length - 1] = { ...last, content: tamil };
+    try {
+      const tamil = await transcribeToTamil(last.content, signal);
+      if (tamil !== last.content) history[history.length - 1] = { ...last, content: tamil };
+    } catch (err) {
+      // a slow translation must not block the chat: send the original text
+      if (!(err instanceof UpstreamTimeoutError)) throw err;
+    }
   }
 
   const baseUrl = (process.env.SARVAM_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
   const model = process.env.SARVAM_MODEL?.trim() || DEFAULT_MODEL;
   const reasoningEffort = process.env.SARVAM_REASONING_EFFORT?.trim() || "low";
+
+  // The timeout covers only the wait for response headers; once Sarvam
+  // starts streaming, the reply may take as long as it needs. The caller's
+  // signal stays attached for the whole stream.
+  const timeout = new AbortController();
+  const timer = setTimeout(
+    () => timeout.abort(new DOMException("Sarvam timed out", "TimeoutError")),
+    SARVAM_CHAT_TIMEOUT_MS,
+  );
+  const upstreamSignal = signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal;
 
   let upstream: Response;
   try {
@@ -121,16 +145,22 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
         max_tokens: 4096,
         reasoning_effort: reasoningEffort,
       }),
+      signal: upstreamSignal,
     });
-  } catch {
-    return errorStream("யாழி சார்வம் API-யை அணுக முடியவில்லை — சிறிது நேரம் கழித்து முயற்சிக்கவும்.");
+  } catch (err) {
+    if (timeout.signal.aborted) throw new UpstreamTimeoutError();
+    const ref = newErrorRef();
+    console.error(`[sarvam] ref=${ref} request failed:`, err);
+    return errorStream(`யாழி சார்வம் API-யை அணுக முடியவில்லை — சிறிது நேரம் கழித்து முயற்சிக்கவும். (ref ${ref})`);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!upstream.ok || !upstream.body) {
     const detail = (await upstream.text().catch(() => "")).slice(0, 240);
-    return errorStream(
-      `சார்வம் API பிழை (${upstream.status}) — ${detail || upstream.statusText || "தெரியாத பிழை"}`,
-    );
+    const ref = newErrorRef();
+    console.error(`[sarvam] ref=${ref} upstream ${upstream.status} ${upstream.statusText}: ${detail}`);
+    return errorStream(`சார்வம் API பிழை (${upstream.status}) — சிறிது நேரம் கழித்து முயற்சிக்கவும். (ref ${ref})`);
   }
 
   const reader = upstream.body.getReader();
@@ -148,6 +178,39 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
           emitted = true;
         }
       };
+      const finish = () => {
+        const tail = think.flush();
+        if (tail) controller.enqueue(ndjson({ text: tail }));
+        controller.enqueue(ndjson({ done: true }));
+        controller.close();
+      };
+      /** Handle one SSE line. Returns true when the stream is finished. */
+      const handleLine = (raw: string): boolean => {
+        const line = raw.trim();
+        if (!line.startsWith("data:")) return false;
+        const payload = line.slice(5).trim();
+        if (!payload) return false;
+        if (payload === "[DONE]") {
+          finish();
+          reader.cancel().catch(() => {});
+          return true;
+        }
+        try {
+          const parsed = JSON.parse(payload) as {
+            choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[];
+          };
+          const choice = parsed.choices?.[0];
+          const content = choice?.delta?.content;
+          if (typeof content === "string" && content) sendText(content);
+          if (choice?.finish_reason && choice.finish_reason !== "stop") {
+            // finish_reason other than stop is still followed by [DONE];
+            // keep reading for the final frame.
+          }
+        } catch {
+          // heartbeat or partial frame
+        }
+        return false;
+      };
 
       for (;;) {
         let result: ReadableStreamReadResult<Uint8Array>;
@@ -160,10 +223,11 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
         }
 
         if (result.done) {
-          const tail = think.flush();
-          if (tail) controller.enqueue(ndjson({ text: tail }));
-          controller.enqueue(ndjson({ done: true }));
-          controller.close();
+          // the last event may arrive without a trailing newline
+          const rest = pendingSse + decoder.decode();
+          pendingSse = "";
+          if (rest.trim() && handleLine(rest)) return;
+          finish();
           return;
         }
 
@@ -171,32 +235,7 @@ export async function streamYazhiFromSarvam(input: unknown): Promise<ReadableStr
         const lines = sse.split("\n");
         pendingSse = lines.pop() ?? "";
         for (const raw of lines) {
-          const line = raw.trim();
-          if (!line.startsWith("data:")) continue;
-          const payload = line.slice(5).trim();
-          if (!payload) continue;
-          if (payload === "[DONE]") {
-            const tail = think.flush();
-            if (tail) controller.enqueue(ndjson({ text: tail }));
-            controller.enqueue(ndjson({ done: true }));
-            reader.cancel().catch(() => {});
-            controller.close();
-            return;
-          }
-          try {
-            const parsed = JSON.parse(payload) as {
-              choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[];
-            };
-            const choice = parsed.choices?.[0];
-            const content = choice?.delta?.content;
-            if (typeof content === "string" && content) sendText(content);
-            if (choice?.finish_reason && choice.finish_reason !== "stop") {
-              // finish_reason other than stop is still followed by [DONE];
-              // keep reading for the final frame.
-            }
-          } catch {
-            // heartbeat or partial frame
-          }
+          if (handleLine(raw)) return;
         }
         if (emitted) return;
       }
