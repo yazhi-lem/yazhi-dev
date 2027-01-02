@@ -62,7 +62,8 @@ credentials*.enc
 circle_keys*.enc
 
 # Agent-local tool config; .mcp.json stays tracked because it is shared.
-.pi/
+.pi/*
+!.pi/skills
 
 # Runtime data: local SQLite DB, JWT keys, encrypted credential stores
 /data/

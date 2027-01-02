@@ -11,14 +11,16 @@ Scope: The agent and developer harness for the yazhi.dev site and its shared pac
 
 ## Read order
 
-1. [`CONTRIBUTING.md`](./CONTRIBUTING.md) — repo index, local setup, review rules.
-2. [`README.md`](./README.md) — routes, stack, `/chat` backend contract.
-3. [`docs/SITE.md`](./docs/SITE.md) — 3D world, design tokens, audio, build.
-4. [`src/README.md`](./src/README.md) — App Router, components, `lib/`, `three/`.
-5. [`docs/README.md`](./docs/README.md) — the full doc index.
-6. [`packages/README.md`](./packages/README.md) — `@yazhi/bubble`, `@yazhi/i18n`, `@yazhi/workspace`.
-7. [`brand-kit/README.md`](./brand-kit/README.md) — canonical mark, palette, type.
-8. The shared `code-designer` / `code-architect` skills and `docs/yazhi-code-style.md` in `yazhi-skills`.
+1. [`YAZHI.md`](./YAZHI.md) — identity: vision, mission, ownership, contribution, final goals.
+2. [`.yazhi/README.md`](./.yazhi/README.md) — repo-specific agent map; `.yazhi/STRUCTURE.md` is the layout standard.
+3. [`CONTRIBUTING.md`](./CONTRIBUTING.md) — repo index, local setup, review rules.
+4. [`README.md`](./README.md) — routes, stack, `/chat` backend contract.
+5. [`docs/SITE.md`](./docs/SITE.md) — 3D world, design tokens, audio, build.
+6. [`src/README.md`](./src/README.md) — App Router, components, `lib/`, `three/`.
+7. [`docs/README.md`](./docs/README.md) — the full doc index.
+8. [`packages/README.md`](./packages/README.md) — `@yazhi/bubble`, `@yazhi/i18n`, `@yazhi/workspace`.
+9. [`brand-kit/README.md`](./brand-kit/README.md) — canonical mark, palette, type.
+10. The shared `code-designer` / `code-architect` skills and `docs/yazhi-code-style.md` in `yazhi-skills`.
 
 ## Hard rules
 
