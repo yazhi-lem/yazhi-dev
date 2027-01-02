@@ -6,7 +6,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # AGENTS.md — yazhi-dev
 
-Status: current · Owner: Vajra · Verified: 2027-01-02 against `main`
+Status: current · Owner: maintainers · Verified: 2027-01-02 against `main`
 
 This file only routes. Read [`YAZHI.md`](./YAZHI.md) first — it owns identity (vision, mission, ownership, contribution, final goals) and points to [`.yazhi/README.md`](./.yazhi/README.md).
 

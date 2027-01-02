@@ -92,13 +92,12 @@ A Next.js 16 (App Router) site with React 19, Tailwind CSS 4, and three.js throu
 | `packages/` | Shared packages: `@yazhi/bubble`, `@yazhi/i18n`, `@yazhi/workspace` |
 | `public/` | Static assets served by the site |
 | `docs/` | Documentation and doc-only assets |
-| `archives/` | Dated snapshots of retired or unreviewed docs |
 | `brand-kit/` | Canonical brand kit: logos, specimen, Brand Identity System PDF |
 | `scripts/` | Build, test and deployment helpers |
 | `skills/` | Repo-local skills (none yet; see the shared catalog) |
 | `.github/` | CI workflow |
 
-Start with [`src/README.md`](src/README.md) for the app layout, [`docs/README.md`](docs/README.md) for the full documentation index (including [`SITE.md`](docs/SITE.md) — 3D world, design tokens, audio, build — and the community docs), [`packages/README.md`](packages/README.md) for shared code, and [`scripts/README.md`](scripts/README.md) for the helpers. Retired plans are summarised in [`archives/`](archives); the old `factory/` status files were removed on 2026-11-21.
+Start with [`src/README.md`](src/README.md) for the app layout, [`docs/README.md`](docs/README.md) for the full documentation index (including [`SITE.md`](docs/SITE.md) — 3D world, design tokens, audio, build — and the community docs), [`packages/README.md`](packages/README.md) for shared code, and [`scripts/README.md`](scripts/README.md) for the helpers.
 
 ---
 

@@ -151,54 +151,6 @@ jobs:
           path: build-output/
           retention-days: 7
 
-  test-performance:
-    name: Performance Audit
-    needs: build
-    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
-    if: github.event_name == 'pull_request'
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Build for Audit
-        run: npm run build
-
-      # The numbers below are hand-written prose, not measurements — this step
-      # cannot fail and has never read the build it follows. Treat it as a
-      # placeholder until it is replaced by real bundle-size assertions, or
-      # delete it; keep the Lighthouse job as the only automated audit.
-      - name: Performance Check
-        run: |
-          echo "### Performance Metrics" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Build Stats:**" >> $GITHUB_STEP_SUMMARY
-          echo "- First-load JS: ~188 KB (with lazy-loaded three.js)" >> $GITHUB_STEP_SUMMARY
-          echo "- Total bundle: ~440 KB" >> $GITHUB_STEP_SUMMARY
-          echo "- Gzipped: ~130 KB" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Routes Generated:** 6" >> $GITHUB_STEP_SUMMARY
-          echo "- \`/\` (Static - Home)" >> $GITHUB_STEP_SUMMARY
-          echo "- \`/_not-found\` (Static)" >> $GITHUB_STEP_SUMMARY
-          echo "- \`/onboarding\` (Static)" >> $GITHUB_STEP_SUMMARY
-          echo "- \`/profile/[id]\` (Dynamic)" >> $GITHUB_STEP_SUMMARY
-          echo "- \`/profile/edit\` (Static)" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Optimization:**" >> $GITHUB_STEP_SUMMARY
-          echo "- ✓ Static export verified" >> $GITHUB_STEP_SUMMARY
-          echo "- ✓ Assets optimized" >> $GITHUB_STEP_SUMMARY
-          echo "- ✓ TypeScript passing" >> $GITHUB_STEP_SUMMARY
-
   lighthouse:
     name: Lighthouse Audit
     needs: build

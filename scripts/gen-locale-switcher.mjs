@@ -19,7 +19,7 @@ const S = {
 let out = `/** ⚠️ DRAFT LABELS — strings for the \`LocaleSwitcher\`.
  *
  * Tamil here is a DRAFT pending native review; Hindi is a MACHINE DRAFT
- * (\`archives/2026-11-09-hindi-machine-review.md\`). They are kept static (not read through the
+ * (\git history\`). They are kept static (not read through the
  * provider) on purpose: the switcher renders before the provider's locale
  * effect has run, so its labels must be identical on the server and on the
  * first client render. A static triple satisfies that, and keeps the

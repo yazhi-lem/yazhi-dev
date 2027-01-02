@@ -1,7 +1,7 @@
 # yazhi.dev site — 3D world, design, audio, build
 
 One reference for how the site is built. It replaces five July docs (3D architecture, scroll experience, design
-system, audio setup, deployment guide), which are summarised in `archives/2026-10-27-docs-digest.md` §4. Brand
+system, audio setup, deployment guide), which are summarised in git history §4. Brand
 assets and rules live in [`../brand-kit/`](../brand-kit).
 
 ## 1. The idea
@@ -62,7 +62,7 @@ gallery and the 3D zones (`src/lib/content.ts`, `src/three/materials/zones.ts`).
 - **Accessibility:** zone colours are checked for contrast against their backgrounds (accent on dark ≈ 10:1); focus
   states are visible; motion respects user settings.
 - **Copy rule:** narrative lines must not overstate the models. The July copy ("22+ scripts uniting around one
-  model") came from the same source as the "7B" claim (see `archives/2026-10-27-docs-digest.md`).
+  model") came from the same source as the "7B" claim (see git history).
 
 ## 4. Audio (framework only)
 
