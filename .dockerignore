@@ -1,0 +1,12 @@
+# Build output and dependencies are rebuilt inside the image; secrets never go in.
+.git
+node_modules
+.next
+.open-next
+.wrangler
+.deployments
+build
+coverage
+.env
+.env.*
+!.env.example

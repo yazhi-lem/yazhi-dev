@@ -1,0 +1,5 @@
+# Copied to /opt/yazhi-front/sites/ on the VM; the yazhi-api Caddy imports it.
+yazhi.dev, www.yazhi.dev {
+	encode zstd gzip
+	reverse_proxy yazhi-dev-web:3000
+}

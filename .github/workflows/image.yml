@@ -1,0 +1,81 @@
+name: Site image
+
+# Builds the container image the E2E VM runs (Dockerfile). Pull requests build
+# it as a check; a push to main also publishes the immutable tag
+# <REGISTRY_HOST>/<REGISTRY_NAMESPACE>/yazhi-dev:sha-<7> in the forge's registry on the E2E VM
+# (yazhi-api docs/operations/FORGE.md). Set the variables REGISTRY_HOST and
+# REGISTRY_NAMESPACE and the secrets REGISTRY_USER / REGISTRY_TOKEN (a
+# write:package token); until then main builds and checks, and publishing skips. There is no :latest: the deploy names a commit.
+#
+# Runner: same CI_RUNNER_LABEL as Build & Test (hosted runners are on the
+# account billing hold). The runner needs Docker.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE_NAME: ${{ vars.REGISTRY_HOST || 'unset' }}/${{ vars.REGISTRY_NAMESPACE || 'yazhi-lem' }}/yazhi-dev
+
+jobs:
+  image:
+    name: Build and publish
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Release script rollback test
+        run: bash deploy/e2e/release_test.sh
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: yazhi-dev:ci
+
+      - name: Boot check
+        run: |
+          set -euo pipefail
+          docker run -d --name site-boot -p 127.0.0.1:3900:3000 yazhi-dev:ci
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3900/; then ok=1; break; fi
+            sleep 2
+          done
+          docker logs site-boot | tail -n 20
+          docker rm -f site-boot >/dev/null
+          [ "${ok:-0}" = 1 ] || { echo "::error::the image did not serve / within 60s"; exit 1; }
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          REG_HOST: ${{ vars.REGISTRY_HOST }}
+          REG_USER: ${{ secrets.REGISTRY_USER }}
+          REG_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$REG_HOST" ] || [ -z "$REG_USER" ] || [ -z "$REG_TOKEN" ]; then
+            echo "::notice::Not publishing: set REGISTRY_HOST (variable) and REGISTRY_USER / REGISTRY_TOKEN (secrets)."
+            exit 0
+          fi
+          tag="${IMAGE_NAME}:sha-${GITHUB_SHA::7}"
+          printf '%s' "$REG_TOKEN" | docker login "$REG_HOST" -u "$REG_USER" --password-stdin
+          docker tag yazhi-dev:ci "$tag"
+          docker push "$tag"
+          echo "Published \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
