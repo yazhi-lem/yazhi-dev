@@ -31,6 +31,8 @@ Use the shared [`yazhi-skills`](https://github.com/yazhi-lem/yazhi-skills) workf
 
 Strict TypeScript, App Router thin routes, one design system (`@yazhi/bubble` and tokens), accessibility as a gate including 390 px checks, no Tamil letter-spacing, `/chat` only through `yazhi-api`, no secrets in repo/client, every AI-written line human-reviewed; read Next.js 16 docs in `node_modules/next/dist/docs/` before editing.
 
+## Final goals
+
 1. Be the public home and Indian developer community space for Yazhi: Tamil-first site, docs and contributor onboarding.
 2. Ship one accessible design system and the 3D Sangam world on phone and desktop, with `/chat` exclusively through `yazhi-api`.
 3. Publish Tamil and English content with native review, no client-side provider keys, and active good-first issues.
